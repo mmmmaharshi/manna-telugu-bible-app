@@ -110,7 +110,10 @@ fun HighlightsScreen(
                             Box(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .background(MaterialTheme.colorScheme.errorContainer),
+                                    .background(
+                                        color = MaterialTheme.colorScheme.errorContainer,
+                                        shape = MaterialTheme.shapes.extraLarge,
+                                    ),
                                 contentAlignment = Alignment.CenterEnd,
                             ) {
                                 Icon(
