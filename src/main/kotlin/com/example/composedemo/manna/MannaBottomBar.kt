@@ -8,7 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
-import io.github.hlcaptain.symbols.material.rounded.vectors.Highlight
+import io.github.hlcaptain.symbols.material.rounded.vectors.InkMarker
 import io.github.hlcaptain.symbols.material.rounded.vectors.MenuBook
 import io.github.hlcaptain.symbols.material.rounded.vectors.Settings
 
@@ -42,9 +42,9 @@ fun MannaBottomBar(
             icon = {
                 Icon(
                     imageVector = if (activeScreen is ActiveScreen.Highlights) {
-                        Icons.Rounded.Filled.Highlight
+                        Icons.Rounded.Filled.InkMarker
                     } else {
-                        Icons.Rounded.Highlight
+                        Icons.Rounded.InkMarker
                     },
                     contentDescription = null,
                 )
