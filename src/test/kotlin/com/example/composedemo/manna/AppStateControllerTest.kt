@@ -385,6 +385,7 @@ class AppStateControllerTest {
     fun `verse font size setting persists clamps and restores`() = runBlocking {
         val storage = FakeLocalStorage()
         val controller = startedController(storage = storage)
+        assertEquals(18f, DEFAULT_VERSE_FONT_SIZE, 0f)
         assertEquals(DEFAULT_VERSE_FONT_SIZE, controller.verseFontSize.value, 0f)
 
         controller.setVerseFontSize(20f)
