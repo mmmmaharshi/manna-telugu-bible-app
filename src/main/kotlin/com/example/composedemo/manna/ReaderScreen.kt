@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -36,7 +37,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -55,6 +55,7 @@ import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronLeft
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronRight
 import io.github.hlcaptain.symbols.material.rounded.vectors.ExpandMore
+import io.github.hlcaptain.symbols.material.rounded.vectors.Highlight
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 
@@ -169,7 +170,7 @@ fun ReaderScreen(
                     end = 16.dp,
                     bottom = 112.dp,
                 ),
-                verticalArrangement = Arrangement.spacedBy(0.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(reader.verses, key = { it.number }) { verse ->
                     val reference = VerseReference(reader.book.id, reader.chapterNumber, verse.number)
@@ -252,7 +253,7 @@ private fun VerseRow(
         targetValue = if (highlighted) {
             MaterialTheme.colorScheme.secondaryContainer
         } else {
-            MaterialTheme.colorScheme.surface
+            MaterialTheme.colorScheme.surfaceContainerLowest
         },
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "verseHighlight",
@@ -273,12 +274,24 @@ private fun VerseRow(
                 onLongClickLabel = if (highlighted) "Remove highlight" else "Highlight",
             ),
         color = containerColor,
-        shape = if (highlighted) MaterialTheme.shapes.medium else RectangleShape,
+        shape = MaterialTheme.shapes.medium,
     ) {
-        Text(
-            text = verseText,
-            style = MaterialTheme.typography.bodyLarge.teluguBody(),
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
-        )
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = verseText,
+                style = MaterialTheme.typography.bodyLarge.teluguBody(),
+                modifier = Modifier.weight(1f),
+            )
+            if (highlighted) {
+                Icon(
+                    imageVector = Icons.Rounded.Filled.Highlight,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
     }
 }
