@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -17,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -30,7 +30,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -114,18 +113,24 @@ fun ReaderScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ChapterFab(
-                    icon = Icons.Rounded.Filled.ChevronLeft,
-                    label = "Previous chapter",
-                    enabled = reader.canGoPreviousChapter,
-                    onClick = onPreviousChapter,
-                )
-                ChapterFab(
-                    icon = Icons.Rounded.Filled.ChevronRight,
-                    label = "Next chapter",
-                    enabled = reader.canGoNextChapter,
-                    onClick = onNextChapter,
-                )
+                if (reader.canGoPreviousChapter) {
+                    ChapterFab(
+                        icon = Icons.Rounded.Filled.ChevronLeft,
+                        label = "Previous chapter",
+                        onClick = onPreviousChapter,
+                    )
+                } else {
+                    Spacer(Modifier)
+                }
+                if (reader.canGoNextChapter) {
+                    ChapterFab(
+                        icon = Icons.Rounded.Filled.ChevronRight,
+                        label = "Next chapter",
+                        onClick = onNextChapter,
+                    )
+                } else {
+                    Spacer(Modifier)
+                }
             }
         }
     }
@@ -135,25 +140,9 @@ fun ReaderScreen(
 private fun ChapterFab(
     icon: ImageVector,
     label: String,
-    enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val containerColor = if (enabled) {
-        FloatingActionButtonDefaults.containerColor
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHighest
-    }
-    val contentColor = if (enabled) {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    FloatingActionButton(
-        onClick = { if (enabled) onClick() },
-        modifier = Modifier.semantics { if (!enabled) disabled() },
-        containerColor = containerColor,
-        contentColor = contentColor,
-    ) {
+    FloatingActionButton(onClick = onClick) {
         Icon(
             imageVector = icon,
             contentDescription = label,
