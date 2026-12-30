@@ -52,7 +52,7 @@ fun SettingsScreen(
                 .padding(horizontal = 16.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            SettingsHeading("Appearance")
+            SettingsHeading("Reading appearance")
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainer,
@@ -87,7 +87,7 @@ fun SettingsScreen(
                     },
                 )
             }
-            SettingsHeading("Offline")
+            SettingsHeading("Offline reading")
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainer,
@@ -97,10 +97,10 @@ fun SettingsScreen(
                         Icon(Icons.Rounded.WifiOff, contentDescription = null)
                     },
                     content = {
-                        Text("Stored on this device", style = MaterialTheme.typography.titleMedium)
+                        Text("Offline Bible", style = MaterialTheme.typography.titleMedium)
                     },
                     supportingContent = {
-                        Text("Read the Bible anytime without an internet connection.")
+                        Text("Read the Bible without an internet connection.")
                     },
                 )
             }

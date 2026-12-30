@@ -98,7 +98,7 @@ fun ErrorScreen(
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = "Something went wrong while loading the Bible. Please try again.",
+                    text = "Tap Retry to load it again.",
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

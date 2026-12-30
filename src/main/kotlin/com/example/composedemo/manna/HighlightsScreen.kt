@@ -107,7 +107,7 @@ private fun EmptyHighlights(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Long-press a verse in the Reader to add one.",
+            text = "Long-press a verse while reading to add one.",
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
