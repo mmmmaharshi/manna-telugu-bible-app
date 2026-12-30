@@ -407,6 +407,57 @@ class AppStateControllerTest {
         assertEquals(AppState.Error, controller.state.value)
     }
 
+    @Test
+    fun `screen events that do not apply to the active screen are ignored`() = runBlocking {
+        val controller = startedController()
+
+        controller.closePicker()
+        controller.selectBook(66)
+        assertEquals(ActiveScreen.Reader(), controller.ready().activeScreen)
+
+        controller.openPicker()
+        controller.selectChapter(2)
+        assertEquals(ActiveScreen.Reader(PickerState.Books), controller.ready().activeScreen)
+
+        controller.openHighlightsScreen()
+        controller.openPicker()
+        controller.closePicker()
+        controller.selectBook(66)
+        controller.selectChapter(1)
+        assertEquals(ActiveScreen.Highlights, controller.ready().activeScreen)
+
+        controller.openSettingsScreen()
+        controller.openPicker()
+        controller.closePicker()
+        controller.selectBook(66)
+        controller.selectChapter(1)
+        assertEquals(ActiveScreen.Settings, controller.ready().activeScreen)
+    }
+
+    @Test
+    fun `selecting another book in chapter picker switches chapter list`() = runBlocking {
+        val controller = startedController()
+        controller.openPicker()
+        controller.selectBook(1)
+
+        controller.selectBook(66)
+
+        assertEquals(
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[2], listOf(21, 22))),
+            controller.ready().activeScreen,
+        )
+    }
+
+    @Test
+    fun `reloading from ready resets to reader`() = runBlocking {
+        val controller = startedController()
+        controller.openSettingsScreen()
+
+        controller.start()
+
+        assertEquals(ActiveScreen.Reader(), controller.ready().activeScreen)
+    }
+
     private suspend fun startedController(
         source: FakeBibleTextSource = sampleSource(),
         storage: FakeLocalStorage = FakeLocalStorage(),

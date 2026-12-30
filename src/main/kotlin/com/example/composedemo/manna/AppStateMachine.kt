@@ -1,44 +1,82 @@
 package com.example.composedemo.manna
 
+import ru.nsk.kstatemachine.event.DataEvent
 import ru.nsk.kstatemachine.event.Event
+import ru.nsk.kstatemachine.event.defaultDataExtractor
+import ru.nsk.kstatemachine.state.DefaultDataState
 import ru.nsk.kstatemachine.state.DefaultState
+import ru.nsk.kstatemachine.state.IState
+import ru.nsk.kstatemachine.state.State
+import ru.nsk.kstatemachine.state.TransitionStateApi
+import ru.nsk.kstatemachine.state.activeStates
 import ru.nsk.kstatemachine.state.addInitialState
 import ru.nsk.kstatemachine.state.addState
+import ru.nsk.kstatemachine.state.dataTransition
 import ru.nsk.kstatemachine.state.transition
 import ru.nsk.kstatemachine.statemachine.StateMachine
 import ru.nsk.kstatemachine.statemachine.createStdLibStateMachine
 import ru.nsk.kstatemachine.statemachine.processEventBlocking
+import ru.nsk.kstatemachine.transition.TransitionType
 
-internal sealed class MannaState : DefaultState() {
-    class Loading : MannaState()
+internal data class ChapterPickerSelection(
+    val book: Book,
+    val chapterNumbers: List<Int>,
+)
 
-    class Error : MannaState()
+internal interface MannaScreenState {
+    fun activeScreen(): ActiveScreen
+}
 
-    class Reader : MannaState()
+internal sealed class MannaState : DefaultState(), MannaScreenState {
+    class Loading : MannaState() {
+        override fun activeScreen(): ActiveScreen = error("Loading has no active screen")
+    }
 
-    class BookPicker : MannaState()
+    class Error : MannaState() {
+        override fun activeScreen(): ActiveScreen = error("Error has no active screen")
+    }
 
-    class ChapterPicker : MannaState()
+    class Reader : MannaState() {
+        override fun activeScreen(): ActiveScreen = ActiveScreen.Reader()
+    }
 
-    class Highlights : MannaState()
+    class BookPicker : MannaState() {
+        override fun activeScreen(): ActiveScreen = ActiveScreen.Reader(PickerState.Books)
+    }
 
-    class Settings : MannaState()
+    class Highlights : MannaState() {
+        override fun activeScreen(): ActiveScreen = ActiveScreen.Highlights
+    }
+
+    class Settings : MannaState() {
+        override fun activeScreen(): ActiveScreen = ActiveScreen.Settings
+    }
+}
+
+internal class ChapterPickerState :
+    DefaultDataState<ChapterPickerSelection>(
+        name = "ChapterPicker",
+        dataExtractor = defaultDataExtractor(),
+    ),
+    MannaScreenState {
+    override fun activeScreen(): ActiveScreen =
+        ActiveScreen.Reader(PickerState.Chapters(data.book, data.chapterNumbers))
 }
 
 internal sealed interface MannaEvent : Event {
+    data object LoadRequested : MannaEvent
+
     data object LoadSucceeded : MannaEvent
 
     data object LoadFailed : MannaEvent
-
-    data object RetryRequested : MannaEvent
 
     data object PickerOpened : MannaEvent
 
     data object PickerClosed : MannaEvent
 
-    data object BookSelected : MannaEvent
-
-    data object ChapterSelected : MannaEvent
+    data class BookSelected(
+        override val data: ChapterPickerSelection,
+    ) : MannaEvent, DataEvent<ChapterPickerSelection>
 
     data object HighlightsOpened : MannaEvent
 
@@ -52,7 +90,7 @@ internal class MannaStateMachine {
     private val error = MannaState.Error()
     private val reader = MannaState.Reader()
     private val bookPicker = MannaState.BookPicker()
-    private val chapterPicker = MannaState.ChapterPicker()
+    private val chapterPicker = ChapterPickerState()
     private val highlights = MannaState.Highlights()
     private val settings = MannaState.Settings()
 
@@ -62,45 +100,57 @@ internal class MannaStateMachine {
             transition<MannaEvent.LoadFailed> { targetState = error }
         }
         addState(error) {
-            transition<MannaEvent.RetryRequested> { targetState = loading }
+            transition<MannaEvent.LoadRequested> { targetState = loading }
         }
         addState(reader) {
+            transition<MannaEvent.LoadRequested> { targetState = loading }
             transition<MannaEvent.PickerOpened> { targetState = bookPicker }
             transition<MannaEvent.HighlightsOpened> { targetState = highlights }
             transition<MannaEvent.SettingsOpened> { targetState = settings }
         }
         addState(bookPicker) {
+            addPickerTransitions(reader, highlights, settings, loading)
             transition<MannaEvent.PickerOpened> { targetState = bookPicker }
-            transition<MannaEvent.PickerClosed> { targetState = reader }
-            transition<MannaEvent.BookSelected> { targetState = chapterPicker }
-            transition<MannaEvent.HighlightsOpened> { targetState = highlights }
-            transition<MannaEvent.ReaderOpened> { targetState = reader }
-            transition<MannaEvent.SettingsOpened> { targetState = settings }
+            dataTransition<MannaEvent.BookSelected, ChapterPickerSelection> {
+                targetState = chapterPicker
+            }
         }
         addState(chapterPicker) {
-            transition<MannaEvent.PickerOpened> { targetState = bookPicker }
-            transition<MannaEvent.PickerClosed> { targetState = reader }
-            transition<MannaEvent.BookSelected> { targetState = chapterPicker }
-            transition<MannaEvent.ChapterSelected> { targetState = reader }
-            transition<MannaEvent.HighlightsOpened> { targetState = highlights }
-            transition<MannaEvent.ReaderOpened> { targetState = reader }
-            transition<MannaEvent.SettingsOpened> { targetState = settings }
+            addPickerTransitions(reader, highlights, settings, loading)
+            dataTransition<MannaEvent.BookSelected, ChapterPickerSelection> {
+                type = TransitionType.EXTERNAL
+                targetState = chapterPicker
+            }
         }
         addState(highlights) {
+            transition<MannaEvent.LoadRequested> { targetState = loading }
             transition<MannaEvent.ReaderOpened> { targetState = reader }
             transition<MannaEvent.SettingsOpened> { targetState = settings }
         }
         addState(settings) {
+            transition<MannaEvent.LoadRequested> { targetState = loading }
             transition<MannaEvent.ReaderOpened> { targetState = reader }
             transition<MannaEvent.HighlightsOpened> { targetState = highlights }
         }
     }
 
-    val activeState: MannaState
-        get() = listOf(loading, error, reader, bookPicker, chapterPicker, highlights, settings)
-            .first { it.isActive }
+    val activeState: IState
+        get() = machine.activeStates().single()
 
     fun process(event: MannaEvent) {
         machine.processEventBlocking(event)
     }
+}
+
+private fun TransitionStateApi.addPickerTransitions(
+    reader: State,
+    highlights: State,
+    settings: State,
+    loading: State,
+) {
+    transition<MannaEvent.LoadRequested> { targetState = loading }
+    transition<MannaEvent.PickerClosed> { targetState = reader }
+    transition<MannaEvent.HighlightsOpened> { targetState = highlights }
+    transition<MannaEvent.ReaderOpened> { targetState = reader }
+    transition<MannaEvent.SettingsOpened> { targetState = settings }
 }

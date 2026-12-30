@@ -20,7 +20,6 @@ class AppStateController(
     private val stateMachine = MannaStateMachine()
     private var books: List<Book> = emptyList()
     private var highlights: Set<Highlight> = emptySet()
-    private var pickerBook: Book? = null
 
     suspend fun start() {
         loadBible()
@@ -45,54 +44,50 @@ class AppStateController(
     }
 
     fun openPicker() {
-        val ready = currentReaderReady() ?: return
-        pickerBook = null
+        val ready = currentReady() ?: return
         stateMachine.process(MannaEvent.PickerOpened)
         publishScreen(ready)
     }
 
     fun closePicker() {
         val ready = currentReady() ?: return
-        if (ready.readerScreenWithPicker() == null) return
-        pickerBook = null
         stateMachine.process(MannaEvent.PickerClosed)
         publishScreen(ready)
     }
 
     fun selectBook(bookId: Int) {
         val ready = currentReady() ?: return
-        if (ready.readerScreenWithPicker() == null) return
         val book = books.find { it.id == bookId } ?: return
-        pickerBook = book
-        stateMachine.process(MannaEvent.BookSelected)
+        val chapterNumbers = bibleTextSource.chapters(book.id).map { it.number }
+        stateMachine.process(
+            MannaEvent.BookSelected(ChapterPickerSelection(book, chapterNumbers)),
+        )
         publishScreen(ready)
     }
 
     fun selectChapter(chapterNumber: Int) {
-        val ready = currentReady() ?: return
-        val picker = ready.chapterPicker() ?: return
-        if (bibleTextSource.chapters(picker.book.id).none { it.number == chapterNumber }) return
-        stateMachine.process(MannaEvent.ChapterSelected)
-        openChapter(ChapterDestination(picker.book, chapterNumber), anchor = 1)
+        currentReady() ?: return
+        val state = stateMachine.activeState
+        if (state !is ChapterPickerState) return
+        val selection = state.data
+        if (chapterNumber !in selection.chapterNumbers) return
+        openChapter(ChapterDestination(selection.book, chapterNumber), anchor = 1)
     }
 
     fun openHighlightsScreen() {
         val ready = currentReady() ?: return
-        pickerBook = null
         stateMachine.process(MannaEvent.HighlightsOpened)
         publishScreen(ready)
     }
 
     fun openReaderScreen() {
         val ready = currentReady() ?: return
-        pickerBook = null
         stateMachine.process(MannaEvent.ReaderOpened)
         publishScreen(ready)
     }
 
     fun openSettingsScreen() {
         val ready = currentReady() ?: return
-        pickerBook = null
         stateMachine.process(MannaEvent.SettingsOpened)
         publishScreen(ready)
     }
@@ -145,19 +140,10 @@ class AppStateController(
         _state.value = ready.copy(activeScreen = activeScreen())
     }
 
-    private fun activeScreen(): ActiveScreen = when (stateMachine.activeState) {
-        is MannaState.Reader -> ActiveScreen.Reader()
-        is MannaState.BookPicker -> ActiveScreen.Reader(PickerState.Books)
-        is MannaState.ChapterPicker -> chapterPickerScreen()
-        is MannaState.Highlights -> ActiveScreen.Highlights
-        is MannaState.Settings -> ActiveScreen.Settings
-        is MannaState.Loading, is MannaState.Error -> ActiveScreen.Reader()
-    }
-
-    private fun chapterPickerScreen(): ActiveScreen {
-        val book = pickerBook ?: return ActiveScreen.Reader()
-        val chapterNumbers = bibleTextSource.chapters(book.id).map { it.number }
-        return ActiveScreen.Reader(PickerState.Chapters(book, chapterNumbers))
+    private fun activeScreen(): ActiveScreen {
+        val state = stateMachine.activeState
+        check(state is MannaScreenState) { "State $state has no active screen" }
+        return state.activeScreen()
     }
 
     private fun applyHighlights(ready: AppState.Ready, updated: Set<Highlight>) {
@@ -178,32 +164,15 @@ class AppStateController(
     }
 
     private fun currentReaderReady(): AppState.Ready? =
-        currentReady()?.takeIf { it.readerScreen() != null }
-
-    private fun AppState.Ready.readerScreen(): ActiveScreen.Reader? =
-        when (val screen = activeScreen) {
-            is ActiveScreen.Reader -> screen
-            is ActiveScreen.Highlights, ActiveScreen.Settings -> null
-        }
-
-    private fun AppState.Ready.readerScreenWithPicker(): ActiveScreen.Reader? =
-        readerScreen()?.takeIf { it.picker != null }
-
-    private fun AppState.Ready.chapterPicker(): PickerState.Chapters? {
-        val screen = readerScreen() ?: return null
-        return when (val picker = screen.picker) {
-            is PickerState.Chapters -> picker
-            PickerState.Books, null -> null
-        }
-    }
+        currentReady()?.takeIf { activeScreen() is ActiveScreen.Reader }
 
     private suspend fun loadBible() {
-        if (stateMachine.activeState is MannaState.Error) {
-            stateMachine.process(MannaEvent.RetryRequested)
+        if (stateMachine.activeState !is MannaState.Loading) {
+            stateMachine.process(MannaEvent.LoadRequested)
         }
         _state.value = AppState.Loading
-        val ready = try {
-            withContext(Dispatchers.IO) { loadReadyState() }
+        val loaded = try {
+            withContext(Dispatchers.IO) { loadBibleData() }
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
@@ -211,19 +180,29 @@ class AppStateController(
             _state.value = AppState.Error
             return
         }
+        books = loaded.books
+        highlights = loaded.highlights
         stateMachine.process(MannaEvent.LoadSucceeded)
-        _state.value = ready.copy(activeScreen = activeScreen())
+        _state.value = restorePosition(loaded.savedPosition)
     }
 
-    private fun loadReadyState(): AppState.Ready {
-        books = bibleTextSource.books()
-        highlights = localStorage.loadHighlights().filter { isValidReference(it.reference) }.toSet()
-        val savedPosition = localStorage.loadReadingPosition()
-        return restorePosition(savedPosition)
+    private fun loadBibleData(): LoadedBible {
+        val loadedBooks = bibleTextSource.books()
+        val loadedHighlights = localStorage.loadHighlights()
+            .filter { isValidReference(it.reference, loadedBooks) }
+            .toSet()
+        return LoadedBible(
+            books = loadedBooks,
+            highlights = loadedHighlights,
+            savedPosition = localStorage.loadReadingPosition(),
+        )
     }
 
-    private fun isValidReference(reference: VerseReference): Boolean {
-        if (books.none { it.id == reference.bookId }) return false
+    private fun isValidReference(
+        reference: VerseReference,
+        knownBooks: List<Book> = books,
+    ): Boolean {
+        if (knownBooks.none { it.id == reference.bookId }) return false
         if (bibleTextSource.chapters(reference.bookId).none { it.number == reference.chapter }) return false
         return bibleTextSource.verse(reference) != null
     }
@@ -293,7 +272,6 @@ class AppStateController(
     private fun openChapter(destination: ChapterDestination, anchor: Int) {
         val verses = bibleTextSource.verses(destination.book.id, destination.chapterNumber)
         val scrollRequestId = (currentReady()?.reader?.scrollRequestId ?: 0L) + 1
-        pickerBook = null
         stateMachine.process(MannaEvent.ReaderOpened)
         _state.value = readyState(
             book = destination.book,
@@ -332,6 +310,12 @@ class AppStateController(
         val nextChapters = bibleTextSource.chapters(nextBook.id)
         return ChapterDestination(nextBook, nextChapters.first().number)
     }
+
+    private data class LoadedBible(
+        val books: List<Book>,
+        val highlights: Set<Highlight>,
+        val savedPosition: ReadingPosition?,
+    )
 
     private data class ChapterDestination(val book: Book, val chapterNumber: Int)
 }
