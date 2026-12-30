@@ -1,13 +1,11 @@
 package com.example.composedemo.manna
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -36,6 +34,8 @@ fun HighlightsScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Highlights") },
+                // Expressive TopAppBar requires a non-null subtitle slot.
+                subtitle = {},
                 navigationIcon = {
                     TextButton(onClick = onBack) {
                         Text("Back")
@@ -54,7 +54,7 @@ fun HighlightsScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                items(highlights, key = { it.reference }) { row ->
+                items(highlights, key = { row -> row.reference.listKey() }) { row ->
                     HighlightItem(
                         row = row,
                         onJump = { onJump(row.reference) },
@@ -89,6 +89,8 @@ private fun EmptyHighlights(modifier: Modifier = Modifier) {
     }
 }
 
+private fun VerseReference.listKey(): String = "$bookId:$chapter:$verse"
+
 @Composable
 private fun HighlightItem(
     row: HighlightRow,
@@ -96,6 +98,7 @@ private fun HighlightItem(
     onRemove: () -> Unit,
 ) {
     ListItem(
+        onClick = onJump,
         supportingContent = {
             Text(
                 text = row.text,
@@ -107,14 +110,12 @@ private fun HighlightItem(
                 Text("Remove")
             }
         },
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clickable(onClickLabel = "Open verse", onClick = onJump),
-    ) {
-        Text(
-            text = row.referenceLabel,
-            style = MaterialTheme.typography.titleMedium,
-        )
-    }
+        modifier = Modifier.fillMaxWidth(),
+        content = {
+            Text(
+                text = row.referenceLabel,
+                style = MaterialTheme.typography.titleMedium,
+            )
+        },
+    )
 }

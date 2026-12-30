@@ -53,8 +53,7 @@ fun MannaApp() {
 
     when (val current = state) {
         AppState.Loading -> LoadingScreen()
-        is AppState.Error -> ErrorScreen(
-            message = current.message,
+        AppState.Error -> ErrorScreen(
             onRetry = { scope.launch { controller.retry() } },
         )
         is AppState.Ready -> ReadyContent(

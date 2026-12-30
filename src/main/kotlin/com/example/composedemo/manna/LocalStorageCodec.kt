@@ -24,25 +24,27 @@ object LocalStorageCodec {
 
     fun decodeReadingPosition(raw: String?): ReadingPosition? {
         if (raw.isNullOrBlank()) return null
-        val (bookId, chapter, verseAnchor) = parsePositiveTriple(raw) ?: return null
-        return ReadingPosition(bookId, chapter, verseAnchor)
+        val position = parseStoredReference(raw) ?: return null
+        return ReadingPosition(position.bookId, position.chapter, position.verse)
     }
 
     private fun decodeReference(raw: String): VerseReference? {
-        val (bookId, chapter, verse) = parsePositiveTriple(raw) ?: return null
-        return VerseReference(bookId, chapter, verse)
+        val reference = parseStoredReference(raw) ?: return null
+        return VerseReference(reference.bookId, reference.chapter, reference.verse)
     }
 
-    private fun parsePositiveTriple(raw: String): Triple<Int, Int, Int>? {
+    private fun parseStoredReference(raw: String): StoredReference? {
         val fields = raw.split(FIELD_SEPARATOR)
         if (fields.size != 3) return null
-        val first = fields[0].toPositiveIntOrNull() ?: return null
-        val second = fields[1].toPositiveIntOrNull() ?: return null
-        val third = fields[2].toPositiveIntOrNull() ?: return null
-        return Triple(first, second, third)
+        val bookId = fields[0].toPositiveIntOrNull() ?: return null
+        val chapter = fields[1].toPositiveIntOrNull() ?: return null
+        val verse = fields[2].toPositiveIntOrNull() ?: return null
+        return StoredReference(bookId, chapter, verse)
     }
 
     private fun String.toPositiveIntOrNull(): Int? = toIntOrNull()?.takeIf { it > 0 }
+
+    private data class StoredReference(val bookId: Int, val chapter: Int, val verse: Int)
 
     private const val FIELD_SEPARATOR = ","
     private const val ENTRY_SEPARATOR = ";"

@@ -40,22 +40,19 @@ class AppStateController(
     }
 
     fun openPicker() {
-        val ready = currentReady() ?: return
-        if (ready.activeScreen !is ActiveScreen.Reader) return
+        val ready = currentReaderReady() ?: return
         _state.value = ready.copy(activeScreen = ActiveScreen.Reader(PickerState.Books))
     }
 
     fun closePicker() {
         val ready = currentReady() ?: return
-        val screen = ready.activeScreen as? ActiveScreen.Reader ?: return
-        if (screen.picker == null) return
+        if (ready.readerScreenWithPicker() == null) return
         _state.value = ready.copy(activeScreen = ActiveScreen.Reader())
     }
 
     fun selectBook(bookId: Int) {
         val ready = currentReady() ?: return
-        val screen = ready.activeScreen as? ActiveScreen.Reader ?: return
-        if (screen.picker == null) return
+        if (ready.readerScreenWithPicker() == null) return
         val book = books.find { it.id == bookId } ?: return
         val chapterNumbers = bibleTextSource.chapters(book.id).map { it.number }
         _state.value = ready.copy(
@@ -65,8 +62,7 @@ class AppStateController(
 
     fun selectChapter(chapterNumber: Int) {
         val ready = currentReady() ?: return
-        val screen = ready.activeScreen as? ActiveScreen.Reader ?: return
-        val picker = screen.picker as? PickerState.Chapters ?: return
+        val picker = ready.chapterPicker() ?: return
         if (bibleTextSource.chapters(picker.book.id).none { it.number == chapterNumber }) return
         openChapter(ChapterDestination(picker.book, chapterNumber), anchor = 1)
     }
@@ -78,8 +74,11 @@ class AppStateController(
 
     fun closeHighlightsScreen() {
         val ready = currentReady() ?: return
-        if (ready.activeScreen !is ActiveScreen.Highlights) return
-        _state.value = ready.copy(activeScreen = ActiveScreen.Reader())
+        when (ready.activeScreen) {
+            is ActiveScreen.Highlights ->
+                _state.value = ready.copy(activeScreen = ActiveScreen.Reader())
+            is ActiveScreen.Reader -> return
+        }
     }
 
     fun toggleHighlight(verseNumber: Int) {
@@ -105,15 +104,14 @@ class AppStateController(
     }
 
     fun jumpToHighlight(reference: VerseReference) {
-        if (_state.value !is AppState.Ready) return
+        if (currentReady() == null) return
         if (!isValidReference(reference)) return
         val book = books.find { it.id == reference.bookId } ?: return
         openChapter(ChapterDestination(book, reference.chapter), anchor = reference.verse)
     }
 
     fun updateVerseAnchor(verseNumber: Int) {
-        val ready = currentReady() ?: return
-        if (ready.activeScreen !is ActiveScreen.Reader) return
+        val ready = currentReaderReady() ?: return
         if (ready.reader.verses.none { it.number == verseNumber }) return
         _state.value = ready.copy(reader = ready.reader.copy(verseAnchor = verseNumber))
         localStorage.saveReadingPosition(
@@ -129,11 +127,35 @@ class AppStateController(
             chapterNumber = ready.reader.chapterNumber,
             verses = ready.reader.verses,
             anchor = ready.reader.verseAnchor,
+            scrollRequestId = ready.reader.scrollRequestId,
             activeScreen = ready.activeScreen,
         )
     }
 
-    private fun currentReady(): AppState.Ready? = _state.value as? AppState.Ready
+    private fun currentReady(): AppState.Ready? = when (val state = _state.value) {
+        is AppState.Ready -> state
+        else -> null
+    }
+
+    private fun currentReaderReady(): AppState.Ready? =
+        currentReady()?.takeIf { it.readerScreen() != null }
+
+    private fun AppState.Ready.readerScreen(): ActiveScreen.Reader? =
+        when (val screen = activeScreen) {
+            is ActiveScreen.Reader -> screen
+            is ActiveScreen.Highlights -> null
+        }
+
+    private fun AppState.Ready.readerScreenWithPicker(): ActiveScreen.Reader? =
+        readerScreen()?.takeIf { it.picker != null }
+
+    private fun AppState.Ready.chapterPicker(): PickerState.Chapters? {
+        val screen = readerScreen() ?: return null
+        return when (val picker = screen.picker) {
+            is PickerState.Chapters -> picker
+            PickerState.Books, null -> null
+        }
+    }
 
     private suspend fun loadBible() {
         _state.value = AppState.Loading
@@ -141,8 +163,8 @@ class AppStateController(
             withContext(Dispatchers.IO) { loadReadyState() }
         } catch (error: CancellationException) {
             throw error
-        } catch (error: Exception) {
-            AppState.Error(error.message ?: "Could not load the Bible")
+        } catch (_: Exception) {
+            AppState.Error
         }
     }
 
@@ -199,6 +221,7 @@ class AppStateController(
         chapterNumber: Int,
         verses: List<Verse>,
         anchor: Int,
+        scrollRequestId: Long = 0L,
         activeScreen: ActiveScreen = ActiveScreen.Reader(),
     ): AppState.Ready {
         val bookIndex = books.indexOfFirst { it.id == book.id }
@@ -211,6 +234,7 @@ class AppStateController(
                 chapterNumber = chapterNumber,
                 verses = verses,
                 verseAnchor = anchor,
+                scrollRequestId = scrollRequestId,
                 highlightedReferences = highlights.map { it.reference }.toSet(),
                 canGoPreviousChapter = bookIndex > 0 || chapterIndex > 0,
                 canGoNextChapter = bookIndex < books.lastIndex || chapterIndex < chapters.lastIndex,
@@ -222,7 +246,14 @@ class AppStateController(
 
     private fun openChapter(destination: ChapterDestination, anchor: Int) {
         val verses = bibleTextSource.verses(destination.book.id, destination.chapterNumber)
-        _state.value = readyState(destination.book, destination.chapterNumber, verses, anchor)
+        val scrollRequestId = (currentReady()?.reader?.scrollRequestId ?: 0L) + 1
+        _state.value = readyState(
+            book = destination.book,
+            chapterNumber = destination.chapterNumber,
+            verses = verses,
+            anchor = anchor,
+            scrollRequestId = scrollRequestId,
+        )
         localStorage.saveReadingPosition(
             ReadingPosition(destination.book.id, destination.chapterNumber, anchor),
         )

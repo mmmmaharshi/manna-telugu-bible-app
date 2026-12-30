@@ -5,6 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.util.zip.GZIPInputStream
 
 class BundledBibleTextSourceTest {
     private val source = BundledBibleTextSource {
@@ -13,11 +14,8 @@ class BundledBibleTextSourceTest {
 
     @Test
     fun `bundled asset contains the whole Bible in canonical order`() {
-        assertEquals(66, source.bookCount())
-        assertEquals(1_189, source.chapterCount())
-        assertEquals(31_102, source.verseCount())
-
         val books = source.books()
+        assertEquals(66, books.size)
         assertEquals((1..66).toList(), books.map { it.id })
         assertEquals(1_189, books.sumOf { source.chapters(it.id).size })
         assertEquals(
@@ -28,6 +26,18 @@ class BundledBibleTextSourceTest {
                 }
             },
         )
+    }
+
+    @Test
+    fun `asset header matches the generator script contract`() {
+        val script = File("tools/generate_bible_asset.py").readText()
+        val scriptHeader = Regex("""ASSET_HEADER = "([^"]+)"""").find(script)?.groupValues?.get(1)
+        assertEquals(BundledBibleTextSource.ASSET_HEADER, scriptHeader)
+
+        val assetHeader = GZIPInputStream(
+            File("src/main/assets", BundledBibleTextSource.ASSET_PATH).inputStream(),
+        ).bufferedReader(Charsets.UTF_8).use { it.readLine() }
+        assertEquals(BundledBibleTextSource.ASSET_HEADER, assetHeader)
     }
 
     @Test

@@ -18,23 +18,14 @@ class BundledBibleTextSource(
 
     override fun verse(reference: VerseReference): Verse? = bible.verse(reference)
 
-    override fun bookCount(): Int = bible.books.size
-
-    override fun chapterCount(): Int = bible.chapterCount
-
-    override fun verseCount(): Int = bible.verseCount
-
     companion object {
         const val ASSET_PATH = "bible/telugu_bible.bin"
+        internal const val ASSET_HEADER = "MANNA-BIBLE-ASSET 1"
     }
 }
 
-private const val ASSET_HEADER = "MANNA-BIBLE-ASSET 1"
-
 private class LoadedBible(private val loadedBooks: List<LoadedBook>) {
     val books: List<Book> = loadedBooks.map { it.book }
-    val chapterCount: Int = loadedBooks.sumOf { it.chapters.size }
-    val verseCount: Int = loadedBooks.sumOf { book -> book.verses.sumOf { it.size } }
 
     fun chapters(bookId: Int): List<Chapter> =
         loadedBooks.getOrNull(bookId - 1)?.chapters.orEmpty()
@@ -62,7 +53,9 @@ private fun loadBible(openAsset: () -> InputStream): LoadedBible =
 
 private fun parseBible(reader: BufferedReader): LoadedBible {
     val header = reader.readLine()
-    require(header == ASSET_HEADER) { "Unsupported Bible asset header: $header" }
+    require(header == BundledBibleTextSource.ASSET_HEADER) {
+        "Unsupported Bible asset header: $header"
+    }
     val loadedBooks = mutableListOf<LoadedBook>()
     while (true) {
         val bookHeader = reader.readLine() ?: break

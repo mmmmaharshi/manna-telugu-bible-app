@@ -3,7 +3,7 @@ package com.example.composedemo.manna
 sealed interface AppState {
     data object Loading : AppState
 
-    data class Error(val message: String) : AppState
+    data object Error : AppState
 
     data class Ready(
         val books: List<Book>,
@@ -18,6 +18,7 @@ data class ReaderState(
     val chapterNumber: Int,
     val verses: List<Verse>,
     val verseAnchor: Int,
+    val scrollRequestId: Long,
     val highlightedReferences: Set<VerseReference>,
     val canGoPreviousChapter: Boolean,
     val canGoNextChapter: Boolean,

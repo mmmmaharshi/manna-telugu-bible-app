@@ -43,14 +43,14 @@ fun ReaderScreen(
     onAnchorChanged: (Int) -> Unit,
 ) {
     val listState = rememberLazyListState()
-    LaunchedEffect(reader.book.id, reader.chapterNumber) {
+    LaunchedEffect(reader.scrollRequestId) {
         val anchorIndex = reader.verses.indexOfFirst { it.number == reader.verseAnchor }.coerceAtLeast(0)
         listState.scrollToItem(anchorIndex)
         snapshotFlow { listState.firstVisibleItemIndex }
             .distinctUntilChanged()
             .drop(1)
             .collect { index ->
-                verseNumberAt(reader.verses, index)?.let(onAnchorChanged)
+                verseNumberAtListIndex(reader.verses, index)?.let(onAnchorChanged)
             }
     }
 
@@ -64,6 +64,8 @@ fun ReaderScreen(
                         onOpenPicker = onOpenPicker,
                     )
                 },
+                // Expressive TopAppBar requires a subtitle slot; ReaderTitle keeps both lines in one tap target.
+                subtitle = {},
                 navigationIcon = {
                     TextButton(
                         onClick = onPreviousChapter,
@@ -159,16 +161,10 @@ private fun VerseRow(
         } else {
             MaterialTheme.colorScheme.surface
         },
-        shape = MaterialTheme.shapes.medium,
     ) {
         Text(
             text = "${verse.number}. ${verse.text}",
             style = MaterialTheme.typography.bodyLarge,
-            color = if (highlighted) {
-                MaterialTheme.colorScheme.onSecondaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         )
     }

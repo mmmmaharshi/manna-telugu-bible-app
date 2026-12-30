@@ -27,14 +27,14 @@ class AppStateControllerTest {
     }
 
     @Test
-    fun `load error shows message and retry loads Bible`() = runBlocking {
+    fun `load error shows error state and retry loads Bible`() = runBlocking {
         val source = sampleSource()
         source.failNextBooks = IllegalStateException("dataset missing")
         val controller = AppStateController(source, FakeLocalStorage())
 
         controller.start()
 
-        assertEquals(AppState.Error("dataset missing"), controller.state.value)
+        assertEquals(AppState.Error, controller.state.value)
         var stateDuringRetry: AppState? = null
         source.onBooks = { stateDuringRetry = controller.state.value }
         controller.retry()
@@ -128,6 +128,29 @@ class AppStateControllerTest {
     }
 
     @Test
+    fun `reselecting the current chapter requests a scroll to top`() = runBlocking {
+        val controller = startedController()
+        controller.updateVerseAnchor(2)
+        val beforeNavigation = controller.ready().reader.scrollRequestId
+
+        controller.updateVerseAnchor(1)
+        assertEquals(
+            "scrolling within a chapter must not request a programmatic scroll",
+            beforeNavigation,
+            controller.ready().reader.scrollRequestId,
+        )
+
+        controller.updateVerseAnchor(2)
+        controller.openPicker()
+        controller.selectBook(1)
+        controller.selectChapter(1)
+
+        val reader = controller.ready().reader
+        assertEquals(1, reader.verseAnchor)
+        assertTrue(reader.scrollRequestId > beforeNavigation)
+    }
+
+    @Test
     fun `long press toggles highlight and persists across relaunch`() = runBlocking {
         val storage = FakeLocalStorage()
         val controller = startedController(storage = storage)
@@ -140,8 +163,10 @@ class AppStateControllerTest {
         val afterToggleOn = controller.ready()
         assertEquals(setOf(genesisOneTwo), afterToggleOn.reader.highlightedReferences)
         assertEquals(listOf(genesisOneTwo), afterToggleOn.highlights.map { it.reference })
-        assertEquals("ఆదికాండము", afterToggleOn.highlights.single().bookName)
-        assertEquals("ఆదికాండము 1:2", afterToggleOn.highlights.single().text)
+        val row = afterToggleOn.highlights.single()
+        assertEquals("ఆదికాండము", row.bookName)
+        assertEquals("ఆదికాండము 1:2", row.referenceLabel)
+        assertEquals("ఆదికాండము 1:2 వచనం", row.text)
 
         controller.toggleHighlight(1)
         assertEquals(setOf(genesisOneOne, genesisOneTwo), controller.ready().reader.highlightedReferences)
@@ -161,7 +186,10 @@ class AppStateControllerTest {
     @Test
     fun `highlights screen opens empty and closing keeps reader state`() = runBlocking {
         val controller = startedController()
-        controller.nextChapter()
+        controller.openPicker()
+        controller.selectBook(66)
+        controller.selectChapter(22)
+        controller.updateVerseAnchor(2)
 
         controller.openHighlightsScreen()
 
@@ -173,9 +201,10 @@ class AppStateControllerTest {
 
         val closed = controller.ready()
         assertEquals(ActiveScreen.Reader(), closed.activeScreen)
-        assertEquals(1, closed.reader.book.id)
-        assertEquals(2, closed.reader.chapterNumber)
-        assertEquals(listOf(1), closed.reader.verses.map { it.number })
+        assertEquals(66, closed.reader.book.id)
+        assertEquals(22, closed.reader.chapterNumber)
+        assertEquals(2, closed.reader.verseAnchor)
+        assertEquals(listOf(1, 2), closed.reader.verses.map { it.number })
     }
 
     @Test
@@ -204,7 +233,11 @@ class AppStateControllerTest {
             rows.map { it.bookName },
         )
         assertEquals(
-            listOf("ఆదికాండము 1:2", "నిర్గమకాండము 1:1", "ప్రకటన 22:1"),
+            listOf(
+                "ఆదికాండము 1:2 వచనం",
+                "నిర్గమకాండము 1:1 వచనం",
+                "ప్రకటన 22:1 వచనం",
+            ),
             rows.map { it.text },
         )
         assertEquals(
@@ -344,12 +377,6 @@ class FakeBibleTextSource(
 
     override fun verse(reference: VerseReference): Verse? =
         verses(reference.bookId, reference.chapter).find { it.number == reference.verse }
-
-    override fun bookCount(): Int = books.size
-
-    override fun chapterCount(): Int = chaptersByBook.values.sumOf { it.size }
-
-    override fun verseCount(): Int = versesByChapter.values.sumOf { it.size }
 }
 
 fun sampleSource() = FakeBibleTextSource()
@@ -367,9 +394,15 @@ fun testChapters() = mapOf(
 )
 
 fun testVerses() = mapOf(
-    (1 to 1) to listOf(Verse(1, "ఆదికాండము 1:1"), Verse(2, "ఆదికాండము 1:2")),
-    (1 to 2) to listOf(Verse(1, "ఆదికాండము 2:1")),
-    (2 to 1) to listOf(Verse(1, "నిర్గమకాండము 1:1")),
-    (66 to 21) to listOf(Verse(1, "ప్రకటన 21:1")),
-    (66 to 22) to listOf(Verse(1, "ప్రకటన 22:1"), Verse(2, "ప్రకటన 22:2")),
+    (1 to 1) to listOf(
+        Verse(1, "ఆదికాండము 1:1 వచనం"),
+        Verse(2, "ఆదికాండము 1:2 వచనం"),
+    ),
+    (1 to 2) to listOf(Verse(1, "ఆదికాండము 2:1 వచనం")),
+    (2 to 1) to listOf(Verse(1, "నిర్గమకాండము 1:1 వచనం")),
+    (66 to 21) to listOf(Verse(1, "ప్రకటన 21:1 వచనం")),
+    (66 to 22) to listOf(
+        Verse(1, "ప్రకటన 22:1 వచనం"),
+        Verse(2, "ప్రకటన 22:2 వచనం"),
+    ),
 )

@@ -8,10 +8,4 @@ interface BibleTextSource {
     fun verses(bookId: Int, chapter: Int): List<Verse>
 
     fun verse(reference: VerseReference): Verse?
-
-    fun bookCount(): Int
-
-    fun chapterCount(): Int
-
-    fun verseCount(): Int
 }
