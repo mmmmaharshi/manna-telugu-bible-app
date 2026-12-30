@@ -1,6 +1,5 @@
 package com.example.composedemo.manna
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -8,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,11 +30,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
@@ -178,29 +176,23 @@ fun ReaderScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier.animateFloatingActionButton(
-                        visible = reader.canGoPreviousChapter,
-                        alignment = Alignment.BottomStart,
-                    ),
-                ) {
+                if (reader.canGoPreviousChapter) {
                     ChapterFab(
                         icon = Icons.Rounded.Filled.ChevronLeft,
                         label = "మునుపటి అధ్యాయం",
                         onClick = onPreviousChapter,
                     )
+                } else {
+                    Spacer(Modifier)
                 }
-                Box(
-                    modifier = Modifier.animateFloatingActionButton(
-                        visible = reader.canGoNextChapter,
-                        alignment = Alignment.BottomEnd,
-                    ),
-                ) {
+                if (reader.canGoNextChapter) {
                     ChapterFab(
                         icon = Icons.Rounded.Filled.ChevronRight,
                         label = "తదుపరి అధ్యాయం",
                         onClick = onNextChapter,
                     )
+                } else {
+                    Spacer(Modifier)
                 }
             }
         }
@@ -247,15 +239,11 @@ private fun VerseRow(
     highlighted: Boolean,
     onToggleHighlight: () -> Unit,
 ) {
-    val containerColor by animateColorAsState(
-        targetValue = if (highlighted) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLowest
-        },
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = "verseHighlight",
-    )
+    val containerColor = if (highlighted) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLowest
+    }
     Surface(
         modifier = Modifier
             .fillMaxWidth()

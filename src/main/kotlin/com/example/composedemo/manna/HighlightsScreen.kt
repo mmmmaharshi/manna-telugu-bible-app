@@ -130,9 +130,6 @@ fun HighlightsScreen(
                                 removeWithUndo(row.reference)
                             }
                         },
-                        modifier = Modifier.animateItem(
-                            placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                        ),
                     ) {
                         HighlightItem(
                             row = row,
