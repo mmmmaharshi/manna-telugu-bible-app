@@ -32,10 +32,10 @@ class MannaTypographyTest {
         val style = MannaTypography.bodyLarge.teluguBody()
 
         assertEquals(TeluguFontFamily, style.fontFamily)
-        assertEquals(18.sp, style.fontSize)
-        assertEquals(35.sp, style.lineHeight)
+        assertEquals(20.sp, style.fontSize)
+        assertEquals(38.sp, style.lineHeight)
         assertEquals(0.sp, style.letterSpacing)
-        assertEquals(FontWeight.W400, style.fontWeight)
+        assertEquals(FontWeight.W500, style.fontWeight)
     }
 
     @Test
