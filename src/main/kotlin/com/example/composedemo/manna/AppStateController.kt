@@ -17,8 +17,10 @@ class AppStateController(
     private val _themeMode = MutableStateFlow(localStorage.loadThemeMode())
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
+    private val stateMachine = MannaStateMachine()
     private var books: List<Book> = emptyList()
     private var highlights: Set<Highlight> = emptySet()
+    private var pickerBook: Book? = null
 
     suspend fun start() {
         loadBible()
@@ -44,45 +46,55 @@ class AppStateController(
 
     fun openPicker() {
         val ready = currentReaderReady() ?: return
-        _state.value = ready.copy(activeScreen = ActiveScreen.Reader(PickerState.Books))
+        pickerBook = null
+        stateMachine.process(MannaEvent.PickerOpened)
+        publishScreen(ready)
     }
 
     fun closePicker() {
         val ready = currentReady() ?: return
         if (ready.readerScreenWithPicker() == null) return
-        _state.value = ready.copy(activeScreen = ActiveScreen.Reader())
+        pickerBook = null
+        stateMachine.process(MannaEvent.PickerClosed)
+        publishScreen(ready)
     }
 
     fun selectBook(bookId: Int) {
         val ready = currentReady() ?: return
         if (ready.readerScreenWithPicker() == null) return
         val book = books.find { it.id == bookId } ?: return
-        val chapterNumbers = bibleTextSource.chapters(book.id).map { it.number }
-        _state.value = ready.copy(
-            activeScreen = ActiveScreen.Reader(PickerState.Chapters(book, chapterNumbers)),
-        )
+        pickerBook = book
+        stateMachine.process(MannaEvent.BookSelected)
+        publishScreen(ready)
     }
 
     fun selectChapter(chapterNumber: Int) {
         val ready = currentReady() ?: return
         val picker = ready.chapterPicker() ?: return
         if (bibleTextSource.chapters(picker.book.id).none { it.number == chapterNumber }) return
+        stateMachine.process(MannaEvent.ChapterSelected)
         openChapter(ChapterDestination(picker.book, chapterNumber), anchor = 1)
     }
 
     fun openHighlightsScreen() {
         val ready = currentReady() ?: return
-        _state.value = ready.copy(activeScreen = ActiveScreen.Highlights)
+        pickerBook = null
+        stateMachine.process(MannaEvent.HighlightsOpened)
+        publishScreen(ready)
     }
 
     fun openReaderScreen() {
         val ready = currentReady() ?: return
-        _state.value = ready.copy(activeScreen = ActiveScreen.Reader())
+        pickerBook = null
+        stateMachine.process(MannaEvent.ReaderOpened)
+        publishScreen(ready)
     }
 
     fun openSettingsScreen() {
         val ready = currentReady() ?: return
-        _state.value = ready.copy(activeScreen = ActiveScreen.Settings)
+        pickerBook = null
+        stateMachine.process(MannaEvent.SettingsOpened)
+        publishScreen(ready)
     }
 
     fun setDarkTheme(enabled: Boolean) {
@@ -129,6 +141,25 @@ class AppStateController(
         )
     }
 
+    private fun publishScreen(ready: AppState.Ready) {
+        _state.value = ready.copy(activeScreen = activeScreen())
+    }
+
+    private fun activeScreen(): ActiveScreen = when (stateMachine.activeState) {
+        is MannaState.Reader -> ActiveScreen.Reader()
+        is MannaState.BookPicker -> ActiveScreen.Reader(PickerState.Books)
+        is MannaState.ChapterPicker -> chapterPickerScreen()
+        is MannaState.Highlights -> ActiveScreen.Highlights
+        is MannaState.Settings -> ActiveScreen.Settings
+        is MannaState.Loading, is MannaState.Error -> ActiveScreen.Reader()
+    }
+
+    private fun chapterPickerScreen(): ActiveScreen {
+        val book = pickerBook ?: return ActiveScreen.Reader()
+        val chapterNumbers = bibleTextSource.chapters(book.id).map { it.number }
+        return ActiveScreen.Reader(PickerState.Chapters(book, chapterNumbers))
+    }
+
     private fun applyHighlights(ready: AppState.Ready, updated: Set<Highlight>) {
         highlights = updated
         localStorage.saveHighlights(updated)
@@ -138,7 +169,6 @@ class AppStateController(
             verses = ready.reader.verses,
             anchor = ready.reader.verseAnchor,
             scrollRequestId = ready.reader.scrollRequestId,
-            activeScreen = ready.activeScreen,
         )
     }
 
@@ -168,14 +198,21 @@ class AppStateController(
     }
 
     private suspend fun loadBible() {
+        if (stateMachine.activeState is MannaState.Error) {
+            stateMachine.process(MannaEvent.RetryRequested)
+        }
         _state.value = AppState.Loading
-        _state.value = try {
+        val ready = try {
             withContext(Dispatchers.IO) { loadReadyState() }
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
-            AppState.Error
+            stateMachine.process(MannaEvent.LoadFailed)
+            _state.value = AppState.Error
+            return
         }
+        stateMachine.process(MannaEvent.LoadSucceeded)
+        _state.value = ready.copy(activeScreen = activeScreen())
     }
 
     private fun loadReadyState(): AppState.Ready {
@@ -232,7 +269,6 @@ class AppStateController(
         verses: List<Verse>,
         anchor: Int,
         scrollRequestId: Long = 0L,
-        activeScreen: ActiveScreen = ActiveScreen.Reader(),
     ): AppState.Ready {
         val bookIndex = books.indexOfFirst { it.id == book.id }
         val chapters = bibleTextSource.chapters(book.id)
@@ -250,13 +286,15 @@ class AppStateController(
                 canGoNextChapter = bookIndex < books.lastIndex || chapterIndex < chapters.lastIndex,
             ),
             highlights = buildHighlightRows(),
-            activeScreen = activeScreen,
+            activeScreen = activeScreen(),
         )
     }
 
     private fun openChapter(destination: ChapterDestination, anchor: Int) {
         val verses = bibleTextSource.verses(destination.book.id, destination.chapterNumber)
         val scrollRequestId = (currentReady()?.reader?.scrollRequestId ?: 0L) + 1
+        pickerBook = null
+        stateMachine.process(MannaEvent.ReaderOpened)
         _state.value = readyState(
             book = destination.book,
             chapterNumber = destination.chapterNumber,

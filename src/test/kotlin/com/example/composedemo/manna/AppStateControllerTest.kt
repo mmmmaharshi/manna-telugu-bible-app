@@ -384,6 +384,29 @@ class AppStateControllerTest {
         assertEquals(ThemeMode.Dark, controller.themeMode.value)
     }
 
+    @Test
+    fun `navigation events are ignored while loading or in error`() = runBlocking {
+        val source = sampleSource().apply {
+            failNextBooks = IllegalStateException("dataset missing")
+        }
+        val controller = AppStateController(source, FakeLocalStorage())
+
+        controller.openPicker()
+        controller.openHighlightsScreen()
+        controller.openSettingsScreen()
+        controller.openReaderScreen()
+        assertEquals(AppState.Loading, controller.state.value)
+
+        controller.start()
+        assertEquals(AppState.Error, controller.state.value)
+
+        controller.openPicker()
+        controller.openReaderScreen()
+        controller.nextChapter()
+        controller.toggleHighlight(1)
+        assertEquals(AppState.Error, controller.state.value)
+    }
+
     private suspend fun startedController(
         source: FakeBibleTextSource = sampleSource(),
         storage: FakeLocalStorage = FakeLocalStorage(),
