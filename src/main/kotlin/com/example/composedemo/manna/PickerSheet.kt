@@ -41,6 +41,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -108,6 +110,7 @@ private fun BookList(
     onSelect: (Int) -> Unit,
 ) {
     var testament by remember { mutableStateOf(TestamentFilter.All) }
+    val haptic = LocalHapticFeedback.current
     val visibleEntries = remember(entries, testament) {
         entries.filter { entry ->
             when (testament) {
@@ -154,7 +157,12 @@ private fun BookList(
             TestamentFilter.entries.forEach { filter ->
                 FilterChip(
                     selected = testament == filter,
-                    onClick = { testament = filter },
+                    onClick = {
+                        if (testament != filter) {
+                            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                        }
+                        testament = filter
+                    },
                     label = { Text(filter.label) },
                 )
             }
@@ -170,7 +178,10 @@ private fun BookList(
             items(visibleEntries, key = { it.id }) { entry ->
                 val selected = entry.id == selectedId
                 ListItem(
-                    onClick = { onSelect(entry.id) },
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                        onSelect(entry.id)
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     colors = if (selected) {
                         ListItemDefaults.colors(
@@ -218,6 +229,7 @@ private fun ChapterGrid(
     onBack: () -> Unit,
     onSelect: (Int) -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -242,7 +254,10 @@ private fun ChapterGrid(
             gridItems(chapterNumbers, key = { it }) { chapter ->
                 ToggleButton(
                     checked = chapter == selectedChapter,
-                    onCheckedChange = { onSelect(chapter) },
+                    onCheckedChange = {
+                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        onSelect(chapter)
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp),

@@ -21,6 +21,8 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.hlcaptain.symbols.material.Filled
@@ -70,6 +72,7 @@ fun LoadingScreen() {
 fun ErrorScreen(
     onRetry: () -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
     Scaffold { innerPadding ->
         Box(
             modifier = Modifier
@@ -107,7 +110,12 @@ fun ErrorScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(8.dp))
-                Button(onClick = onRetry) {
+                Button(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        onRetry()
+                    },
+                ) {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
                         contentDescription = null,

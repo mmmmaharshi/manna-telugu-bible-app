@@ -23,6 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -40,6 +42,7 @@ fun SettingsScreen(
     onVerseFontSizeChange: (Float) -> Unit,
     bottomBar: @Composable () -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
     Scaffold(
         topBar = {
             TopAppBar(
@@ -75,7 +78,16 @@ fun SettingsScreen(
                     modifier = Modifier.toggleable(
                         value = darkTheme,
                         role = Role.Switch,
-                        onValueChange = onDarkThemeChange,
+                        onValueChange = { enabled ->
+                            haptic.performHapticFeedback(
+                                if (enabled) {
+                                    HapticFeedbackType.ToggleOn
+                                } else {
+                                    HapticFeedbackType.ToggleOff
+                                },
+                            )
+                            onDarkThemeChange(enabled)
+                        },
                     ),
                     leadingContent = {
                         Icon(

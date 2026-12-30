@@ -6,6 +6,8 @@ import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.InkMarker
@@ -20,10 +22,16 @@ fun MannaBottomBar(
     onSelectHighlights: () -> Unit,
     onSelectSettings: () -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
     ShortNavigationBar {
         ShortNavigationBarItem(
             selected = activeScreen is ActiveScreen.Reader,
-            onClick = onSelectRead,
+            onClick = {
+                if (activeScreen !is ActiveScreen.Reader) {
+                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                }
+                onSelectRead()
+            },
             icon = {
                 Icon(
                     imageVector = if (activeScreen is ActiveScreen.Reader) {
@@ -38,7 +46,12 @@ fun MannaBottomBar(
         )
         ShortNavigationBarItem(
             selected = activeScreen is ActiveScreen.Highlights,
-            onClick = onSelectHighlights,
+            onClick = {
+                if (activeScreen !is ActiveScreen.Highlights) {
+                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                }
+                onSelectHighlights()
+            },
             icon = {
                 Icon(
                     imageVector = if (activeScreen is ActiveScreen.Highlights) {
@@ -53,7 +66,12 @@ fun MannaBottomBar(
         )
         ShortNavigationBarItem(
             selected = activeScreen is ActiveScreen.Settings,
-            onClick = onSelectSettings,
+            onClick = {
+                if (activeScreen !is ActiveScreen.Settings) {
+                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                }
+                onSelectSettings()
+            },
             icon = {
                 Icon(
                     imageVector = if (activeScreen is ActiveScreen.Settings) {

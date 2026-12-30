@@ -47,9 +47,11 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -83,6 +85,7 @@ fun ReaderScreen(
     verseFontSize: Float,
 ) {
     val listState = rememberLazyListState()
+    val haptic = LocalHapticFeedback.current
     val swipeThreshold = with(LocalDensity.current) { 64.dp.toPx() }
     val currentOnPreviousChapter = rememberUpdatedState(onPreviousChapter)
     val currentOnNextChapter = rememberUpdatedState(onNextChapter)
@@ -117,7 +120,12 @@ fun ReaderScreen(
                     )
                 },
                 actions = {
-                    IconButton(onClick = onOpenPicker) {
+                    IconButton(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                            onOpenPicker()
+                        },
+                    ) {
                         Icon(
                             imageVector = Icons.Rounded.ExpandMore,
                             contentDescription = "పుస్తకాలు మరియు అధ్యాయాలను ఎంచుకోవడానికి తెరవండి",
@@ -146,9 +154,11 @@ fun ReaderScreen(
                         onDragEnd = {
                             when (chapterSwipe(totalDrag, swipeThreshold)) {
                                 ChapterSwipe.Previous -> if (canGoPreviousChapter) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
                                     currentOnPreviousChapter.value()
                                 }
                                 ChapterSwipe.Next -> if (canGoNextChapter) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
                                     currentOnNextChapter.value()
                                 }
                                 null -> Unit
@@ -235,6 +245,7 @@ private fun ChapterFab(
     label: String,
     onClick: () -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
     TooltipBox(
         positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
         tooltip = {
@@ -244,7 +255,12 @@ private fun ChapterFab(
         },
         state = rememberTooltipState(),
     ) {
-        FloatingActionButton(onClick = onClick) {
+        FloatingActionButton(
+            onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                onClick()
+            },
+        ) {
             Icon(
                 imageVector = icon,
                 contentDescription = label,
@@ -271,6 +287,7 @@ private fun VerseRow(
     var menuExpanded by remember { mutableStateOf(false) }
     var pressOffset by remember { mutableStateOf(DpOffset(16.dp, 16.dp)) }
     val context = LocalContext.current
+    val haptic = LocalHapticFeedback.current
     Box {
         Surface(
             modifier = Modifier
@@ -287,6 +304,7 @@ private fun VerseRow(
                     detectTapGestures(
                         onLongPress = { offset ->
                             pressOffset = DpOffset(offset.x.toDp(), offset.y.toDp())
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             menuExpanded = true
                         },
                     )
@@ -337,6 +355,13 @@ private fun VerseRow(
                     },
                     onClick = {
                         menuExpanded = false
+                        haptic.performHapticFeedback(
+                            if (highlighted) {
+                                HapticFeedbackType.ToggleOff
+                            } else {
+                                HapticFeedbackType.ToggleOn
+                            },
+                        )
                         onToggleHighlight()
                     },
                 )
@@ -350,6 +375,7 @@ private fun VerseRow(
                     },
                     onClick = {
                         menuExpanded = false
+                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                         context.getSystemService(ClipboardManager::class.java)
                             ?.setPrimaryClip(
                                 ClipData.newPlainText(

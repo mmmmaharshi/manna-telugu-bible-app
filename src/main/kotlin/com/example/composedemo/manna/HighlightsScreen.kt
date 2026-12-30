@@ -38,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,7 +62,9 @@ fun HighlightsScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
     val removeWithUndo: (VerseReference) -> Unit = { reference ->
+        haptic.performHapticFeedback(HapticFeedbackType.ToggleOff)
         onRemove(reference)
         scope.launch {
             val result = snackbarHostState.showSnackbar(
@@ -68,6 +72,7 @@ fun HighlightsScreen(
                 actionLabel = "వెనక్కి తీసుకోండి",
             )
             if (result == SnackbarResult.ActionPerformed) {
+                haptic.performHapticFeedback(HapticFeedbackType.ToggleOn)
                 onRestore(reference)
             }
         }
@@ -193,8 +198,12 @@ private fun HighlightItem(
     onJump: () -> Unit,
     onRemove: () -> Unit,
 ) {
+    val haptic = LocalHapticFeedback.current
     Card(
-        onClick = onJump,
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+            onJump()
+        },
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
