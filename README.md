@@ -42,3 +42,22 @@ adb shell am start -n com.example.composedemo/.MainActivity --es compose.reload.
 ```
 
 The APK is in `build/outputs/apk/debug/`.
+
+## Bible dataset
+
+The app bundles the Telugu Bible from
+[godlytalias/Bible-Database](https://github.com/godlytalias/Bible-Database) (`Telugu/bible.json`
+and `Telugu/books.h`): 66 Books, 1,189 Chapters, and 31,102 Verses.
+
+The upstream data is derived from [Wordproject](http://wordproject.org) and is released under the
+GNU General Public License v3 (GPLv3). Copyright © 2015 Godly T.Alias. The upstream repository
+states GPLv3 and has no separate license file. The bundled asset is distributed under the same
+license.
+
+Regenerate `src/main/assets/bible/telugu_bible.bin` with:
+
+```sh
+python3 tools/generate_bible_asset.py
+```
+
+The script reads the pinned upstream commit and writes a deterministic gzipped asset.
