@@ -42,11 +42,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.composedemo.telugu
 import com.example.composedemo.teluguBody
 import com.example.composedemo.teluguTitle
@@ -76,13 +73,6 @@ fun ReaderScreen(
     val currentOnNextChapter = rememberUpdatedState(onNextChapter)
     val canGoPreviousChapter = reader.canGoPreviousChapter
     val canGoNextChapter = reader.canGoNextChapter
-    val numberStyle = SpanStyle(
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        fontFamily = MaterialTheme.typography.labelLarge.telugu().fontFamily,
-        fontWeight = FontWeight.W400,
-        fontSize = MaterialTheme.typography.labelLarge.fontSize,
-        letterSpacing = 0.sp,
-    )
     LaunchedEffect(reader.scrollRequestId) {
         val anchorIndex = reader.verses.indexOfFirst { it.number == reader.verseAnchor }.coerceAtLeast(0)
         listState.scrollToItem(anchorIndex)
@@ -176,7 +166,6 @@ fun ReaderScreen(
                     val reference = VerseReference(reader.book.id, reader.chapterNumber, verse.number)
                     VerseRow(
                         verse = verse,
-                        numberStyle = numberStyle,
                         highlighted = reference in reader.highlightedReferences,
                         onToggleHighlight = { onToggleHighlight(verse.number) },
                     )
@@ -245,7 +234,6 @@ private fun ChapterFab(
 @Composable
 private fun VerseRow(
     verse: Verse,
-    numberStyle: SpanStyle,
     highlighted: Boolean,
     onToggleHighlight: () -> Unit,
 ) {
@@ -258,9 +246,6 @@ private fun VerseRow(
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "verseHighlight",
     )
-    val verseText = remember(verse, numberStyle) {
-        buildVerseText(verse, numberStyle)
-    }
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -281,7 +266,12 @@ private fun VerseRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                text = verseText,
+                text = verse.number.toString(),
+                style = MaterialTheme.typography.labelLarge.telugu(),
+                modifier = Modifier.widthIn(min = 24.dp),
+            )
+            Text(
+                text = verse.text,
                 style = MaterialTheme.typography.bodyLarge.teluguBody(),
                 modifier = Modifier.weight(1f),
             )
