@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -133,9 +134,15 @@ fun SettingsScreen(
                         steps = 7,
                         trackRange = MIN_VERSE_FONT_SIZE..MAX_VERSE_FONT_SIZE,
                     )
+                    LaunchedEffect(verseFontSize) {
+                        sliderState.value = verseFontSize
+                    }
                     Slider(
                         state = sliderState,
-                        onValueChange = onVerseFontSizeChange,
+                        onValueChange = { value ->
+                            sliderState.value = value
+                            onVerseFontSizeChange(value)
+                        },
                     )
                 }
             }
