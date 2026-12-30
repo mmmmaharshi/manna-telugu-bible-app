@@ -1,0 +1,87 @@
+package com.example.composedemo.manna
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class BundledBibleTextSourceTest {
+    private val source = BundledBibleTextSource {
+        File("src/main/assets", BundledBibleTextSource.ASSET_PATH).inputStream()
+    }
+
+    @Test
+    fun `bundled asset contains the whole Bible in canonical order`() {
+        assertEquals(66, source.bookCount())
+        assertEquals(1_189, source.chapterCount())
+        assertEquals(31_102, source.verseCount())
+
+        val books = source.books()
+        assertEquals((1..66).toList(), books.map { it.id })
+        assertEquals(1_189, books.sumOf { source.chapters(it.id).size })
+        assertEquals(
+            31_102,
+            books.sumOf { book ->
+                source.chapters(book.id).sumOf { chapter ->
+                    source.verses(book.id, chapter.number).size
+                }
+            },
+        )
+    }
+
+    @Test
+    fun `book names are Telugu with normalized whitespace`() {
+        val names = source.books().map { it.name }
+
+        assertEquals("ఆదికాండము", names.first())
+        assertEquals("సమూయేలు మొదటి గ్రంథము", names[8])
+        assertEquals("యోహాను సువార్త", names[42])
+        assertEquals("ప్రకటన గ్రంథము", names.last())
+        assertTrue(
+            names.all { name ->
+                name.isNotBlank() &&
+                    name == name.trim() &&
+                    "  " !in name &&
+                    '\u00A0' !in name &&
+                    name.any { it in '\u0C00'..'\u0C7F' }
+            },
+        )
+    }
+
+    @Test
+    fun `chapters and verses are one based and include known references`() {
+        assertEquals((1..50).toList(), source.chapters(1).map { it.number })
+        assertEquals((1..22).toList(), source.chapters(66).map { it.number })
+
+        val genesisOneOne = source.verse(VerseReference(1, 1, 1))
+        assertEquals(
+            Verse(1, "ఆదియందు దేవుడు భూమ్యాకాశములను సృజించెను."),
+            genesisOneOne,
+        )
+
+        val johnThreeSixteen = source.verse(VerseReference(43, 3, 16))
+        assertEquals(
+            Verse(
+                16,
+                "దేవుడు లోకమును ఎంతో ప్రేమించెను. కాగా ఆయన తన అద్వితీయకుమారునిగా3 " +
+                    "పుట్టిన వానియందు విశ్వాసముంచు ప్రతివాడును నశింపక నిత్యజీవము " +
+                    "పొందునట్లు ఆయనను అనుగ్రహించెను.",
+            ),
+            johnThreeSixteen,
+        )
+
+        assertEquals(listOf(1, 2), source.verses(1, 1).take(2).map { it.number })
+    }
+
+    @Test
+    fun `missing books chapters and verses return empty or null`() {
+        assertEquals(emptyList<Chapter>(), source.chapters(0))
+        assertEquals(emptyList<Chapter>(), source.chapters(67))
+        assertEquals(emptyList<Verse>(), source.verses(1, 0))
+        assertEquals(emptyList<Verse>(), source.verses(1, 51))
+        assertNull(source.verse(VerseReference(1, 1, 0)))
+        assertNull(source.verse(VerseReference(1, 1, 32)))
+        assertNull(source.verse(VerseReference(67, 1, 1)))
+    }
+}
