@@ -1,0 +1,42 @@
+package com.example.composedemo.manna
+
+sealed interface AppState {
+    data object Loading : AppState
+
+    data class Error(val message: String) : AppState
+
+    data class Ready(
+        val books: List<Book>,
+        val reader: ReaderState,
+        val highlights: List<HighlightRow>,
+        val activeScreen: ActiveScreen,
+    ) : AppState
+}
+
+data class ReaderState(
+    val book: Book,
+    val chapterNumber: Int,
+    val verses: List<Verse>,
+    val verseAnchor: Int,
+    val highlightedReferences: Set<VerseReference>,
+    val canGoPreviousChapter: Boolean,
+    val canGoNextChapter: Boolean,
+)
+
+data class HighlightRow(
+    val reference: VerseReference,
+    val bookName: String,
+    val text: String,
+)
+
+sealed interface ActiveScreen {
+    data class Reader(val picker: PickerState? = null) : ActiveScreen
+
+    data object Highlights : ActiveScreen
+}
+
+sealed interface PickerState {
+    data object Books : PickerState
+
+    data class Chapters(val book: Book, val chapterNumbers: List<Int>) : PickerState
+}
