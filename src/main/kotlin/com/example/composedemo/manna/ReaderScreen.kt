@@ -2,9 +2,8 @@ package com.example.composedemo.manna
 
 import android.content.ClipData
 import android.content.ClipboardManager
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -49,9 +50,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.example.composedemo.telugu
 import com.example.composedemo.teluguTitle
@@ -60,7 +63,10 @@ import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronLeft
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronRight
+import io.github.hlcaptain.symbols.material.rounded.vectors.ContentCopy
 import io.github.hlcaptain.symbols.material.rounded.vectors.ExpandMore
+import io.github.hlcaptain.symbols.material.rounded.vectors.Highlight
+import io.github.hlcaptain.symbols.material.rounded.vectors.HighlightOff
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 
@@ -242,7 +248,7 @@ private fun ChapterFab(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun VerseRow(
     verse: Verse,
@@ -256,6 +262,7 @@ private fun VerseRow(
         MaterialTheme.colorScheme.surfaceContainerLowest
     }
     var menuExpanded by remember { mutableStateOf(false) }
+    var pressOffset by remember { mutableStateOf(DpOffset(16.dp, 16.dp)) }
     val context = LocalContext.current
     Box {
         Surface(
@@ -264,12 +271,19 @@ private fun VerseRow(
                 .heightIn(min = 48.dp)
                 .semantics {
                     stateDescription = if (highlighted) "హైలెట్ చేయబడింది" else "హైలెట్ చేయబడలేదు"
+                    onLongClick(label = "వచన ఎంపికలను తెరవండి") {
+                        menuExpanded = true
+                        true
+                    }
                 }
-                .combinedClickable(
-                    onClick = {},
-                    onLongClick = { menuExpanded = true },
-                    onLongClickLabel = "వచన ఎంపికలను తెరవండి",
-                ),
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onLongPress = { offset ->
+                            pressOffset = DpOffset(offset.x.toDp(), offset.y.toDp())
+                            menuExpanded = true
+                        },
+                    )
+                },
             color = containerColor,
             shape = MaterialTheme.shapes.medium,
         ) {
@@ -293,25 +307,47 @@ private fun VerseRow(
                 )
             }
         }
-        DropdownMenu(
-            expanded = menuExpanded,
-            onDismissRequest = { menuExpanded = false },
+        Box(
+            modifier = Modifier
+                .offset(x = pressOffset.x, y = pressOffset.y)
+                .size(1.dp),
         ) {
-            DropdownMenuItem(
-                text = { Text(if (highlighted) "హైలెట్ తొలగించండి" else "హైలెట్ చేయండి") },
-                onClick = {
-                    menuExpanded = false
-                    onToggleHighlight()
-                },
-            )
-            DropdownMenuItem(
-                text = { Text("వచనాన్ని కాపీ చేయండి") },
-                onClick = {
-                    menuExpanded = false
-                    context.getSystemService(ClipboardManager::class.java)
-                        ?.setPrimaryClip(ClipData.newPlainText("వచనం", verse.text))
-                },
-            )
+            DropdownMenu(
+                expanded = menuExpanded,
+                onDismissRequest = { menuExpanded = false },
+            ) {
+                DropdownMenuItem(
+                    text = { Text(if (highlighted) "హైలెట్ తొలగించండి" else "హైలెట్ చేయండి") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = if (highlighted) {
+                                Icons.Rounded.HighlightOff
+                            } else {
+                                Icons.Rounded.Filled.Highlight
+                            },
+                            contentDescription = null,
+                        )
+                    },
+                    onClick = {
+                        menuExpanded = false
+                        onToggleHighlight()
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("వచనాన్ని కాపీ చేయండి") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Rounded.ContentCopy,
+                            contentDescription = null,
+                        )
+                    },
+                    onClick = {
+                        menuExpanded = false
+                        context.getSystemService(ClipboardManager::class.java)
+                            ?.setPrimaryClip(ClipData.newPlainText("వచనం", verse.text))
+                    },
+                )
+            }
         }
     }
 }
