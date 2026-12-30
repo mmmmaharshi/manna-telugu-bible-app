@@ -9,8 +9,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -24,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.unit.IntOffset
 import androidx.core.view.WindowCompat
 import com.example.composedemo.manna.ActiveScreen
 import com.example.composedemo.manna.AppState
@@ -127,21 +124,12 @@ private fun ReadyContent(
         )
     }
 
-    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     AnimatedContent(
         targetState = mainTab,
         transitionSpec = {
-            val forward = targetState.ordinal > initialState.ordinal
-            (
-                slideInHorizontally(animationSpec = spatialSpec) { width ->
-                    if (forward) width / 5 else -width / 5
-                } + fadeIn(animationSpec = effectsSpec)
-            ) togetherWith (
-                slideOutHorizontally(animationSpec = spatialSpec) { width ->
-                    if (forward) -width / 5 else width / 5
-                } + fadeOut(animationSpec = effectsSpec)
-            )
+            fadeIn(animationSpec = effectsSpec) togetherWith
+                fadeOut(animationSpec = effectsSpec)
         },
         label = "MainTabTransition",
     ) { activeTab ->
