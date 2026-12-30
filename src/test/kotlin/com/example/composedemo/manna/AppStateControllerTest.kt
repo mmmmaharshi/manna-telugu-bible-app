@@ -267,6 +267,20 @@ class AppStateControllerTest {
         }
 
     @Test
+    fun `restoring a removed highlight adds it back and persists`() = runBlocking {
+        val storage = FakeLocalStorage()
+        val controller = startedController(storage = storage)
+        val genesisOneOne = VerseReference(1, 1, 1)
+        controller.toggleHighlight(1)
+        controller.removeHighlight(genesisOneOne)
+
+        controller.restoreHighlight(genesisOneOne)
+
+        assertEquals(setOf(genesisOneOne), controller.ready().reader.highlightedReferences)
+        assertEquals(listOf(genesisOneOne), storage.highlights.map { it.reference })
+    }
+
+    @Test
     fun `jumping from a listed highlight opens its chapter at the verse anchor`() = runBlocking {
         val storage = FakeLocalStorage()
         val controller = startedController(storage = storage)

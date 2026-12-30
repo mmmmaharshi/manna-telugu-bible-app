@@ -1,5 +1,6 @@
 package com.example.composedemo.manna
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -14,10 +15,10 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,12 +26,17 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +50,7 @@ import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ArrowBack
 import io.github.hlcaptain.symbols.material.rounded.vectors.Check
+import io.github.hlcaptain.symbols.material.rounded.vectors.Search
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.withTimeoutOrNull
@@ -66,11 +73,7 @@ fun PickerSheet(
         sheetState = sheetState,
     ) {
         when (picker) {
-            PickerState.Books -> PickerList(
-                heading = "Books",
-                subtitle = "Choose a book",
-                headingTelugu = false,
-                entriesTelugu = true,
+            PickerState.Books -> BookList(
                 entries = books.map { PickerEntry(it.id, it.name) },
                 selectedId = selectedBookId,
                 onSelect = onSelectBook,
@@ -88,25 +91,45 @@ fun PickerSheet(
 
 private data class PickerEntry(val id: Int, val label: String)
 
+private enum class TestamentFilter(val label: String) {
+    All("All"),
+    Old("Old Testament"),
+    New("New Testament"),
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun PickerList(
-    heading: String,
-    subtitle: String,
-    headingTelugu: Boolean,
-    entriesTelugu: Boolean,
+private fun BookList(
     entries: List<PickerEntry>,
     selectedId: Int?,
     onSelect: (Int) -> Unit,
 ) {
+    var query by remember { mutableStateOf("") }
+    var testament by remember { mutableStateOf(TestamentFilter.All) }
+    val filteredEntries = remember(entries, query, testament) {
+        val trimmed = query.trim()
+        entries.filter { entry ->
+            val matchesTestament = when (testament) {
+                TestamentFilter.All -> true
+                TestamentFilter.Old -> entry.id <= 39
+                TestamentFilter.New -> entry.id >= 40
+            }
+            val matchesQuery = trimmed.isEmpty() ||
+                entry.label.contains(trimmed, ignoreCase = true) ||
+                entry.id.toString() == trimmed
+            matchesTestament && matchesQuery
+        }
+    }
+    val filterKey = "$query|${testament.name}"
     val initialIndex = if (selectedId == null) {
         0
     } else {
-        entries.indexOfFirst { it.id == selectedId }.coerceAtLeast(0)
+        filteredEntries.indexOfFirst { it.id == selectedId }.coerceAtLeast(0)
     }
-    val listState = remember(selectedId) { LazyListState(initialIndex, 0) }
-    LaunchedEffect(selectedId) {
+    val listState = remember(filterKey) { LazyListState(initialIndex, 0) }
+    LaunchedEffect(selectedId, filterKey) {
         if (selectedId != null) {
-            val index = entries.indexOfFirst { it.id == selectedId }
+            val index = filteredEntries.indexOfFirst { it.id == selectedId }
             if (index >= 0) {
                 withTimeoutOrNull(1_500) {
                     snapshotFlow { listState.layoutInfo.viewportSize.height }
@@ -117,13 +140,39 @@ private fun PickerList(
             }
         }
     }
-    val entryStyle = if (entriesTelugu) {
-        MaterialTheme.typography.bodyLarge.teluguBody()
-    } else {
-        MaterialTheme.typography.bodyLarge
-    }
+    val entryStyle = MaterialTheme.typography.bodyLarge.teluguBody()
     Column(modifier = Modifier.fillMaxWidth()) {
-        PickerHeader(heading = heading, subtitle = subtitle, headingTelugu = headingTelugu)
+        PickerHeader(heading = "Books", subtitle = "Choose a book", headingTelugu = false)
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            placeholder = { Text("Search books") },
+            leadingIcon = {
+                Icon(
+                    imageVector = Icons.Rounded.Search,
+                    contentDescription = null,
+                )
+            },
+            singleLine = true,
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            TestamentFilter.entries.forEach { filter ->
+                FilterChip(
+                    selected = testament == filter,
+                    onClick = { testament = filter },
+                    label = { Text(filter.label) },
+                )
+            }
+        }
         HorizontalDivider()
         LazyColumn(
             state = listState,
@@ -132,48 +181,63 @@ private fun PickerList(
                 .height((LocalConfiguration.current.screenHeightDp * 0.36f).dp),
             contentPadding = PaddingValues(vertical = 8.dp),
         ) {
-            items(entries, key = { it.id }) { entry ->
-                val selected = entry.id == selectedId
-                ListItem(
-                    onClick = { onSelect(entry.id) },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = if (selected) {
-                        ListItemDefaults.colors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        )
-                    } else {
-                        ListItemDefaults.colors()
-                    },
-                    leadingContent = {
-                        Text(
-                            text = entry.id.toString(),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.widthIn(min = 32.dp),
-                        )
-                    },
-                    content = {
-                        Text(
-                            text = entry.label,
-                            style = entryStyle,
-                        )
-                    },
-                    trailingContent = {
-                        if (selected) {
-                            Icon(
-                                imageVector = Icons.Rounded.Filled.Check,
-                                contentDescription = "Selected book",
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            if (filteredEntries.isEmpty()) {
+                item {
+                    Text(
+                        text = "No books found",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                    )
+                }
+            } else {
+                items(filteredEntries, key = { it.id }) { entry ->
+                    val selected = entry.id == selectedId
+                    ListItem(
+                        onClick = { onSelect(entry.id) },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = if (selected) {
+                            ListItemDefaults.colors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
                             )
-                        }
-                    },
-                )
+                        } else {
+                            ListItemDefaults.colors()
+                        },
+                        leadingContent = {
+                            Text(
+                                text = entry.id.toString(),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.widthIn(min = 32.dp),
+                            )
+                        },
+                        content = {
+                            Text(
+                                text = entry.label,
+                                style = entryStyle,
+                            )
+                        },
+                        trailingContent = {
+                            if (selected) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Filled.Check,
+                                    contentDescription = "Selected book",
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                )
+                            }
+                        },
+                    )
+                }
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ChapterGrid(
     bookName: String,
@@ -200,27 +264,15 @@ private fun ChapterGrid(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             gridItems(chapterNumbers, key = { it }) { chapter ->
-                val selected = chapter == selectedChapter
-                if (selected) {
-                    Button(
-                        onClick = { onSelect(chapter) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        contentPadding = PaddingValues(0.dp),
-                    ) {
-                        Text(chapter.toString())
-                    }
-                } else {
-                    FilledTonalButton(
-                        onClick = { onSelect(chapter) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        contentPadding = PaddingValues(0.dp),
-                    ) {
-                        Text(chapter.toString())
-                    }
+                ToggleButton(
+                    checked = chapter == selectedChapter,
+                    onCheckedChange = { onSelect(chapter) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Text(chapter.toString())
                 }
             }
         }

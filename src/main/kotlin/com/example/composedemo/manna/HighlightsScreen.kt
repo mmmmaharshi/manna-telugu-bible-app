@@ -1,6 +1,8 @@
 package com.example.composedemo.manna
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,17 +22,26 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
 import com.example.composedemo.telugu
 import com.example.composedemo.teluguBody
 import io.github.hlcaptain.symbols.material.Filled
@@ -45,8 +56,24 @@ fun HighlightsScreen(
     bottomBar: @Composable () -> Unit,
     onJump: (VerseReference) -> Unit,
     onRemove: (VerseReference) -> Unit,
+    onRestore: (VerseReference) -> Unit,
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val removeWithUndo: (VerseReference) -> Unit = { reference ->
+        onRemove(reference)
+        scope.launch {
+            val result = snackbarHostState.showSnackbar(
+                message = "Highlight removed",
+                actionLabel = "Undo",
+            )
+            if (result == SnackbarResult.ActionPerformed) {
+                onRestore(reference)
+            }
+        }
+    }
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = {
@@ -76,14 +103,40 @@ fun HighlightsScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(highlights, key = { row -> row.reference.listKey() }) { row ->
-                    HighlightItem(
-                        row = row,
+                    val dismissState = rememberSwipeToDismissBoxState()
+                    SwipeToDismissBox(
+                        state = dismissState,
+                        backgroundContent = {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.errorContainer),
+                                contentAlignment = Alignment.CenterEnd,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.HighlightOff,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.padding(end = 24.dp),
+                                )
+                            }
+                        },
+                        enableDismissFromStartToEnd = false,
+                        onDismiss = { direction ->
+                            if (direction == SwipeToDismissBoxValue.EndToStart) {
+                                removeWithUndo(row.reference)
+                            }
+                        },
                         modifier = Modifier.animateItem(
                             placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
                         ),
-                        onJump = { onJump(row.reference) },
-                        onRemove = { onRemove(row.reference) },
-                    )
+                    ) {
+                        HighlightItem(
+                            row = row,
+                            onJump = { onJump(row.reference) },
+                            onRemove = { removeWithUndo(row.reference) },
+                        )
+                    }
                 }
             }
         }
@@ -133,13 +186,12 @@ private fun VerseReference.listKey(): String = "$bookId:$chapter:$verse"
 @Composable
 private fun HighlightItem(
     row: HighlightRow,
-    modifier: Modifier = Modifier,
     onJump: () -> Unit,
     onRemove: () -> Unit,
 ) {
     Card(
         onClick = onJump,
-        modifier = modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

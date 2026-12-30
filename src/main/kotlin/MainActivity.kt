@@ -120,6 +120,7 @@ private fun ReadyContent(
     val bottomBar: @Composable () -> Unit = {
         MannaBottomBar(
             activeScreen = screen,
+            highlightCount = ready.highlights.size,
             onSelectRead = controller::openReaderScreen,
             onSelectHighlights = controller::openHighlightsScreen,
             onSelectSettings = controller::openSettingsScreen,
@@ -174,6 +175,7 @@ private fun ReadyContent(
                 bottomBar = bottomBar,
                 onJump = controller::jumpToHighlight,
                 onRemove = controller::removeHighlight,
+                onRestore = controller::restoreHighlight,
             )
             MainTab.Settings -> SettingsScreen(
                 darkTheme = darkTheme,

@@ -120,6 +120,13 @@ class AppStateController(
         applyHighlights(ready, highlights.filterNot { it.reference == reference }.toSet())
     }
 
+    fun restoreHighlight(reference: VerseReference) {
+        val ready = currentReady() ?: return
+        if (!isValidReference(reference)) return
+        if (highlights.any { it.reference == reference }) return
+        applyHighlights(ready, highlights + Highlight(reference))
+    }
+
     fun jumpToHighlight(reference: VerseReference) {
         if (currentReady() == null) return
         if (!isValidReference(reference)) return
