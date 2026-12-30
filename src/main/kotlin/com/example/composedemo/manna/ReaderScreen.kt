@@ -98,7 +98,7 @@ fun ReaderScreen(
                 },
                 subtitle = {
                     Text(
-                        text = "అధ్యాయం ${reader.chapterNumber}",
+                        text = "${reader.chapterNumber}వ అధ్యాయం",
                         style = MaterialTheme.typography.labelLarge,
                     )
                 },
