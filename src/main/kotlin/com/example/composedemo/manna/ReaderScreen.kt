@@ -37,6 +37,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -160,7 +161,7 @@ fun ReaderScreen(
                     end = 16.dp,
                     bottom = 112.dp,
                 ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 items(reader.verses, key = { it.number }) { verse ->
                     val reference = VerseReference(reader.book.id, reader.chapterNumber, verse.number)
@@ -241,7 +242,7 @@ private fun VerseRow(
         targetValue = if (highlighted) {
             MaterialTheme.colorScheme.secondaryContainer
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLowest
+            MaterialTheme.colorScheme.surface
         },
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "verseHighlight",
@@ -249,7 +250,7 @@ private fun VerseRow(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
+            .heightIn(min = 48.dp)
             .semantics {
                 stateDescription = if (highlighted) "Highlighted" else "Not highlighted"
             }
@@ -259,10 +260,10 @@ private fun VerseRow(
                 onLongClickLabel = if (highlighted) "Remove highlight" else "Highlight",
             ),
         color = containerColor,
-        shape = MaterialTheme.shapes.medium,
+        shape = if (highlighted) MaterialTheme.shapes.medium else RectangleShape,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
