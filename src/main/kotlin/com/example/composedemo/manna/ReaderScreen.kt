@@ -7,7 +7,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -53,7 +51,6 @@ import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronLeft
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronRight
 import io.github.hlcaptain.symbols.material.rounded.vectors.ExpandMore
-import io.github.hlcaptain.symbols.material.rounded.vectors.Highlight
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 
@@ -266,26 +263,13 @@ private fun VerseRow(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Column(
+            Text(
+                text = verse.number.toString(),
+                style = MaterialTheme.typography.labelLarge.telugu(),
                 modifier = Modifier
                     .widthIn(min = 24.dp)
                     .alignByBaseline(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = verse.number.toString(),
-                    style = MaterialTheme.typography.labelLarge.telugu(),
-                )
-                if (highlighted) {
-                    Icon(
-                        imageVector = Icons.Rounded.Filled.Highlight,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .padding(top = 2.dp)
-                            .size(16.dp),
-                    )
-                }
-            }
+            )
             Text(
                 text = verse.text,
                 style = MaterialTheme.typography.bodyLarge.teluguBody(),
