@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.composedemo.telugu
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,12 +40,16 @@ fun PickerSheet(
             PickerState.Books -> PickerList(
                 heading = "Books",
                 subtitle = "Choose a book",
+                headingTelugu = false,
+                entriesTelugu = true,
                 entries = books.map { PickerEntry(it.id, it.name) },
                 onSelect = onSelectBook,
             )
             is PickerState.Chapters -> PickerList(
                 heading = picker.book.name,
                 subtitle = "Choose a chapter",
+                headingTelugu = true,
+                entriesTelugu = false,
                 entries = picker.chapterNumbers.map { PickerEntry(it, "Chapter $it") },
                 onSelect = onSelectChapter,
             )
@@ -58,14 +63,26 @@ private data class PickerEntry(val id: Int, val label: String)
 private fun PickerList(
     heading: String,
     subtitle: String,
+    headingTelugu: Boolean,
+    entriesTelugu: Boolean,
     entries: List<PickerEntry>,
     onSelect: (Int) -> Unit,
 ) {
+    val headingStyle = if (headingTelugu) {
+        MaterialTheme.typography.headlineSmall.telugu()
+    } else {
+        MaterialTheme.typography.headlineSmall
+    }
+    val entryStyle = if (entriesTelugu) {
+        MaterialTheme.typography.bodyLarge.telugu()
+    } else {
+        MaterialTheme.typography.bodyLarge
+    }
     Column(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
             Text(
                 text = heading,
-                style = MaterialTheme.typography.headlineSmall,
+                style = headingStyle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -96,7 +113,7 @@ private fun PickerList(
                     content = {
                         Text(
                             text = entry.label,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = entryStyle,
                         )
                     },
                 )

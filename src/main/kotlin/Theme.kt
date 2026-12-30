@@ -7,27 +7,32 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.expressiveLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 
-private fun googleSansFont(weight: FontWeight) = Font(
-    resId = R.font.google_sans,
+private fun satoshiFont(weight: FontWeight) = Font(
+    resId = R.font.satoshi,
     weight = weight,
     style = FontStyle.Normal,
     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
 )
 
-internal val GoogleSansFamily = FontFamily(
-    googleSansFont(FontWeight.W400),
-    googleSansFont(FontWeight.W500),
-    googleSansFont(FontWeight.W600),
-    googleSansFont(FontWeight.W700),
+internal val SatoshiFamily = FontFamily(
+    satoshiFont(FontWeight.W400),
+    satoshiFont(FontWeight.W500),
+    satoshiFont(FontWeight.W600),
+    satoshiFont(FontWeight.W700),
 )
 
-internal val MannaTypography = Typography(fontFamily = GoogleSansFamily)
+internal val TeluguFontFamily = FontFamily(Font(R.font.ramaneeyawin))
+
+internal val MannaTypography = Typography(fontFamily = SatoshiFamily)
+
+internal fun TextStyle.telugu(): TextStyle = copy(fontFamily = TeluguFontFamily)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

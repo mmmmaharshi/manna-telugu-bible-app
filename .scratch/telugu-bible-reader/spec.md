@@ -51,7 +51,7 @@ Manna is an offline Android app built in the existing Jetpack Compose project. I
 37. As a Telugu Bible reader, I want no search, notes, bookmarks, audio, sharing, daily verse, or accounts, so that the app stays focused.
 38. As a Telugu Bible reader, I want a **Settings screen** with a dark-theme toggle, so that I can switch between light and dark themes.
 39. As a Telugu Bible reader, I want my dark-theme choice saved on the device, so that it applies on the next launch and while loading or on error.
-40. As a Telugu Bible reader, I want Google Sans used across the app's typography, so that the interface has the requested font.
+40. As a Telugu Bible reader, I want Satoshi used for normal UI text and Ramaneeyawin for Telugu text, so that both scripts use the requested fonts.
 41. As a Telugu Bible reader, I want status and navigation bar icons to match the selected theme, so that system icons stay readable.
 42. As a Telugu Bible reader, I want to swipe right on the **Reader** for the previous Chapter and swipe left for the next Chapter, so that I can change Chapters without tapping the FABs.
 

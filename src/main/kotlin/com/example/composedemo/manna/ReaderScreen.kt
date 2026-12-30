@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.composedemo.telugu
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronLeft
@@ -86,7 +87,7 @@ fun ReaderScreen(
                 title = {
                     Text(
                         text = reader.book.name,
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleLarge.telugu(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -264,7 +265,7 @@ private fun VerseRow(
             )
             Text(
                 text = verse.text,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.telugu(),
                 modifier = Modifier.weight(1f),
             )
             if (highlighted) {

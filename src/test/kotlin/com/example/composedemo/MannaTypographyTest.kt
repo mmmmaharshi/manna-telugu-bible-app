@@ -10,7 +10,7 @@ import java.lang.reflect.Method
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 class MannaTypographyTest {
     @Test
-    fun allTypographyStylesUseGoogleSans() {
+    fun allTypographyStylesUseSatoshi() {
         val styles = Typography::class.java.declaredMethods
             .filter { method: Method ->
                 method.name.startsWith("get") &&
@@ -21,7 +21,14 @@ class MannaTypographyTest {
 
         assertEquals(30, styles.size)
         styles.forEach { style ->
-            assertEquals(GoogleSansFamily, style.fontFamily)
+            assertEquals(SatoshiFamily, style.fontFamily)
         }
+    }
+
+    @Test
+    fun teluguTextStyleUsesRamaneeyawin() {
+        val style = MannaTypography.bodyLarge.telugu()
+
+        assertEquals(TeluguFontFamily, style.fontFamily)
     }
 }

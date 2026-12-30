@@ -62,8 +62,8 @@ python3 tools/generate_bible_asset.py
 
 The script reads the pinned upstream commit and writes a deterministic gzipped asset.
 
-## Font
+## Fonts
 
-The app uses [Google Sans](https://github.com/googlefonts/googlesans) from Google Fonts under the
-SIL Open Font License 1.1. The license text is bundled at
-`src/main/assets/licenses/GoogleSans-OFL.txt`.
+Normal UI text uses [Satoshi](https://www.fontshare.com/fonts/satoshi) from Fontshare under the
+ITF Free Font License; the license text is bundled at `src/main/assets/licenses/Satoshi-FFL.txt`.
+Telugu Book names, Verse text, and references use RamaneeyaWin by Aditya Dreamscape Pvt. Ltd.
