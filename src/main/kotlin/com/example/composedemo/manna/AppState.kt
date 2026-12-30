@@ -27,7 +27,10 @@ data class HighlightRow(
     val reference: VerseReference,
     val bookName: String,
     val text: String,
-)
+) {
+    val referenceLabel: String
+        get() = "$bookName ${reference.chapter}:${reference.verse}"
+}
 
 sealed interface ActiveScreen {
     data class Reader(val picker: PickerState? = null) : ActiveScreen

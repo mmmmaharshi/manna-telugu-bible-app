@@ -207,6 +207,10 @@ class AppStateControllerTest {
             listOf("ఆదికాండము 1:2", "నిర్గమకాండము 1:1", "ప్రకటన 22:1"),
             rows.map { it.text },
         )
+        assertEquals(
+            listOf("ఆదికాండము 1:2", "నిర్గమకాండము 1:1", "ప్రకటన 22:1"),
+            rows.map { it.referenceLabel },
+        )
     }
 
     @Test

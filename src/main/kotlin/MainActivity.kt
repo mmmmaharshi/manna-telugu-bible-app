@@ -99,7 +99,10 @@ private fun ReadyContent(
             }
         }
         is ActiveScreen.Highlights -> HighlightsScreen(
+            highlights = ready.highlights,
             onBack = controller::closeHighlightsScreen,
+            onJump = controller::jumpToHighlight,
+            onRemove = controller::removeHighlight,
         )
     }
 }
