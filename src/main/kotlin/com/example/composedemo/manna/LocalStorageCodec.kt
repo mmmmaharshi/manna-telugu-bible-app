@@ -1,0 +1,49 @@
+package com.example.composedemo.manna
+
+object LocalStorageCodec {
+    fun encodeHighlights(highlights: Set<Highlight>): String =
+        highlights
+            .map { it.reference }
+            .sortedWith(compareBy({ it.bookId }, { it.chapter }, { it.verse }))
+            .joinToString(ENTRY_SEPARATOR) { reference ->
+                listOf(reference.bookId, reference.chapter, reference.verse)
+                    .joinToString(FIELD_SEPARATOR)
+            }
+
+    fun decodeHighlights(raw: String?): Set<Highlight> {
+        if (raw.isNullOrBlank()) return emptySet()
+        return raw.split(ENTRY_SEPARATOR)
+            .mapNotNull(::decodeReference)
+            .map(::Highlight)
+            .toSet()
+    }
+
+    fun encodeReadingPosition(position: ReadingPosition): String =
+        listOf(position.bookId, position.chapter, position.verseAnchor)
+            .joinToString(FIELD_SEPARATOR)
+
+    fun decodeReadingPosition(raw: String?): ReadingPosition? {
+        if (raw.isNullOrBlank()) return null
+        val (bookId, chapter, verseAnchor) = parsePositiveTriple(raw) ?: return null
+        return ReadingPosition(bookId, chapter, verseAnchor)
+    }
+
+    private fun decodeReference(raw: String): VerseReference? {
+        val (bookId, chapter, verse) = parsePositiveTriple(raw) ?: return null
+        return VerseReference(bookId, chapter, verse)
+    }
+
+    private fun parsePositiveTriple(raw: String): Triple<Int, Int, Int>? {
+        val fields = raw.split(FIELD_SEPARATOR)
+        if (fields.size != 3) return null
+        val first = fields[0].toPositiveIntOrNull() ?: return null
+        val second = fields[1].toPositiveIntOrNull() ?: return null
+        val third = fields[2].toPositiveIntOrNull() ?: return null
+        return Triple(first, second, third)
+    }
+
+    private fun String.toPositiveIntOrNull(): Int? = toIntOrNull()?.takeIf { it > 0 }
+
+    private const val FIELD_SEPARATOR = ","
+    private const val ENTRY_SEPARATOR = ";"
+}
