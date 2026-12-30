@@ -1,4 +1,4 @@
-package com.example.composedemo.manna
+package com.maharshi.mannabible.manna
 
 object LocalStorageCodec {
     fun encodeHighlights(highlights: Set<Highlight>): String =

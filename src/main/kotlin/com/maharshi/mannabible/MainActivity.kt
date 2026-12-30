@@ -1,4 +1,4 @@
-package com.example.composedemo
+package com.maharshi.mannabible
 
 import android.app.Activity
 import android.os.Bundle
@@ -17,19 +17,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import com.example.composedemo.manna.ActiveScreen
-import com.example.composedemo.manna.AppState
-import com.example.composedemo.manna.AppStateController
-import com.example.composedemo.manna.BundledBibleTextSource
-import com.example.composedemo.manna.ErrorScreen
-import com.example.composedemo.manna.HighlightsScreen
-import com.example.composedemo.manna.LoadingScreen
-import com.example.composedemo.manna.MannaBottomBar
-import com.example.composedemo.manna.PickerSheet
-import com.example.composedemo.manna.ReaderScreen
-import com.example.composedemo.manna.SettingsScreen
-import com.example.composedemo.manna.SharedPreferencesLocalStorage
-import com.example.composedemo.manna.ThemeMode
+import com.maharshi.mannabible.manna.ActiveScreen
+import com.maharshi.mannabible.manna.AppState
+import com.maharshi.mannabible.manna.AppStateController
+import com.maharshi.mannabible.manna.BundledBibleTextSource
+import com.maharshi.mannabible.manna.ErrorScreen
+import com.maharshi.mannabible.manna.HighlightsScreen
+import com.maharshi.mannabible.manna.LoadingScreen
+import com.maharshi.mannabible.manna.MannaBottomBar
+import com.maharshi.mannabible.manna.PickerSheet
+import com.maharshi.mannabible.manna.ReaderScreen
+import com.maharshi.mannabible.manna.SettingsScreen
+import com.maharshi.mannabible.manna.SharedPreferencesLocalStorage
+import com.maharshi.mannabible.manna.ThemeMode
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {

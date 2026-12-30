@@ -1,4 +1,4 @@
-package com.example.composedemo.manna
+package com.maharshi.mannabible.manna
 
 sealed interface AppState {
     data object Loading : AppState

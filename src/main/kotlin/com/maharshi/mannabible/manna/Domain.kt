@@ -1,4 +1,4 @@
-package com.example.composedemo.manna
+package com.maharshi.mannabible.manna
 
 data class Book(val id: Int, val name: String)
 

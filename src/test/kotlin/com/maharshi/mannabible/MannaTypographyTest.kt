@@ -1,4 +1,4 @@
-package com.example.composedemo
+package com.maharshi.mannabible
 
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Typography

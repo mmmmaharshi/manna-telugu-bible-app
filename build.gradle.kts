@@ -8,12 +8,12 @@ plugins {
 }
 
 android {
-    namespace = "com.example.composedemo"
+    namespace = "com.maharshi.mannabible"
     compileSdk = 37
     compileSdkMinor = 1
 
     defaultConfig {
-        applicationId = "com.example.composedemo"
+        applicationId = "com.maharshi.mannabible"
         minSdk = 26
         targetSdk = 36
         versionCode = 1

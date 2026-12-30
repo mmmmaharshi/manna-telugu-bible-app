@@ -1,4 +1,4 @@
-package com.example.composedemo.manna
+package com.maharshi.mannabible.manna
 
 interface BibleTextSource {
     fun books(): List<Book>

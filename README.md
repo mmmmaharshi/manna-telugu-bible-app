@@ -8,7 +8,7 @@ Enable USB debugging, plug the phone in, accept the prompt, then:
 
 ```sh
 ./gradlew installDebug
-adb shell am start -n com.example.composedemo/.MainActivity
+adb shell am start -n com.maharshi.mannabible/.MainActivity
 ```
 
 ## Hot reload (experimental)
@@ -31,8 +31,8 @@ If `reload` times out with `No ReloadClassesResult within 30s`, the app missed t
 connection. Restart it using the port printed by `hotRun` (usually `42179`):
 
 ```sh
-adb shell am force-stop com.example.composedemo
-adb shell am start -n com.example.composedemo/.MainActivity --es compose.reload.orchestration.port 42179
+adb shell am force-stop com.maharshi.mannabible
+adb shell am start -n com.maharshi.mannabible/.MainActivity --es compose.reload.orchestration.port 42179
 ```
 
 ## Build only

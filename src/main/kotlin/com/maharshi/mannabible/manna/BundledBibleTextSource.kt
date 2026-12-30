@@ -1,4 +1,4 @@
-package com.example.composedemo.manna
+package com.maharshi.mannabible.manna
 
 import java.io.BufferedReader
 import java.io.InputStream

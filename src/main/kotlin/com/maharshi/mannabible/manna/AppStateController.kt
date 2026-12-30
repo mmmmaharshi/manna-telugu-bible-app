@@ -1,4 +1,4 @@
-package com.example.composedemo.manna
+package com.maharshi.mannabible.manna
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

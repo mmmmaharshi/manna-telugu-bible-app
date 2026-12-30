@@ -1,4 +1,4 @@
-package com.example.composedemo.manna
+package com.maharshi.mannabible.manna
 
 interface LocalStorage {
     fun loadHighlights(): Set<Highlight>

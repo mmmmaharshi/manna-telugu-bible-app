@@ -1,4 +1,4 @@
-package com.example.composedemo.manna
+package com.maharshi.mannabible.manna
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -61,9 +61,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import com.example.composedemo.telugu
-import com.example.composedemo.teluguTitle
-import com.example.composedemo.teluguVerse
+import com.maharshi.mannabible.telugu
+import com.maharshi.mannabible.teluguTitle
+import com.maharshi.mannabible.teluguVerse
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronLeft

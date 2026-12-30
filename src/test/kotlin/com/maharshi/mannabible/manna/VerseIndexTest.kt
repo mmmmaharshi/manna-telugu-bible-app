@@ -1,4 +1,4 @@
-package com.example.composedemo.manna
+package com.maharshi.mannabible.manna
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -58,7 +58,7 @@ Manna is an offline Android app built in the existing Jetpack Compose project. I
 
 ## Implementation Decisions
 
-- The app replaces the existing demo in the current Android Compose project, is phone-first, keeps the existing minimum SDK and package identity, and updates its launcher label to `Manna - Telugu Offline Bible`.
+- The app replaces the existing demo in the current Android Compose project, is phone-first, keeps the existing minimum SDK, uses package identity `com.maharshi.mannabible`, and uses the launcher label `Manna - Telugu Offline Bible`.
 - A single pure-Kotlin app state controller owns all screen state and handles all actions: load data, restore position, open and close the picker, pick a Book or Chapter, go to the previous or next Chapter, toggle a **Highlight**, remove a **Highlight**, switch between the **Reader**, **Highlights screen**, and **Settings screen**, jump to a listed **Highlight**, change the theme mode, change the Verse font size, and retry after a load error. Compose screens only render this state and forward actions. Theme mode is exposed as its own state flow so it is known before Bible data finishes loading and on load error.
 - Screen transitions are managed by a KStateMachine state machine with typed events: Loading, Error, Reader, BookPicker, ChapterPicker, Highlights, and Settings. The ChapterPicker state carries the selected Book and its Chapter numbers as state data. The controller derives `ActiveScreen` from the active machine state and ignores navigation events the current state does not handle.
 - The controller reads scripture through a Bible text source interface and persists data through a local storage interface. Tests substitute small in-memory implementations; production uses the bundled dataset and on-device storage.
@@ -98,8 +98,8 @@ Manna is an offline Android app built in the existing Jetpack Compose project. I
 
 ## Further Notes
 
-- The app is named `మన్నా - తెలుగు ఆఫ్‌లైన్ బైబిల్` on the launcher; the domain vocabulary lives in `GLOSSARY.md` (`Book`, `Chapter`, `Verse`, `Highlight`, `Reader`, `Highlights screen`, `Settings screen`).
-- Later explicit requests made the app fully Telugu: all interface text, controls, accessibility labels, and the launcher label are Telugu, and all typography uses RamaneeyaWin. Bottom navigation has Telugu-labelled Read, Highlights, and Settings tabs, and **Settings** has a persisted dark-theme toggle and a Verse-only font-size slider. The top-bar Highlights action and Back button were replaced by the bottom tabs; system Back still returns to the Reader.
+- The app is named `Manna - Telugu Offline Bible` on the launcher with package `com.maharshi.mannabible`; the domain vocabulary lives in `GLOSSARY.md` (`Book`, `Chapter`, `Verse`, `Highlight`, `Reader`, `Highlights screen`, `Settings screen`).
+- Later explicit requests made the app fully Telugu: all interface text, controls, and accessibility labels are Telugu, and all typography uses RamaneeyaWin. Bottom navigation has Telugu-labelled Read, Highlights, and Settings tabs, and **Settings** has a persisted dark-theme toggle and a Verse-only font-size slider. The top-bar Highlights action and Back button were replaced by the bottom tabs; system Back still returns to the Reader.
 - Dataset source: `godlytalias/Bible-Database` Telugu data, derived from Wordproject; the repository README states GNU GPLv3 and no separate license file exists. Record this attribution and license note in the project README.
 - Project instructions in `AGENTS.md` require Material 3 Expressive defaults and no custom styling, coding standards on every change, cyclomatic-complexity checks, plain-language replies, and ast-grep for syntax or structure searches.
 - Issue tracker is local markdown under `.scratch/`; triage labels use the default vocabulary.
