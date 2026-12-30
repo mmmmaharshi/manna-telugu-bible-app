@@ -1,6 +1,6 @@
 # 05 - Highlights screen
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 04
 
 Spec: `.scratch/telugu-bible-reader/spec.md`
@@ -23,3 +23,7 @@ Spec: `.scratch/telugu-bible-reader/spec.md`
 ## Notes
 
 - Follow TDD for any new testable logic, plus `coding-standards` and `cyclomatic-complexity`.
+
+## Comments
+
+Resolved on integration branch `feat/manna-telugu-bible` (`8a4e3e5`, review fixes `21a58e8`). Review fixed a Highlights list key crash; manual device checks confirmed list, tap-to-jump, remove, empty state, and Back.

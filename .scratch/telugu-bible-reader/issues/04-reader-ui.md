@@ -1,6 +1,6 @@
 # 04 - Manna app shell and Reader UI
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 01, 02, 03
 
 Spec: `.scratch/telugu-bible-reader/spec.md`
@@ -31,3 +31,7 @@ Spec: `.scratch/telugu-bible-reader/spec.md`
 
 - Follow TDD for any new testable logic, plus `coding-standards` and `cyclomatic-complexity`.
 - Use English labels for controls and Telugu for **Book** names, **Verses**, and references.
+
+## Comments
+
+Resolved on integration branch `feat/manna-telugu-bible` (`fab290f`, review fixes `21a58e8`). Manual device checks on Pixel 9a (Android 17) covered highlighting, restart persistence, scroll restore, picker, Chapter boundaries, light/dark screens, and Highlights flows; spoken TalkBack output was not checked.

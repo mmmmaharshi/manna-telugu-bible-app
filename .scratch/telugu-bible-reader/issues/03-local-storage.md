@@ -1,6 +1,6 @@
 # 03 - On-device local storage
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 01
 
 Spec: `.scratch/telugu-bible-reader/spec.md`
@@ -22,3 +22,7 @@ Spec: `.scratch/telugu-bible-reader/spec.md`
 
 - Follow TDD, `coding-standards`, and `cyclomatic-complexity`.
 - Keep Android framework wiring thin; put testable logic in pure code.
+
+## Comments
+
+Resolved on integration branch `feat/manna-telugu-bible` (`1f6fc0b`, merged `8a0616d`, review fixes `21a58e8`). Codec tests pass; final build and unit tests passed.

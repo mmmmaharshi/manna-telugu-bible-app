@@ -1,6 +1,6 @@
 # 01 - App state controller and interfaces
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: none
 
 Spec: `.scratch/telugu-bible-reader/spec.md`
@@ -33,3 +33,7 @@ Build the pure-Kotlin core for Manna with TDD.
 
 - Follow TDD, `coding-standards`, and `cyclomatic-complexity`.
 - Do not add the Compose UI, bundled dataset, or production storage in this ticket.
+
+## Comments
+
+Resolved on integration branch `feat/manna-telugu-bible` (initial merge `c7ff7d3`, review fixes `21a58e8`). Final `./gradlew assembleDebug testDebugUnitTest` passed with 26 tests.
