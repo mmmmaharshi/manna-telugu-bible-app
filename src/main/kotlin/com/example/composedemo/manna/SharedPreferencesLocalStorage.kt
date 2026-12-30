@@ -1,0 +1,32 @@
+package com.example.composedemo.manna
+
+import android.content.Context
+
+class SharedPreferencesLocalStorage(context: Context) : LocalStorage {
+    private val preferences =
+        context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+
+    override fun loadHighlights(): Set<Highlight> =
+        LocalStorageCodec.decodeHighlights(preferences.getString(KEY_HIGHLIGHTS, null))
+
+    override fun saveHighlights(highlights: Set<Highlight>) {
+        preferences.edit()
+            .putString(KEY_HIGHLIGHTS, LocalStorageCodec.encodeHighlights(highlights))
+            .apply()
+    }
+
+    override fun loadReadingPosition(): ReadingPosition? =
+        LocalStorageCodec.decodeReadingPosition(preferences.getString(KEY_READING_POSITION, null))
+
+    override fun saveReadingPosition(position: ReadingPosition) {
+        preferences.edit()
+            .putString(KEY_READING_POSITION, LocalStorageCodec.encodeReadingPosition(position))
+            .apply()
+    }
+
+    private companion object {
+        const val PREFERENCES_NAME = "manna_local_storage"
+        const val KEY_HIGHLIGHTS = "highlights"
+        const val KEY_READING_POSITION = "reading_position"
+    }
+}
