@@ -7,7 +7,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -33,6 +31,7 @@ import androidx.compose.material3.animateFloatingActionButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -43,8 +42,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.composedemo.telugu
 import com.example.composedemo.teluguBody
 import com.example.composedemo.teluguTitle
@@ -53,7 +55,6 @@ import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronLeft
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronRight
 import io.github.hlcaptain.symbols.material.rounded.vectors.ExpandMore
-import io.github.hlcaptain.symbols.material.rounded.vectors.Highlight
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 
@@ -74,6 +75,13 @@ fun ReaderScreen(
     val currentOnNextChapter = rememberUpdatedState(onNextChapter)
     val canGoPreviousChapter = reader.canGoPreviousChapter
     val canGoNextChapter = reader.canGoNextChapter
+    val numberStyle = SpanStyle(
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontFamily = MaterialTheme.typography.labelLarge.telugu().fontFamily,
+        fontWeight = FontWeight.W400,
+        fontSize = MaterialTheme.typography.labelLarge.fontSize,
+        letterSpacing = 0.sp,
+    )
     LaunchedEffect(reader.scrollRequestId) {
         val anchorIndex = reader.verses.indexOfFirst { it.number == reader.verseAnchor }.coerceAtLeast(0)
         listState.scrollToItem(anchorIndex)
@@ -167,6 +175,7 @@ fun ReaderScreen(
                     val reference = VerseReference(reader.book.id, reader.chapterNumber, verse.number)
                     VerseRow(
                         verse = verse,
+                        numberStyle = numberStyle,
                         highlighted = reference in reader.highlightedReferences,
                         onToggleHighlight = { onToggleHighlight(verse.number) },
                     )
@@ -235,6 +244,7 @@ private fun ChapterFab(
 @Composable
 private fun VerseRow(
     verse: Verse,
+    numberStyle: SpanStyle,
     highlighted: Boolean,
     onToggleHighlight: () -> Unit,
 ) {
@@ -247,6 +257,9 @@ private fun VerseRow(
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
         label = "verseHighlight",
     )
+    val verseText = remember(verse, numberStyle) {
+        buildVerseText(verse, numberStyle)
+    }
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -262,27 +275,10 @@ private fun VerseRow(
         color = containerColor,
         shape = if (highlighted) MaterialTheme.shapes.medium else RectangleShape,
     ) {
-        Row(
+        Text(
+            text = verseText,
+            style = MaterialTheme.typography.bodyLarge.teluguBody(),
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = verse.number.toString(),
-                style = MaterialTheme.typography.labelLarge.telugu(),
-                modifier = Modifier.widthIn(min = 24.dp),
-            )
-            Text(
-                text = verse.text,
-                style = MaterialTheme.typography.bodyLarge.teluguBody(),
-                modifier = Modifier.weight(1f),
-            )
-            if (highlighted) {
-                Icon(
-                    imageVector = Icons.Rounded.Filled.Highlight,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-        }
+        )
     }
 }
