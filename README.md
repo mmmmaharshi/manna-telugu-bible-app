@@ -1,6 +1,6 @@
-# Compose Demo
+# Manna - Telugu Offline Bible
 
-A small Jetpack Compose Android app.
+An offline Jetpack Compose Android app for reading the Telugu Bible and marking Verses.
 
 ## Run on a connected phone
 
