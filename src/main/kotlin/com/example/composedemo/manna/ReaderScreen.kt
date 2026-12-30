@@ -65,8 +65,8 @@ import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronLeft
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronRight
 import io.github.hlcaptain.symbols.material.rounded.vectors.ContentCopy
 import io.github.hlcaptain.symbols.material.rounded.vectors.ExpandMore
-import io.github.hlcaptain.symbols.material.rounded.vectors.Highlight
 import io.github.hlcaptain.symbols.material.rounded.vectors.HighlightOff
+import io.github.hlcaptain.symbols.material.rounded.vectors.InkMarker
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 
@@ -323,7 +323,7 @@ private fun VerseRow(
                             imageVector = if (highlighted) {
                                 Icons.Rounded.HighlightOff
                             } else {
-                                Icons.Rounded.Filled.Highlight
+                                Icons.Rounded.InkMarker
                             },
                             contentDescription = null,
                         )
