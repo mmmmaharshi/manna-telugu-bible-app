@@ -6,7 +6,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -16,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.IntOffset
 import androidx.core.view.WindowCompat
 import com.example.composedemo.manna.ActiveScreen
 import com.example.composedemo.manna.AppState
@@ -86,6 +95,9 @@ fun MannaApp() {
     }
 }
 
+private enum class MainTab { Reader, Highlights, Settings }
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ReadyContent(
     ready: AppState.Ready,
@@ -93,6 +105,11 @@ private fun ReadyContent(
     darkTheme: Boolean,
 ) {
     val screen = ready.activeScreen
+    val mainTab = when (screen) {
+        is ActiveScreen.Reader -> MainTab.Reader
+        ActiveScreen.Highlights -> MainTab.Highlights
+        ActiveScreen.Settings -> MainTab.Settings
+    }
     BackHandler(enabled = screen != ActiveScreen.Reader()) {
         when (screen) {
             is ActiveScreen.Highlights, ActiveScreen.Settings -> controller.openReaderScreen()
@@ -109,40 +126,60 @@ private fun ReadyContent(
         )
     }
 
-    when (screen) {
-        is ActiveScreen.Reader -> {
-            ReaderScreen(
-                reader = ready.reader,
-                onOpenPicker = controller::openPicker,
-                onPreviousChapter = controller::previousChapter,
-                onNextChapter = controller::nextChapter,
-                bottomBar = bottomBar,
-                onToggleHighlight = controller::toggleHighlight,
-                onAnchorChanged = controller::updateVerseAnchor,
+    val spatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    val effectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    AnimatedContent(
+        targetState = mainTab,
+        transitionSpec = {
+            val forward = targetState.ordinal > initialState.ordinal
+            (
+                slideInHorizontally(animationSpec = spatialSpec) { width ->
+                    if (forward) width / 5 else -width / 5
+                } + fadeIn(animationSpec = effectsSpec)
+            ) togetherWith (
+                slideOutHorizontally(animationSpec = spatialSpec) { width ->
+                    if (forward) -width / 5 else width / 5
+                } + fadeOut(animationSpec = effectsSpec)
             )
-            screen.picker?.let { picker ->
-                PickerSheet(
-                    picker = picker,
-                    books = ready.books,
-                    selectedBookId = ready.reader.book.id,
-                    selectedChapterNumber = ready.reader.chapterNumber,
-                    onSelectBook = controller::selectBook,
-                    onSelectChapter = controller::selectChapter,
-                    onBackToBooks = controller::openPicker,
-                    onDismiss = controller::closePicker,
+        },
+        label = "MainTabTransition",
+    ) { activeTab ->
+        when (activeTab) {
+            MainTab.Reader -> {
+                ReaderScreen(
+                    reader = ready.reader,
+                    onOpenPicker = controller::openPicker,
+                    onPreviousChapter = controller::previousChapter,
+                    onNextChapter = controller::nextChapter,
+                    bottomBar = bottomBar,
+                    onToggleHighlight = controller::toggleHighlight,
+                    onAnchorChanged = controller::updateVerseAnchor,
                 )
+                val picker = (screen as? ActiveScreen.Reader)?.picker
+                picker?.let {
+                    PickerSheet(
+                        picker = it,
+                        books = ready.books,
+                        selectedBookId = ready.reader.book.id,
+                        selectedChapterNumber = ready.reader.chapterNumber,
+                        onSelectBook = controller::selectBook,
+                        onSelectChapter = controller::selectChapter,
+                        onBackToBooks = controller::openPicker,
+                        onDismiss = controller::closePicker,
+                    )
+                }
             }
+            MainTab.Highlights -> HighlightsScreen(
+                highlights = ready.highlights,
+                bottomBar = bottomBar,
+                onJump = controller::jumpToHighlight,
+                onRemove = controller::removeHighlight,
+            )
+            MainTab.Settings -> SettingsScreen(
+                darkTheme = darkTheme,
+                onDarkThemeChange = controller::setDarkTheme,
+                bottomBar = bottomBar,
+            )
         }
-        is ActiveScreen.Highlights -> HighlightsScreen(
-            highlights = ready.highlights,
-            bottomBar = bottomBar,
-            onJump = controller::jumpToHighlight,
-            onRemove = controller::removeHighlight,
-        )
-        ActiveScreen.Settings -> SettingsScreen(
-            darkTheme = darkTheme,
-            onDarkThemeChange = controller::setDarkTheme,
-            bottomBar = bottomBar,
-        )
     }
 }

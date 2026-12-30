@@ -34,7 +34,6 @@ internal val MannaTypography = Typography(fontFamily = GoogleSansFamily)
 
 internal fun TextStyle.telugu(lineHeight: TextUnit = this.lineHeight): TextStyle = copy(
     fontFamily = GoogleSansFamily,
-    fontWeight = FontWeight.W400,
     letterSpacing = 0.sp,
     lineHeight = lineHeight,
 )

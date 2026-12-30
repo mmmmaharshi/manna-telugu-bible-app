@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +25,7 @@ import io.github.hlcaptain.symbols.material.rounded.vectors.DarkMode
 import io.github.hlcaptain.symbols.material.rounded.vectors.LightMode
 import io.github.hlcaptain.symbols.material.rounded.vectors.WifiOff
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsScreen(
     darkTheme: Boolean,
@@ -34,7 +35,12 @@ fun SettingsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings") },
+                title = {
+                    Text(
+                        text = "Settings",
+                        style = MaterialTheme.typography.titleLargeEmphasized,
+                    )
+                },
                 subtitle = {
                     Text(
                         text = "Appearance and offline reading",
@@ -74,7 +80,7 @@ fun SettingsScreen(
                         )
                     },
                     content = {
-                        Text("Dark theme", style = MaterialTheme.typography.titleMedium)
+                        Text("Dark theme", style = MaterialTheme.typography.titleMediumEmphasized)
                     },
                     supportingContent = {
                         Text("Use a dark background for reading")
@@ -97,7 +103,7 @@ fun SettingsScreen(
                         Icon(Icons.Rounded.WifiOff, contentDescription = null)
                     },
                     content = {
-                        Text("Offline Bible", style = MaterialTheme.typography.titleMedium)
+                        Text("Offline Bible", style = MaterialTheme.typography.titleMediumEmphasized)
                     },
                     supportingContent = {
                         Text("Read the Bible without an internet connection.")
@@ -108,11 +114,12 @@ fun SettingsScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SettingsHeading(text: String) {
     Text(
         text = text,
-        style = MaterialTheme.typography.titleMedium,
+        style = MaterialTheme.typography.titleMediumEmphasized,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(horizontal = 4.dp),
     )

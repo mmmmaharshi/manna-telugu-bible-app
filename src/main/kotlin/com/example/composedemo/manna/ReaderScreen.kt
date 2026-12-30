@@ -91,7 +91,7 @@ fun ReaderScreen(
                 title = {
                     Text(
                         text = reader.book.name,
-                        style = MaterialTheme.typography.titleLarge.teluguTitle(),
+                        style = MaterialTheme.typography.titleLargeEmphasized.teluguTitle(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

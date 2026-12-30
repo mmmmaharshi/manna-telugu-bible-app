@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -226,6 +227,7 @@ private fun ChapterGrid(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PickerHeader(
     heading: String,
@@ -234,9 +236,9 @@ private fun PickerHeader(
     onBack: (() -> Unit)? = null,
 ) {
     val headingStyle = if (headingTelugu) {
-        MaterialTheme.typography.headlineSmall.teluguTitle()
+        MaterialTheme.typography.headlineSmallEmphasized.teluguTitle()
     } else {
-        MaterialTheme.typography.headlineSmall
+        MaterialTheme.typography.headlineSmallEmphasized
     }
     Row(
         modifier = Modifier

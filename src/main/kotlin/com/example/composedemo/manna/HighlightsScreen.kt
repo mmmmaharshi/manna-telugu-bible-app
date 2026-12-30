@@ -17,12 +17,14 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,7 +49,12 @@ fun HighlightsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Highlights") },
+                title = {
+                    Text(
+                        text = "Highlights",
+                        style = MaterialTheme.typography.titleLargeEmphasized,
+                    )
+                },
                 subtitle = {
                     Text(
                         text = if (highlights.isEmpty()) "Your marked verses" else "${highlights.size} saved",
@@ -83,6 +90,7 @@ fun HighlightsScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun EmptyHighlights(modifier: Modifier = Modifier) {
     Column(
@@ -93,7 +101,7 @@ private fun EmptyHighlights(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center,
     ) {
         Surface(
-            shape = MaterialTheme.shapes.extraLarge,
+            shape = MaterialShapes.Cookie9Sided.toShape(),
             color = MaterialTheme.colorScheme.secondaryContainer,
         ) {
             Icon(
@@ -107,7 +115,7 @@ private fun EmptyHighlights(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(24.dp))
         Text(
             text = "No highlights yet",
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineSmallEmphasized,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))

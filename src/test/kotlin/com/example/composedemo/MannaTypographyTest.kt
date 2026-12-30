@@ -45,6 +45,15 @@ class MannaTypographyTest {
         assertEquals(GoogleSansFamily, style.fontFamily)
         assertEquals(36.sp, style.lineHeight)
         assertEquals(0.sp, style.letterSpacing)
-        assertEquals(FontWeight.W400, style.fontWeight)
+    }
+
+    @Test
+    fun emphasizedTitleStylePreservesEmphasisWithTeluguMetrics() {
+        val style = MannaTypography.titleLargeEmphasized.teluguTitle()
+
+        assertEquals(GoogleSansFamily, style.fontFamily)
+        assertEquals(MannaTypography.titleLargeEmphasized.fontWeight, style.fontWeight)
+        assertEquals(0.sp, style.letterSpacing)
+        assertEquals(36.sp, style.lineHeight)
     }
 }

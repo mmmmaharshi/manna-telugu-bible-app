@@ -12,10 +12,12 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,7 +44,7 @@ fun LoadingScreen() {
                 verticalArrangement = Arrangement.spacedBy(24.dp),
             ) {
                 Surface(
-                    shape = MaterialTheme.shapes.extraLarge,
+                    shape = MaterialShapes.Cookie9Sided.toShape(),
                     color = MaterialTheme.colorScheme.secondaryContainer,
                 ) {
                     Icon(
@@ -56,13 +58,14 @@ fun LoadingScreen() {
                 ContainedLoadingIndicator()
                 Text(
                     text = "Loading Bible…",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleMediumEmphasized,
                 )
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ErrorScreen(
     onRetry: () -> Unit,
@@ -80,7 +83,7 @@ fun ErrorScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Surface(
-                    shape = MaterialTheme.shapes.extraLarge,
+                    shape = MaterialShapes.Cookie6Sided.toShape(),
                     color = MaterialTheme.colorScheme.errorContainer,
                 ) {
                     Icon(
@@ -94,7 +97,7 @@ fun ErrorScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = "Could not load the Bible.",
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.headlineSmallEmphasized,
                     textAlign = TextAlign.Center,
                 )
                 Text(
