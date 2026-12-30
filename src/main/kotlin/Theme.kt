@@ -14,23 +14,23 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 
-private fun satoshiFont(weight: FontWeight) = Font(
-    resId = R.font.satoshi,
+private fun googleSansFont(weight: FontWeight) = Font(
+    resId = R.font.google_sans,
     weight = weight,
     style = FontStyle.Normal,
     variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
 )
 
-internal val SatoshiFamily = FontFamily(
-    satoshiFont(FontWeight.W400),
-    satoshiFont(FontWeight.W500),
-    satoshiFont(FontWeight.W600),
-    satoshiFont(FontWeight.W700),
+internal val GoogleSansFamily = FontFamily(
+    googleSansFont(FontWeight.W400),
+    googleSansFont(FontWeight.W500),
+    googleSansFont(FontWeight.W600),
+    googleSansFont(FontWeight.W700),
 )
 
 internal val TeluguFontFamily = FontFamily(Font(R.font.ramaneeyawin))
 
-internal val MannaTypography = Typography(fontFamily = SatoshiFamily)
+internal val MannaTypography = Typography(fontFamily = GoogleSansFamily)
 
 internal fun TextStyle.telugu(): TextStyle = copy(fontFamily = TeluguFontFamily)
 
