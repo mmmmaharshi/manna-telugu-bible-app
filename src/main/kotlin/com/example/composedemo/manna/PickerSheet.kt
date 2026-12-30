@@ -106,9 +106,9 @@ fun PickerSheet(
 private data class PickerEntry(val id: Int, val label: String)
 
 private enum class TestamentFilter(val label: String) {
-    All("All"),
-    Old("Old Testament"),
-    New("New Testament"),
+    All("అన్నీ"),
+    Old("పాత నిబంధన"),
+    New("కొత్త నిబంధన"),
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -161,7 +161,7 @@ private fun BookList(
     Column(
         modifier = Modifier.fillMaxWidth(),
     ) {
-        PickerHeader(heading = "Books", subtitle = "Choose a book", headingTelugu = false)
+        PickerHeader(heading = "పుస్తకాలు", subtitle = "పుస్తకాన్ని ఎంచుకోండి", headingTelugu = true)
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -172,7 +172,7 @@ private fun BookList(
                     searchFocused = state.isFocused
                     onSearchFocusChanged(state.isFocused)
                 },
-            placeholder = { Text("Search books") },
+            placeholder = { Text("పుస్తకాలను వెతకండి") },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Rounded.Search,
@@ -184,7 +184,7 @@ private fun BookList(
                     IconButton(onClick = { query = "" }) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "Clear search",
+                            contentDescription = "వెతుకుడును తొలగించండి",
                         )
                     }
                 }
@@ -223,7 +223,7 @@ private fun BookList(
             if (filteredEntries.isEmpty()) {
                 item {
                     Text(
-                        text = "No books found",
+                        text = "పుస్తకాలు కనుగొనబడలేదు",
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -267,7 +267,7 @@ private fun BookList(
                             if (selected) {
                                 Icon(
                                     imageVector = Icons.Rounded.Filled.Check,
-                                    contentDescription = "Selected book",
+                                    contentDescription = "ఎంచుకున్న పుస్తకం",
                                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                                 )
                             }
@@ -291,7 +291,7 @@ private fun ChapterGrid(
     Column(modifier = Modifier.fillMaxWidth()) {
         PickerHeader(
             heading = bookName,
-            subtitle = "Choose a chapter",
+            subtitle = "అధ్యాయాన్ని ఎంచుకోండి",
             headingTelugu = true,
             onBack = onBack,
         )
@@ -344,7 +344,7 @@ private fun PickerHeader(
             IconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.Rounded.ArrowBack,
-                    contentDescription = "Back to books",
+                    contentDescription = "పుస్తకాలకు తిరిగి వెళ్లండి",
                 )
             }
         }

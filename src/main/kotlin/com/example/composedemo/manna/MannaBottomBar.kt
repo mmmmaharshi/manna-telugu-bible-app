@@ -37,7 +37,7 @@ fun MannaBottomBar(
                     contentDescription = null,
                 )
             },
-            label = { Text("Read") },
+            label = { Text("చదవండి") },
         )
         ShortNavigationBarItem(
             selected = activeScreen is ActiveScreen.Highlights,
@@ -62,7 +62,7 @@ fun MannaBottomBar(
                     )
                 }
             },
-            label = { Text("Highlights") },
+            label = { Text("హైలైట్లు") },
         )
         ShortNavigationBarItem(
             selected = activeScreen is ActiveScreen.Settings,
@@ -77,7 +77,7 @@ fun MannaBottomBar(
                     contentDescription = null,
                 )
             },
-            label = { Text("Settings") },
+            label = { Text("సెట్టింగ్‌లు") },
         )
     }
 }

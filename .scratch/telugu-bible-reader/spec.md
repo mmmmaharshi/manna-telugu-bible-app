@@ -8,7 +8,7 @@ Telugu Bible readers want a simple Android app for reading the Telugu Bible with
 
 ## Solution
 
-Manna is an offline Android app built in the existing Jetpack Compose project. It reads the full Telugu Bible from a bundled dataset, labels Book names in Telugu, and keeps all controls in English. A reader can move through Books and Chapters, long-press a Verse to add or remove a **Highlight**, return to the last-read place on the next launch, and use bottom navigation tabs for **Read**, **Highlights**, and **Settings**. The **Highlights screen** lists every **Highlight** in Bible order, jumps to it, or removes it. The **Settings screen** has a persisted dark-theme toggle. The app requests no network access.
+Manna is an offline Android app built in the existing Jetpack Compose project. It reads the full Telugu Bible from a bundled dataset and uses Telugu for all interface text, controls, labels, and accessibility descriptions. A reader can move through Books and Chapters, long-press a Verse to add or remove a **Highlight**, return to the last-read place on the next launch, and use bottom navigation tabs for **Read**, **Highlights**, and **Settings**. The **Highlights screen** lists every **Highlight** in Bible order, jumps to it, or removes it. The **Settings screen** has a persisted dark-theme toggle. The app requests no network access.
 
 ## User Stories
 

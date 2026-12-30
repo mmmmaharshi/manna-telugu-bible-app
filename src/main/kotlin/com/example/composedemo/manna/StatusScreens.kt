@@ -57,7 +57,7 @@ fun LoadingScreen() {
                 }
                 ContainedLoadingIndicator()
                 Text(
-                    text = "Loading Bible…",
+                    text = "బైబిల్ లోడ్ అవుతోంది…",
                     style = MaterialTheme.typography.titleMediumEmphasized,
                 )
             }
@@ -96,12 +96,12 @@ fun ErrorScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Could not load the Bible.",
+                    text = "బైబిల్ లోడ్ కాలేదు.",
                     style = MaterialTheme.typography.headlineSmallEmphasized,
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = "Tap Retry to load it again.",
+                    text = "మళ్లీ లోడ్ చేయడానికి బటన్‌ను నొక్కండి.",
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -113,7 +113,7 @@ fun ErrorScreen(
                         contentDescription = null,
                         modifier = Modifier.size(20.dp),
                     )
-                    Text("Retry", modifier = Modifier.padding(start = 8.dp))
+                    Text("మళ్లీ ప్రయత్నించండి", modifier = Modifier.padding(start = 8.dp))
                 }
             }
         }

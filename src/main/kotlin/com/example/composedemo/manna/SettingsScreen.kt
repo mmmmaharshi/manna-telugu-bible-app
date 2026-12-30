@@ -37,13 +37,13 @@ fun SettingsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Settings",
+                        text = "సెట్టింగ్‌లు",
                         style = MaterialTheme.typography.titleLargeEmphasized,
                     )
                 },
                 subtitle = {
                     Text(
-                        text = "Appearance and offline reading",
+                        text = "రూపం మరియు ఆఫ్‌లైన్ పఠనం",
                         style = MaterialTheme.typography.labelLarge,
                     )
                 },
@@ -58,7 +58,7 @@ fun SettingsScreen(
                 .padding(horizontal = 16.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            SettingsHeading("Reading appearance")
+            SettingsHeading("పఠన రూపం")
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainer,
@@ -80,10 +80,10 @@ fun SettingsScreen(
                         )
                     },
                     content = {
-                        Text("Dark theme", style = MaterialTheme.typography.titleMediumEmphasized)
+                        Text("డార్క్ థీమ్", style = MaterialTheme.typography.titleMediumEmphasized)
                     },
                     supportingContent = {
-                        Text("Use a dark background for reading")
+                        Text("చదవడానికి డార్క్ నేపథ్యాన్ని ఉపయోగించండి")
                     },
                     trailingContent = {
                         Switch(
@@ -93,7 +93,7 @@ fun SettingsScreen(
                     },
                 )
             }
-            SettingsHeading("Offline reading")
+            SettingsHeading("ఆఫ్‌లైన్ పఠనం")
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainer,
@@ -103,10 +103,10 @@ fun SettingsScreen(
                         Icon(Icons.Rounded.WifiOff, contentDescription = null)
                     },
                     content = {
-                        Text("Offline Bible", style = MaterialTheme.typography.titleMediumEmphasized)
+                        Text("ఆఫ్‌లైన్ బైబిల్", style = MaterialTheme.typography.titleMediumEmphasized)
                     },
                     supportingContent = {
-                        Text("Read the Bible without an internet connection.")
+                        Text("ఇంటర్నెట్ కనెక్షన్ లేకుండా బైబిల్ చదవండి.")
                     },
                 )
             }

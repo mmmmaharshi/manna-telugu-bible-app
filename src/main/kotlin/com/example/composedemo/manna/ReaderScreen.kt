@@ -99,7 +99,7 @@ fun ReaderScreen(
                 },
                 subtitle = {
                     Text(
-                        text = "Chapter ${reader.chapterNumber}",
+                        text = "అధ్యాయం ${reader.chapterNumber}",
                         style = MaterialTheme.typography.labelLarge,
                     )
                 },
@@ -107,7 +107,7 @@ fun ReaderScreen(
                     IconButton(onClick = onOpenPicker) {
                         Icon(
                             imageVector = Icons.Rounded.ExpandMore,
-                            contentDescription = "Open book and chapter picker",
+                            contentDescription = "పుస్తకం మరియు అధ్యాయ ఎంపికను తెరవండి",
                         )
                     }
                 },
@@ -186,7 +186,7 @@ fun ReaderScreen(
                 ) {
                     ChapterFab(
                         icon = Icons.Rounded.Filled.ChevronLeft,
-                        label = "Previous chapter",
+                        label = "మునుపటి అధ్యాయం",
                         onClick = onPreviousChapter,
                     )
                 }
@@ -198,7 +198,7 @@ fun ReaderScreen(
                 ) {
                     ChapterFab(
                         icon = Icons.Rounded.Filled.ChevronRight,
-                        label = "Next chapter",
+                        label = "తదుపరి అధ్యాయం",
                         onClick = onNextChapter,
                     )
                 }
@@ -261,12 +261,12 @@ private fun VerseRow(
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .semantics {
-                stateDescription = if (highlighted) "Highlighted" else "Not highlighted"
+                stateDescription = if (highlighted) "హైలైట్ చేయబడింది" else "హైలైట్ చేయబడలేదు"
             }
             .combinedClickable(
                 onClick = {},
                 onLongClick = onToggleHighlight,
-                onLongClickLabel = if (highlighted) "Remove highlight" else "Highlight",
+                onLongClickLabel = if (highlighted) "హైలైట్ తొలగించండి" else "హైలైట్ చేయండి",
             ),
         color = containerColor,
         shape = MaterialTheme.shapes.medium,

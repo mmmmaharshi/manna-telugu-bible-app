@@ -64,8 +64,8 @@ fun HighlightsScreen(
         onRemove(reference)
         scope.launch {
             val result = snackbarHostState.showSnackbar(
-                message = "Highlight removed",
-                actionLabel = "Undo",
+                message = "హైలైట్ తొలగించబడింది",
+                actionLabel = "వెనక్కి తీసుకోండి",
             )
             if (result == SnackbarResult.ActionPerformed) {
                 onRestore(reference)
@@ -78,13 +78,13 @@ fun HighlightsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "Highlights",
+                        text = "హైలైట్లు",
                         style = MaterialTheme.typography.titleLargeEmphasized,
                     )
                 },
                 subtitle = {
                     Text(
-                        text = if (highlights.isEmpty()) "Your marked verses" else "${highlights.size} saved",
+                        text = if (highlights.isEmpty()) "మీరు గుర్తించిన వచనాలు" else "${highlights.size} భద్రపరచబడ్డాయి",
                         style = MaterialTheme.typography.labelLarge,
                     )
                 },
@@ -167,13 +167,13 @@ private fun EmptyHighlights(modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(24.dp))
         Text(
-            text = "No highlights yet",
+            text = "ఇంకా హైలైట్లు లేవు",
             style = MaterialTheme.typography.headlineSmallEmphasized,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "Long-press a verse while reading to add one.",
+            text = "ఒక వచనాన్ని జోడించడానికి చదువుతున్నప్పుడు దాన్ని ఎక్కువసేపు నొక్కండి.",
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -234,7 +234,7 @@ private fun HighlightItem(
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                     )
-                    Text("Remove", modifier = Modifier.padding(start = 4.dp))
+                    Text("తొలగించండి", modifier = Modifier.padding(start = 4.dp))
                 }
             }
             Text(

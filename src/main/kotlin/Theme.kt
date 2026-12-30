@@ -10,29 +10,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontVariation
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
-private fun googleSansFont(weight: FontWeight) = Font(
-    resId = R.font.google_sans,
-    weight = weight,
-    style = FontStyle.Normal,
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
-)
-
-internal val GoogleSansFamily = FontFamily(
-    googleSansFont(FontWeight.W400),
-    googleSansFont(FontWeight.W500),
-    googleSansFont(FontWeight.W600),
-    googleSansFont(FontWeight.W700),
-)
-
 internal val TeluguFontFamily = FontFamily(Font(R.font.subhadra))
 
-internal val MannaTypography = Typography(fontFamily = GoogleSansFamily)
+internal val MannaTypography = Typography(fontFamily = TeluguFontFamily)
 
 internal fun TextStyle.telugu(lineHeight: TextUnit = this.lineHeight): TextStyle = copy(
     fontFamily = TeluguFontFamily,

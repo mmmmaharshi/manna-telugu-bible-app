@@ -64,8 +64,5 @@ The script reads the pinned upstream commit and writes a deterministic gzipped a
 
 ## Fonts
 
-Normal UI text uses [Google Sans](https://github.com/googlefonts/googlesans) from Google Fonts
-under the SIL Open Font License 1.1; the license text is bundled at
-`src/main/assets/licenses/GoogleSans-OFL.txt`. Telugu text uses Subhadra by the Lohit Fonts
-Project contributors under the SIL Open Font License 1.1; the license text is bundled at
-`src/main/assets/licenses/Subhadra-OFL.txt`.
+All app text uses Subhadra by the Lohit Fonts Project contributors under the SIL Open Font
+License 1.1; the license text is bundled at `src/main/assets/licenses/Subhadra-OFL.txt`.
