@@ -37,6 +37,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -275,13 +276,13 @@ private fun VerseRow(
                 style = MaterialTheme.typography.bodyLarge.teluguBody(),
                 modifier = Modifier.weight(1f),
             )
-            if (highlighted) {
-                Icon(
-                    imageVector = Icons.Rounded.Filled.Highlight,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
+            Icon(
+                imageVector = Icons.Rounded.Filled.Highlight,
+                contentDescription = null,
+                modifier = Modifier
+                    .size(20.dp)
+                    .alpha(if (highlighted) 1f else 0f),
+            )
         }
     }
 }
