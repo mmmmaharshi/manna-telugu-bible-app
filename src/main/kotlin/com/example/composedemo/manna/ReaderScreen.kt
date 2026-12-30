@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.composedemo.telugu
 import com.example.composedemo.teluguBody
 import com.example.composedemo.teluguTitle
 import io.github.hlcaptain.symbols.material.Filled
@@ -266,7 +267,7 @@ private fun VerseRow(
         ) {
             Text(
                 text = verse.number.toString(),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelLarge.telugu(),
                 modifier = Modifier.widthIn(min = 24.dp),
             )
             Text(
