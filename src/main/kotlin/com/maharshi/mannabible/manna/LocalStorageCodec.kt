@@ -31,7 +31,7 @@ object LocalStorageCodec {
     fun encodeThemeMode(mode: ThemeMode): String = mode.name
 
     fun decodeThemeMode(raw: String?): ThemeMode =
-        ThemeMode.entries.firstOrNull { it.name == raw } ?: ThemeMode.System
+        ThemeMode.entries.firstOrNull { it.name == raw } ?: ThemeMode.Light
 
     private fun decodeReference(raw: String): VerseReference? {
         val reference = parseStoredReference(raw) ?: return null

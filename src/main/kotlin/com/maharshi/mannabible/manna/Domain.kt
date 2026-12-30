@@ -12,7 +12,7 @@ data class Highlight(val reference: VerseReference)
 
 data class ReadingPosition(val bookId: Int, val chapter: Int, val verseAnchor: Int)
 
-enum class ThemeMode { System, Light, Dark }
+enum class ThemeMode { Light, Dark }
 
 const val MIN_VERSE_FONT_SIZE = 12f
 const val MAX_VERSE_FONT_SIZE = 28f

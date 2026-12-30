@@ -367,7 +367,7 @@ class AppStateControllerTest {
     fun `dark theme setting persists and restores`() = runBlocking {
         val storage = FakeLocalStorage()
         val controller = startedController(storage = storage)
-        assertEquals(ThemeMode.System, controller.themeMode.value)
+        assertEquals(ThemeMode.Light, controller.themeMode.value)
 
         controller.setDarkTheme(true)
         assertEquals(ThemeMode.Dark, controller.themeMode.value)
@@ -522,7 +522,7 @@ class AppStateControllerTest {
 class FakeLocalStorage : LocalStorage {
     var highlights: Set<Highlight> = emptySet()
     var readingPosition: ReadingPosition? = null
-    var themeMode: ThemeMode = ThemeMode.System
+    var themeMode: ThemeMode = ThemeMode.Light
     var verseFontSize: Float = DEFAULT_VERSE_FONT_SIZE
 
     override fun loadHighlights(): Set<Highlight> = highlights

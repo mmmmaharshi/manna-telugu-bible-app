@@ -67,10 +67,10 @@ class LocalStorageCodecTest {
     }
 
     @Test
-    fun `missing or corrupt theme mode falls back to system`() {
-        assertEquals(ThemeMode.System, LocalStorageCodec.decodeThemeMode(null))
-        assertEquals(ThemeMode.System, LocalStorageCodec.decodeThemeMode(""))
-        assertEquals(ThemeMode.System, LocalStorageCodec.decodeThemeMode("neon"))
+    fun `missing or corrupt theme mode falls back to light`() {
+        assertEquals(ThemeMode.Light, LocalStorageCodec.decodeThemeMode(null))
+        assertEquals(ThemeMode.Light, LocalStorageCodec.decodeThemeMode(""))
+        assertEquals(ThemeMode.Light, LocalStorageCodec.decodeThemeMode("neon"))
     }
 
     @Test
