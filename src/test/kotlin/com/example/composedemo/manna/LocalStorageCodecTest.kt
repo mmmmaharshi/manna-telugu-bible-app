@@ -57,6 +57,23 @@ class LocalStorageCodecTest {
     }
 
     @Test
+    fun `theme mode survives encode and decode`() {
+        ThemeMode.entries.forEach { mode ->
+            assertEquals(
+                mode,
+                LocalStorageCodec.decodeThemeMode(LocalStorageCodec.encodeThemeMode(mode)),
+            )
+        }
+    }
+
+    @Test
+    fun `missing or corrupt theme mode falls back to system`() {
+        assertEquals(ThemeMode.System, LocalStorageCodec.decodeThemeMode(null))
+        assertEquals(ThemeMode.System, LocalStorageCodec.decodeThemeMode(""))
+        assertEquals(ThemeMode.System, LocalStorageCodec.decodeThemeMode("neon"))
+    }
+
+    @Test
     fun `corrupt reading positions fall back to null`() {
         assertNull(LocalStorageCodec.decodeReadingPosition("not a position"))
         assertNull(LocalStorageCodec.decodeReadingPosition("1,2"))

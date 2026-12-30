@@ -10,6 +10,7 @@ sealed interface AppState {
         val reader: ReaderState,
         val highlights: List<HighlightRow>,
         val activeScreen: ActiveScreen,
+        val themeMode: ThemeMode,
     ) : AppState
 }
 
@@ -37,6 +38,8 @@ sealed interface ActiveScreen {
     data class Reader(val picker: PickerState? = null) : ActiveScreen
 
     data object Highlights : ActiveScreen
+
+    data object Settings : ActiveScreen
 }
 
 sealed interface PickerState {

@@ -25,3 +25,6 @@ The screen that shows a **Chapter** and lets the reader toggle a **Highlight**.
 **Highlights screen**:
 The screen that lists every **Highlight** across the Bible.
 _Avoid_: Favorites, saved list
+
+**Settings screen**:
+The screen that lets the reader switch between light and dark themes.

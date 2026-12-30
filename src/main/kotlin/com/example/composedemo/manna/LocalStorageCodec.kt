@@ -28,6 +28,11 @@ object LocalStorageCodec {
         return ReadingPosition(position.bookId, position.chapter, position.verse)
     }
 
+    fun encodeThemeMode(mode: ThemeMode): String = mode.name
+
+    fun decodeThemeMode(raw: String?): ThemeMode =
+        ThemeMode.entries.firstOrNull { it.name == raw } ?: ThemeMode.System
+
     private fun decodeReference(raw: String): VerseReference? {
         val reference = parseStoredReference(raw) ?: return null
         return VerseReference(reference.bookId, reference.chapter, reference.verse)

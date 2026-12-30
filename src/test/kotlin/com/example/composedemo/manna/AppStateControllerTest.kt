@@ -328,6 +328,45 @@ class AppStateControllerTest {
         assertEquals(listOf(VerseReference(1, 1, 1)), ready.highlights.map { it.reference })
     }
 
+    @Test
+    fun `settings tab opens and returns to reader keeping state`() = runBlocking {
+        val controller = startedController()
+        controller.openPicker()
+        controller.selectBook(66)
+        controller.selectChapter(22)
+        controller.updateVerseAnchor(2)
+        controller.toggleHighlight(1)
+
+        controller.openSettingsScreen()
+        assertEquals(ActiveScreen.Settings, controller.ready().activeScreen)
+
+        controller.openReaderScreen()
+        val ready = controller.ready()
+        assertEquals(ActiveScreen.Reader(), ready.activeScreen)
+        assertEquals(66, ready.reader.book.id)
+        assertEquals(22, ready.reader.chapterNumber)
+        assertEquals(2, ready.reader.verseAnchor)
+        assertEquals(setOf(VerseReference(66, 22, 1)), ready.reader.highlightedReferences)
+    }
+
+    @Test
+    fun `dark theme setting persists and restores`() = runBlocking {
+        val storage = FakeLocalStorage()
+        val controller = startedController(storage = storage)
+        assertEquals(ThemeMode.System, controller.ready().themeMode)
+
+        controller.setDarkTheme(true)
+        assertEquals(ThemeMode.Dark, controller.ready().themeMode)
+        assertEquals(ThemeMode.Dark, storage.themeMode)
+
+        controller.setDarkTheme(false)
+        assertEquals(ThemeMode.Light, controller.ready().themeMode)
+        assertEquals(ThemeMode.Light, storage.themeMode)
+
+        val relaunched = startedController(storage = storage)
+        assertEquals(ThemeMode.Light, relaunched.ready().themeMode)
+    }
+
     private suspend fun startedController(
         source: FakeBibleTextSource = sampleSource(),
         storage: FakeLocalStorage = FakeLocalStorage(),
@@ -339,6 +378,7 @@ class AppStateControllerTest {
 class FakeLocalStorage : LocalStorage {
     var highlights: Set<Highlight> = emptySet()
     var readingPosition: ReadingPosition? = null
+    var themeMode: ThemeMode = ThemeMode.System
 
     override fun loadHighlights(): Set<Highlight> = highlights
 
@@ -350,6 +390,12 @@ class FakeLocalStorage : LocalStorage {
 
     override fun saveReadingPosition(position: ReadingPosition) {
         readingPosition = position
+    }
+
+    override fun loadThemeMode(): ThemeMode = themeMode
+
+    override fun saveThemeMode(mode: ThemeMode) {
+        themeMode = mode
     }
 }
 

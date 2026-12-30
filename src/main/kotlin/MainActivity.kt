@@ -2,8 +2,10 @@ package com.example.composedemo
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -11,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import com.example.composedemo.manna.ActiveScreen
 import com.example.composedemo.manna.AppState
 import com.example.composedemo.manna.AppStateController
 import com.example.composedemo.manna.BundledBibleTextSource
@@ -20,9 +23,9 @@ import com.example.composedemo.manna.LoadingScreen
 import com.example.composedemo.manna.MannaBottomBar
 import com.example.composedemo.manna.PickerSheet
 import com.example.composedemo.manna.ReaderScreen
+import com.example.composedemo.manna.SettingsScreen
 import com.example.composedemo.manna.SharedPreferencesLocalStorage
-import androidx.activity.compose.BackHandler
-import com.example.composedemo.manna.ActiveScreen
+import com.example.composedemo.manna.ThemeMode
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -30,9 +33,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            MannaTheme {
-                MannaApp()
-            }
+            MannaApp()
         }
     }
 }
@@ -51,16 +52,25 @@ fun MannaApp() {
     LaunchedEffect(controller) { controller.start() }
     val state by controller.state.collectAsState()
     val scope = rememberCoroutineScope()
+    val themeMode = (state as? AppState.Ready)?.themeMode ?: ThemeMode.System
+    val darkTheme = when (themeMode) {
+        ThemeMode.System -> isSystemInDarkTheme()
+        ThemeMode.Light -> false
+        ThemeMode.Dark -> true
+    }
 
-    when (val current = state) {
-        AppState.Loading -> LoadingScreen()
-        AppState.Error -> ErrorScreen(
-            onRetry = { scope.launch { controller.retry() } },
-        )
-        is AppState.Ready -> ReadyContent(
-            ready = current,
-            controller = controller,
-        )
+    MannaTheme(darkTheme = darkTheme) {
+        when (val current = state) {
+            AppState.Loading -> LoadingScreen()
+            AppState.Error -> ErrorScreen(
+                onRetry = { scope.launch { controller.retry() } },
+            )
+            is AppState.Ready -> ReadyContent(
+                ready = current,
+                controller = controller,
+                darkTheme = darkTheme,
+            )
+        }
     }
 }
 
@@ -68,11 +78,13 @@ fun MannaApp() {
 private fun ReadyContent(
     ready: AppState.Ready,
     controller: AppStateController,
+    darkTheme: Boolean,
 ) {
     val screen = ready.activeScreen
     BackHandler(enabled = screen != ActiveScreen.Reader()) {
         when (screen) {
             is ActiveScreen.Highlights -> controller.closeHighlightsScreen()
+            ActiveScreen.Settings -> controller.openReaderScreen()
             is ActiveScreen.Reader -> controller.closePicker()
         }
     }
@@ -80,8 +92,9 @@ private fun ReadyContent(
     val bottomBar: @Composable () -> Unit = {
         MannaBottomBar(
             activeScreen = screen,
-            onSelectRead = controller::closeHighlightsScreen,
+            onSelectRead = controller::openReaderScreen,
             onSelectHighlights = controller::openHighlightsScreen,
+            onSelectSettings = controller::openSettingsScreen,
         )
     }
 
@@ -111,6 +124,11 @@ private fun ReadyContent(
             bottomBar = bottomBar,
             onJump = controller::jumpToHighlight,
             onRemove = controller::removeHighlight,
+        )
+        ActiveScreen.Settings -> SettingsScreen(
+            darkTheme = darkTheme,
+            onDarkThemeChange = controller::setDarkTheme,
+            bottomBar = bottomBar,
         )
     }
 }

@@ -24,9 +24,19 @@ class SharedPreferencesLocalStorage(context: Context) : LocalStorage {
             .apply()
     }
 
+    override fun loadThemeMode(): ThemeMode =
+        LocalStorageCodec.decodeThemeMode(preferences.getString(KEY_THEME_MODE, null))
+
+    override fun saveThemeMode(mode: ThemeMode) {
+        preferences.edit()
+            .putString(KEY_THEME_MODE, LocalStorageCodec.encodeThemeMode(mode))
+            .apply()
+    }
+
     private companion object {
         const val PREFERENCES_NAME = "manna_local_storage"
         const val KEY_HIGHLIGHTS = "highlights"
         const val KEY_READING_POSITION = "reading_position"
+        const val KEY_THEME_MODE = "theme_mode"
     }
 }

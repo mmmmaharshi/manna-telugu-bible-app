@@ -8,4 +8,8 @@ interface LocalStorage {
     fun loadReadingPosition(): ReadingPosition?
 
     fun saveReadingPosition(position: ReadingPosition)
+
+    fun loadThemeMode(): ThemeMode
+
+    fun saveThemeMode(mode: ThemeMode)
 }

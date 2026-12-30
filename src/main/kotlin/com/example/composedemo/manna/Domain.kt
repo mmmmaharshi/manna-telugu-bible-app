@@ -11,3 +11,5 @@ data class VerseReference(val bookId: Int, val chapter: Int, val verse: Int)
 data class Highlight(val reference: VerseReference)
 
 data class ReadingPosition(val bookId: Int, val chapter: Int, val verseAnchor: Int)
+
+enum class ThemeMode { System, Light, Dark }

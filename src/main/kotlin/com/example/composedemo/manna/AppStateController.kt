@@ -16,6 +16,7 @@ class AppStateController(
 
     private var books: List<Book> = emptyList()
     private var highlights: Set<Highlight> = emptySet()
+    private var themeMode: ThemeMode = ThemeMode.System
 
     suspend fun start() {
         loadBible()
@@ -77,8 +78,26 @@ class AppStateController(
         when (ready.activeScreen) {
             is ActiveScreen.Highlights ->
                 _state.value = ready.copy(activeScreen = ActiveScreen.Reader())
-            is ActiveScreen.Reader -> return
+            is ActiveScreen.Reader, ActiveScreen.Settings -> return
         }
+    }
+
+    fun openReaderScreen() {
+        val ready = currentReady() ?: return
+        _state.value = ready.copy(activeScreen = ActiveScreen.Reader())
+    }
+
+    fun openSettingsScreen() {
+        val ready = currentReady() ?: return
+        _state.value = ready.copy(activeScreen = ActiveScreen.Settings)
+    }
+
+    fun setDarkTheme(enabled: Boolean) {
+        val ready = currentReady() ?: return
+        val mode = if (enabled) ThemeMode.Dark else ThemeMode.Light
+        themeMode = mode
+        localStorage.saveThemeMode(mode)
+        _state.value = ready.copy(themeMode = mode)
     }
 
     fun toggleHighlight(verseNumber: Int) {
@@ -143,7 +162,7 @@ class AppStateController(
     private fun AppState.Ready.readerScreen(): ActiveScreen.Reader? =
         when (val screen = activeScreen) {
             is ActiveScreen.Reader -> screen
-            is ActiveScreen.Highlights -> null
+            is ActiveScreen.Highlights, ActiveScreen.Settings -> null
         }
 
     private fun AppState.Ready.readerScreenWithPicker(): ActiveScreen.Reader? =
@@ -171,6 +190,7 @@ class AppStateController(
     private fun loadReadyState(): AppState.Ready {
         books = bibleTextSource.books()
         highlights = localStorage.loadHighlights().filter { isValidReference(it.reference) }.toSet()
+        themeMode = localStorage.loadThemeMode()
         val savedPosition = localStorage.loadReadingPosition()
         return restorePosition(savedPosition)
     }
@@ -241,6 +261,7 @@ class AppStateController(
             ),
             highlights = buildHighlightRows(),
             activeScreen = activeScreen,
+            themeMode = themeMode,
         )
     }
 
