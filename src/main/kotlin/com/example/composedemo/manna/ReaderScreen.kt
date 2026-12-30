@@ -6,6 +6,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,20 +15,28 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.hlcaptain.symbols.material.Filled
+import io.github.hlcaptain.symbols.material.Icons
+import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronLeft
+import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronRight
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 
@@ -66,32 +75,32 @@ fun ReaderScreen(
                 },
                 // Expressive TopAppBar requires a subtitle slot; ReaderTitle keeps both lines in one tap target.
                 subtitle = {},
-                navigationIcon = {
-                    TextButton(
-                        onClick = onPreviousChapter,
-                        enabled = reader.canGoPreviousChapter,
-                    ) {
-                        Text("Previous")
-                    }
-                },
-                actions = {
-                    TextButton(
-                        onClick = onNextChapter,
-                        enabled = reader.canGoNextChapter,
-                    ) {
-                        Text("Next")
-                    }
-                },
             )
         },
         bottomBar = bottomBar,
+        floatingActionButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                ChapterFab(
+                    icon = Icons.Rounded.Filled.ChevronLeft,
+                    label = "Previous chapter",
+                    enabled = reader.canGoPreviousChapter,
+                    onClick = onPreviousChapter,
+                )
+                ChapterFab(
+                    icon = Icons.Rounded.Filled.ChevronRight,
+                    label = "Next chapter",
+                    enabled = reader.canGoNextChapter,
+                    onClick = onNextChapter,
+                )
+            }
+        },
     ) { innerPadding ->
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(reader.verses, key = { it.number }) { verse ->
@@ -103,6 +112,30 @@ fun ReaderScreen(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ChapterFab(
+    icon: ImageVector,
+    label: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val containerColor = if (enabled) {
+        FloatingActionButtonDefaults.containerColor
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHighest
+    }
+    FloatingActionButton(
+        onClick = { if (enabled) onClick() },
+        modifier = Modifier.semantics { if (!enabled) disabled() },
+        containerColor = containerColor,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+        )
     }
 }
 
