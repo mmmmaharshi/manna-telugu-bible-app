@@ -20,7 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.composedemo.telugu
+import com.example.composedemo.teluguBody
+import com.example.composedemo.teluguTitle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,12 +70,12 @@ private fun PickerList(
     onSelect: (Int) -> Unit,
 ) {
     val headingStyle = if (headingTelugu) {
-        MaterialTheme.typography.headlineSmall.telugu()
+        MaterialTheme.typography.headlineSmall.teluguTitle()
     } else {
         MaterialTheme.typography.headlineSmall
     }
     val entryStyle = if (entriesTelugu) {
-        MaterialTheme.typography.bodyLarge.telugu()
+        MaterialTheme.typography.bodyLarge.teluguBody()
     } else {
         MaterialTheme.typography.bodyLarge
     }

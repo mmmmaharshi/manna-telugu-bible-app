@@ -13,6 +13,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 
 private fun googleSansFont(weight: FontWeight) = Font(
     resId = R.font.google_sans,
@@ -32,7 +34,16 @@ internal val TeluguFontFamily = FontFamily(Font(R.font.ramaneeyawin))
 
 internal val MannaTypography = Typography(fontFamily = GoogleSansFamily)
 
-internal fun TextStyle.telugu(): TextStyle = copy(fontFamily = TeluguFontFamily)
+internal fun TextStyle.telugu(lineHeight: TextUnit = this.lineHeight): TextStyle = copy(
+    fontFamily = TeluguFontFamily,
+    fontWeight = FontWeight.W400,
+    letterSpacing = 0.sp,
+    lineHeight = lineHeight,
+)
+
+internal fun TextStyle.teluguBody(): TextStyle = telugu(lineHeight = 35.sp).copy(fontSize = 18.sp)
+
+internal fun TextStyle.teluguTitle(): TextStyle = telugu(lineHeight = 36.sp)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

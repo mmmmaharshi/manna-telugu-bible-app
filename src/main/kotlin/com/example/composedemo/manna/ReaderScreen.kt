@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -43,7 +44,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.composedemo.telugu
+import com.example.composedemo.teluguBody
+import com.example.composedemo.teluguTitle
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronLeft
@@ -87,7 +89,7 @@ fun ReaderScreen(
                 title = {
                     Text(
                         text = reader.book.name,
-                        style = MaterialTheme.typography.titleLarge.telugu(),
+                        style = MaterialTheme.typography.titleLarge.teluguTitle(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -146,11 +148,15 @@ fun ReaderScreen(
         ) {
             LazyColumn(
                 state = listState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
+                    .align(Alignment.TopCenter),
                 contentPadding = PaddingValues(
-                    start = 20.dp,
+                    start = 16.dp,
                     top = 20.dp,
-                    end = 20.dp,
+                    end = 16.dp,
                     bottom = 112.dp,
                 ),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -168,7 +174,7 @@ fun ReaderScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter)
-                    .padding(horizontal = 20.dp, vertical = 20.dp),
+                    .padding(horizontal = 16.dp, vertical = 20.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -265,7 +271,7 @@ private fun VerseRow(
             )
             Text(
                 text = verse.text,
-                style = MaterialTheme.typography.bodyLarge.telugu(),
+                style = MaterialTheme.typography.bodyLarge.teluguBody(),
                 modifier = Modifier.weight(1f),
             )
             if (highlighted) {

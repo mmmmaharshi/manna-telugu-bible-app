@@ -26,7 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.composedemo.telugu
+import com.example.composedemo.teluguBody
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.Highlight
@@ -136,13 +138,13 @@ private fun HighlightItem(
         content = {
             Text(
                 text = row.referenceLabel,
-                style = MaterialTheme.typography.titleMedium.telugu(),
+                style = MaterialTheme.typography.titleMedium.telugu(lineHeight = 28.sp),
             )
         },
         supportingContent = {
             Text(
                 text = row.text,
-                style = MaterialTheme.typography.bodyLarge.telugu(),
+                style = MaterialTheme.typography.bodyLarge.teluguBody(),
             )
         },
         trailingContent = {
