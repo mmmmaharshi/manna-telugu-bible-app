@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun HighlightsScreen(
     highlights: List<HighlightRow>,
-    onBack: () -> Unit,
+    bottomBar: @Composable () -> Unit,
     onJump: (VerseReference) -> Unit,
     onRemove: (VerseReference) -> Unit,
 ) {
@@ -36,13 +36,9 @@ fun HighlightsScreen(
                 title = { Text("Highlights") },
                 // Expressive TopAppBar requires a non-null subtitle slot.
                 subtitle = {},
-                navigationIcon = {
-                    TextButton(onClick = onBack) {
-                        Text("Back")
-                    }
-                },
             )
         },
+        bottomBar = bottomBar,
     ) { innerPadding ->
         if (highlights.isEmpty()) {
             EmptyHighlights(Modifier.padding(innerPadding))

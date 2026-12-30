@@ -38,7 +38,7 @@ fun ReaderScreen(
     onOpenPicker: () -> Unit,
     onPreviousChapter: () -> Unit,
     onNextChapter: () -> Unit,
-    onOpenHighlights: () -> Unit,
+    bottomBar: @Composable () -> Unit,
     onToggleHighlight: (Int) -> Unit,
     onAnchorChanged: (Int) -> Unit,
 ) {
@@ -81,12 +81,10 @@ fun ReaderScreen(
                     ) {
                         Text("Next")
                     }
-                    TextButton(onClick = onOpenHighlights) {
-                        Text("Highlights")
-                    }
                 },
             )
         },
+        bottomBar = bottomBar,
     ) { innerPadding ->
         LazyColumn(
             state = listState,

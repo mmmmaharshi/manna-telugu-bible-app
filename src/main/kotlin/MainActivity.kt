@@ -17,6 +17,7 @@ import com.example.composedemo.manna.BundledBibleTextSource
 import com.example.composedemo.manna.ErrorScreen
 import com.example.composedemo.manna.HighlightsScreen
 import com.example.composedemo.manna.LoadingScreen
+import com.example.composedemo.manna.MannaBottomBar
 import com.example.composedemo.manna.PickerSheet
 import com.example.composedemo.manna.ReaderScreen
 import com.example.composedemo.manna.SharedPreferencesLocalStorage
@@ -76,6 +77,14 @@ private fun ReadyContent(
         }
     }
 
+    val bottomBar: @Composable () -> Unit = {
+        MannaBottomBar(
+            activeScreen = screen,
+            onSelectRead = controller::closeHighlightsScreen,
+            onSelectHighlights = controller::openHighlightsScreen,
+        )
+    }
+
     when (screen) {
         is ActiveScreen.Reader -> {
             ReaderScreen(
@@ -83,7 +92,7 @@ private fun ReadyContent(
                 onOpenPicker = controller::openPicker,
                 onPreviousChapter = controller::previousChapter,
                 onNextChapter = controller::nextChapter,
-                onOpenHighlights = controller::openHighlightsScreen,
+                bottomBar = bottomBar,
                 onToggleHighlight = controller::toggleHighlight,
                 onAnchorChanged = controller::updateVerseAnchor,
             )
@@ -99,7 +108,7 @@ private fun ReadyContent(
         }
         is ActiveScreen.Highlights -> HighlightsScreen(
             highlights = ready.highlights,
-            onBack = controller::closeHighlightsScreen,
+            bottomBar = bottomBar,
             onJump = controller::jumpToHighlight,
             onRemove = controller::removeHighlight,
         )
