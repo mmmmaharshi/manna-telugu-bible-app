@@ -3,6 +3,7 @@ package com.example.composedemo.manna
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,8 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -123,39 +122,44 @@ private fun HighlightItem(
     onJump: () -> Unit,
     onRemove: () -> Unit,
 ) {
-    ListItem(
+    Surface(
         onClick = onJump,
         modifier = Modifier.fillMaxWidth(),
-        colors = ListItemDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-        ),
-        leadingContent = {
-            Icon(
-                imageVector = Icons.Rounded.Filled.Highlight,
-                contentDescription = null,
-            )
-        },
-        content = {
-            Text(
-                text = row.referenceLabel,
-                style = MaterialTheme.typography.titleMedium.telugu(lineHeight = 28.sp),
-            )
-        },
-        supportingContent = {
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Filled.Highlight,
+                    contentDescription = null,
+                )
+                Text(
+                    text = row.referenceLabel,
+                    style = MaterialTheme.typography.titleMedium.telugu(lineHeight = 28.sp),
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = onRemove) {
+                    Icon(
+                        imageVector = Icons.Rounded.HighlightOff,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text("Remove", modifier = Modifier.padding(start = 4.dp))
+                }
+            }
             Text(
                 text = row.text,
                 style = MaterialTheme.typography.bodyLarge.teluguBody(),
+                modifier = Modifier.fillMaxWidth(),
             )
-        },
-        trailingContent = {
-            TextButton(onClick = onRemove) {
-                Icon(
-                    imageVector = Icons.Rounded.HighlightOff,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
-                Text("Remove", modifier = Modifier.padding(start = 4.dp))
-            }
-        },
-    )
+        }
+    }
 }
