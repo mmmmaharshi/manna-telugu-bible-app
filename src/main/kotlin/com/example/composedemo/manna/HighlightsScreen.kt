@@ -12,7 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -33,7 +36,7 @@ import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.Highlight
 import io.github.hlcaptain.symbols.material.rounded.vectors.HighlightOff
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun HighlightsScreen(
     highlights: List<HighlightRow>,
@@ -68,6 +71,9 @@ fun HighlightsScreen(
                 items(highlights, key = { row -> row.reference.listKey() }) { row ->
                     HighlightItem(
                         row = row,
+                        modifier = Modifier.animateItem(
+                            placementSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                        ),
                         onJump = { onJump(row.reference) },
                         onRemove = { onRemove(row.reference) },
                     )
@@ -119,33 +125,49 @@ private fun VerseReference.listKey(): String = "$bookId:$chapter:$verse"
 @Composable
 private fun HighlightItem(
     row: HighlightRow,
+    modifier: Modifier = Modifier,
     onJump: () -> Unit,
     onRemove: () -> Unit,
 ) {
-    Surface(
+    Card(
         onClick = onJump,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.secondaryContainer,
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Filled.Highlight,
-                    contentDescription = null,
-                )
-                Text(
-                    text = row.referenceLabel,
-                    style = MaterialTheme.typography.titleMedium.telugu(lineHeight = 28.sp),
+                Surface(
                     modifier = Modifier.weight(1f),
-                )
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Filled.Highlight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = row.referenceLabel,
+                            style = MaterialTheme.typography.titleMedium.telugu(lineHeight = 28.sp),
+                        )
+                    }
+                }
                 TextButton(onClick = onRemove) {
                     Icon(
                         imageVector = Icons.Rounded.HighlightOff,
