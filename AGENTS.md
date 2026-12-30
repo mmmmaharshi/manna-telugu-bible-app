@@ -1,0 +1,17 @@
+# Project instructions
+
+- UI must fully follow Material 3 Expressive. Use `MaterialExpressiveTheme` and Material 3 Expressive components, color schemes, shapes, typography, and motion defaults.
+- Do not add custom styles: no hand-picked colors, custom shapes, custom typography, or hand-rolled component styling. Use Material 3 tokens and component defaults unless the user explicitly asks otherwise.
+
+## Agent skills
+
+- **Issue tracker:** issues live as local markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
+- **Triage labels:** default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+- **Domain docs:** single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
+
+## Working rules
+
+- Use `ast-grep` for syntax and structure searches; use text search only when the user asks for plain text.
+- Follow [coding-standards](.agents/skills/coding-standards/SKILL.md) on every code change.
+- Use the `cyclomatic-complexity` skill on every code change.
+- Apply the `plain-language` skill to every reply.
