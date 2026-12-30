@@ -3,6 +3,7 @@ package com.example.composedemo.manna
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -18,6 +19,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
@@ -38,6 +41,7 @@ import com.example.composedemo.teluguBody
 import com.example.composedemo.teluguTitle
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
+import io.github.hlcaptain.symbols.material.rounded.vectors.ArrowBack
 import io.github.hlcaptain.symbols.material.rounded.vectors.Check
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -52,6 +56,7 @@ fun PickerSheet(
     selectedChapterNumber: Int,
     onSelectBook: (Int) -> Unit,
     onSelectChapter: (Int) -> Unit,
+    onBackToBooks: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
@@ -73,6 +78,7 @@ fun PickerSheet(
                 bookName = picker.book.name,
                 chapterNumbers = picker.chapterNumbers,
                 selectedChapter = selectedChapterNumber.takeIf { picker.book.id == selectedBookId },
+                onBack = onBackToBooks,
                 onSelect = onSelectChapter,
             )
         }
@@ -172,10 +178,16 @@ private fun ChapterGrid(
     bookName: String,
     chapterNumbers: List<Int>,
     selectedChapter: Int?,
+    onBack: () -> Unit,
     onSelect: (Int) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        PickerHeader(heading = bookName, subtitle = "Choose a chapter", headingTelugu = true)
+        PickerHeader(
+            heading = bookName,
+            subtitle = "Choose a chapter",
+            headingTelugu = true,
+            onBack = onBack,
+        )
         HorizontalDivider()
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 64.dp),
@@ -219,23 +231,39 @@ private fun PickerHeader(
     heading: String,
     subtitle: String,
     headingTelugu: Boolean,
+    onBack: (() -> Unit)? = null,
 ) {
     val headingStyle = if (headingTelugu) {
         MaterialTheme.typography.headlineSmall.teluguTitle()
     } else {
         MaterialTheme.typography.headlineSmall
     }
-    Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
-        Text(
-            text = heading,
-            style = headingStyle,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = if (onBack == null) 24.dp else 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onBack != null) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.Rounded.ArrowBack,
+                    contentDescription = "Back to books",
+                )
+            }
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = heading,
+                style = headingStyle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }

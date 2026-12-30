@@ -128,6 +128,7 @@ private fun ReadyContent(
                     selectedChapterNumber = ready.reader.chapterNumber,
                     onSelectBook = controller::selectBook,
                     onSelectChapter = controller::selectChapter,
+                    onBackToBooks = controller::openPicker,
                     onDismiss = controller::closePicker,
                 )
             }

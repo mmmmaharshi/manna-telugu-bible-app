@@ -435,6 +435,24 @@ class AppStateControllerTest {
     }
 
     @Test
+    fun `opening picker from chapter picker returns to books`() = runBlocking {
+        val controller = startedController()
+        controller.openPicker()
+        controller.selectBook(1)
+        assertEquals(
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[0], listOf(1, 2))),
+            controller.ready().activeScreen,
+        )
+
+        controller.openPicker()
+
+        assertEquals(
+            ActiveScreen.Reader(PickerState.Books),
+            controller.ready().activeScreen,
+        )
+    }
+
+    @Test
     fun `selecting another book in chapter picker switches chapter list`() = runBlocking {
         val controller = startedController()
         controller.openPicker()
