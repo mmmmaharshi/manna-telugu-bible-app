@@ -64,6 +64,5 @@ The script reads the pinned upstream commit and writes a deterministic gzipped a
 
 ## Fonts
 
-All app text uses [Mallanna](https://fonts.google.com/specimen/Mallanna) by the Andhra Pradesh
-Society for Knowledge Networks under the SIL Open Font License 1.1; the license text is bundled
-at `src/main/assets/licenses/Mallanna-OFL.txt`.
+All app text uses RamaneeyaWin by Appaji Ambarisha Darbha (Aditya Dreamscape Pvt. Ltd.,
+Hyderabad).

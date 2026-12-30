@@ -13,7 +13,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
-internal val TeluguFontFamily = FontFamily(Font(R.font.mallanna))
+internal val TeluguFontFamily = FontFamily(Font(R.font.ramaneeya_win))
 
 internal val MannaTypography = Typography(fontFamily = TeluguFontFamily)
 
