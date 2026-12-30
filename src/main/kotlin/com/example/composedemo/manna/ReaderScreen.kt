@@ -7,6 +7,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -37,7 +38,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -266,26 +266,32 @@ private fun VerseRow(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                text = verse.number.toString(),
-                style = MaterialTheme.typography.labelLarge.telugu(),
+            Column(
                 modifier = Modifier
                     .widthIn(min = 24.dp)
                     .alignByBaseline(),
-            )
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = verse.number.toString(),
+                    style = MaterialTheme.typography.labelLarge.telugu(),
+                )
+                if (highlighted) {
+                    Icon(
+                        imageVector = Icons.Rounded.Filled.Highlight,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .size(16.dp),
+                    )
+                }
+            }
             Text(
                 text = verse.text,
                 style = MaterialTheme.typography.bodyLarge.teluguBody(),
                 modifier = Modifier
                     .weight(1f)
                     .alignByBaseline(),
-            )
-            Icon(
-                imageVector = Icons.Rounded.Filled.Highlight,
-                contentDescription = null,
-                modifier = Modifier
-                    .size(20.dp)
-                    .alpha(if (highlighted) 1f else 0f),
             )
         }
     }
