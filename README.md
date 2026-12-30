@@ -1,4 +1,4 @@
-# Manna Telugu Bible
+# Manna Telugu
 
 An offline Jetpack Compose Android app for reading the Telugu Bible and marking Verses.
 
