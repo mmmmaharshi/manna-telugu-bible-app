@@ -30,7 +30,6 @@ import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.DarkMode
 import io.github.hlcaptain.symbols.material.rounded.vectors.LightMode
-import io.github.hlcaptain.symbols.material.rounded.vectors.WifiOff
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -52,7 +51,7 @@ fun SettingsScreen(
                 },
                 subtitle = {
                     Text(
-                        text = "రూపం మరియు ఆఫ్‌లైన్ పఠనం",
+                        text = "రూపం మరియు పఠనం",
                         style = MaterialTheme.typography.labelLarge,
                     )
                 },
@@ -145,23 +144,6 @@ fun SettingsScreen(
                         },
                     )
                 }
-            }
-            SettingsHeading("ఆఫ్‌లైన్ పఠనం")
-            Surface(
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-            ) {
-                ListItem(
-                    leadingContent = {
-                        Icon(Icons.Rounded.WifiOff, contentDescription = null)
-                    },
-                    content = {
-                        Text("ఆఫ్‌లైన్ బైబిల్", style = MaterialTheme.typography.titleMediumEmphasized)
-                    },
-                    supportingContent = {
-                        Text("ఇంటర్నెట్ కనెక్షన్ లేకుండా బైబిల్ చదవండి.")
-                    },
-                )
             }
         }
     }
