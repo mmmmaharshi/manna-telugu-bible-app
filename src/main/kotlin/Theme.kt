@@ -10,10 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
-internal val TeluguFontFamily = FontFamily(Font(R.font.subhadra))
+internal val TeluguFontFamily = FontFamily(
+    Font(R.font.annamayya, FontWeight.W400),
+    Font(R.font.annamayya_bold, FontWeight.W700),
+)
 
 internal val MannaTypography = Typography(fontFamily = TeluguFontFamily)
 

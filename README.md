@@ -64,5 +64,4 @@ The script reads the pinned upstream commit and writes a deterministic gzipped a
 
 ## Fonts
 
-All app text uses Subhadra by the Lohit Fonts Project contributors under the SIL Open Font
-License 1.1; the license text is bundled at `src/main/assets/licenses/Subhadra-OFL.txt`.
+All app text uses Annamayya by Purushoth Kumar Guthula, funded by Annamayya Seva Samithi, Guntur.
