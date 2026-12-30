@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
@@ -39,13 +40,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -61,7 +59,6 @@ import io.github.hlcaptain.symbols.material.rounded.vectors.Close
 import io.github.hlcaptain.symbols.material.rounded.vectors.Search
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -76,8 +73,10 @@ fun PickerSheet(
     onBackToBooks: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
-    val scope = rememberCoroutineScope()
+    val sheetState = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden,
+        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = Modifier.imePadding(),
@@ -88,9 +87,6 @@ fun PickerSheet(
                 entries = books.map { PickerEntry(it.id, it.name) },
                 selectedId = selectedBookId,
                 onSelect = onSelectBook,
-                onSearchFocusChanged = { focused ->
-                    if (focused) scope.launch { sheetState.expand() }
-                },
             )
             is PickerState.Chapters -> ChapterGrid(
                 bookName = picker.book.name,
@@ -117,11 +113,9 @@ private fun BookList(
     entries: List<PickerEntry>,
     selectedId: Int?,
     onSelect: (Int) -> Unit,
-    onSearchFocusChanged: (Boolean) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
     var testament by remember { mutableStateOf(TestamentFilter.All) }
-    var searchFocused by remember { mutableStateOf(false) }
     val filteredEntries = remember(entries, query, testament) {
         val trimmed = query.trim()
         entries.filter { entry ->
@@ -159,7 +153,9 @@ private fun BookList(
     val entryStyle = MaterialTheme.typography.bodyLarge.teluguBody()
     val keyboardController = LocalSoftwareKeyboardController.current
     Column(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .fillMaxHeight(),
     ) {
         PickerHeader(heading = "పుస్తకాలు", subtitle = "పుస్తకాన్ని ఎంచుకోండి", headingTelugu = true)
         OutlinedTextField(
@@ -167,11 +163,7 @@ private fun BookList(
             onValueChange = { query = it },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .onFocusChanged { state ->
-                    searchFocused = state.isFocused
-                    onSearchFocusChanged(state.isFocused)
-                },
+                .padding(horizontal = 16.dp),
             placeholder = { Text("పుస్తకాలను వెతకండి") },
             leadingIcon = {
                 Icon(
@@ -215,9 +207,7 @@ private fun BookList(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(
-                    (LocalConfiguration.current.screenHeightDp * if (searchFocused) 0.36f else 0.24f).dp,
-                ),
+                .weight(1f),
             contentPadding = PaddingValues(vertical = 8.dp),
         ) {
             if (filteredEntries.isEmpty()) {
@@ -288,7 +278,11 @@ private fun ChapterGrid(
     onBack: () -> Unit,
     onSelect: (Int) -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .fillMaxHeight(),
+    ) {
         PickerHeader(
             heading = bookName,
             subtitle = "అధ్యాయాన్ని ఎంచుకోండి",
@@ -300,7 +294,7 @@ private fun ChapterGrid(
             columns = GridCells.Adaptive(minSize = 64.dp),
             modifier = Modifier
                 .fillMaxWidth()
-                .height((LocalConfiguration.current.screenHeightDp * 0.36f).dp),
+                .weight(1f),
             contentPadding = PaddingValues(16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
