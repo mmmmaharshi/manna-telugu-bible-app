@@ -3,6 +3,7 @@ package com.example.composedemo.manna
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,10 +27,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,6 +57,11 @@ fun ReaderScreen(
     onAnchorChanged: (Int) -> Unit,
 ) {
     val listState = rememberLazyListState()
+    val swipeThreshold = with(LocalDensity.current) { 64.dp.toPx() }
+    val currentOnPreviousChapter = rememberUpdatedState(onPreviousChapter)
+    val currentOnNextChapter = rememberUpdatedState(onNextChapter)
+    val canGoPreviousChapter = reader.canGoPreviousChapter
+    val canGoNextChapter = reader.canGoNextChapter
     LaunchedEffect(reader.scrollRequestId) {
         val anchorIndex = reader.verses.indexOfFirst { it.number == reader.verseAnchor }.coerceAtLeast(0)
         listState.scrollToItem(anchorIndex)
@@ -83,7 +92,33 @@ fun ReaderScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
+                .padding(innerPadding)
+                .pointerInput(
+                    reader.book.id,
+                    reader.chapterNumber,
+                    canGoPreviousChapter,
+                    canGoNextChapter,
+                    swipeThreshold,
+                ) {
+                    var totalDrag = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { totalDrag = 0f },
+                        onHorizontalDrag = { _, dragAmount -> totalDrag += dragAmount },
+                        onDragEnd = {
+                            when (chapterSwipe(totalDrag, swipeThreshold)) {
+                                ChapterSwipe.Previous -> if (canGoPreviousChapter) {
+                                    currentOnPreviousChapter.value()
+                                }
+                                ChapterSwipe.Next -> if (canGoNextChapter) {
+                                    currentOnNextChapter.value()
+                                }
+                                null -> Unit
+                            }
+                            totalDrag = 0f
+                        },
+                        onDragCancel = { totalDrag = 0f },
+                    )
+                },
         ) {
             LazyColumn(
                 state = listState,
@@ -134,6 +169,14 @@ fun ReaderScreen(
             }
         }
     }
+}
+
+internal enum class ChapterSwipe { Previous, Next }
+
+internal fun chapterSwipe(dragX: Float, threshold: Float): ChapterSwipe? = when {
+    dragX < -threshold -> ChapterSwipe.Next
+    dragX > threshold -> ChapterSwipe.Previous
+    else -> null
 }
 
 @Composable
