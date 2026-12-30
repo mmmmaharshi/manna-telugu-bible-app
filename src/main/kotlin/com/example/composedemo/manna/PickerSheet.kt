@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -16,6 +17,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
@@ -36,11 +39,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,9 +57,11 @@ import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ArrowBack
 import io.github.hlcaptain.symbols.material.rounded.vectors.Check
+import io.github.hlcaptain.symbols.material.rounded.vectors.Close
 import io.github.hlcaptain.symbols.material.rounded.vectors.Search
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -68,8 +77,10 @@ fun PickerSheet(
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
+    val scope = rememberCoroutineScope()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        modifier = Modifier.imePadding(),
         sheetState = sheetState,
     ) {
         when (picker) {
@@ -77,6 +88,9 @@ fun PickerSheet(
                 entries = books.map { PickerEntry(it.id, it.name) },
                 selectedId = selectedBookId,
                 onSelect = onSelectBook,
+                onSearchFocusChanged = { focused ->
+                    if (focused) scope.launch { sheetState.expand() }
+                },
             )
             is PickerState.Chapters -> ChapterGrid(
                 bookName = picker.book.name,
@@ -103,9 +117,11 @@ private fun BookList(
     entries: List<PickerEntry>,
     selectedId: Int?,
     onSelect: (Int) -> Unit,
+    onSearchFocusChanged: (Boolean) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
     var testament by remember { mutableStateOf(TestamentFilter.All) }
+    var searchFocused by remember { mutableStateOf(false) }
     val filteredEntries = remember(entries, query, testament) {
         val trimmed = query.trim()
         entries.filter { entry ->
@@ -141,14 +157,21 @@ private fun BookList(
         }
     }
     val entryStyle = MaterialTheme.typography.bodyLarge.teluguBody()
-    Column(modifier = Modifier.fillMaxWidth()) {
+    val keyboardController = LocalSoftwareKeyboardController.current
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         PickerHeader(heading = "Books", subtitle = "Choose a book", headingTelugu = false)
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 16.dp)
+                .onFocusChanged { state ->
+                    searchFocused = state.isFocused
+                    onSearchFocusChanged(state.isFocused)
+                },
             placeholder = { Text("Search books") },
             leadingIcon = {
                 Icon(
@@ -156,6 +179,20 @@ private fun BookList(
                     contentDescription = null,
                 )
             },
+            trailingIcon = if (query.isNotEmpty()) {
+                {
+                    IconButton(onClick = { query = "" }) {
+                        Icon(
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = "Clear search",
+                        )
+                    }
+                }
+            } else {
+                null
+            },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
             singleLine = true,
         )
         Row(
@@ -178,7 +215,9 @@ private fun BookList(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()
-                .height((LocalConfiguration.current.screenHeightDp * 0.36f).dp),
+                .height(
+                    (LocalConfiguration.current.screenHeightDp * if (searchFocused) 0.36f else 0.24f).dp,
+                ),
             contentPadding = PaddingValues(vertical = 8.dp),
         ) {
             if (filteredEntries.isEmpty()) {
@@ -197,7 +236,10 @@ private fun BookList(
                 items(filteredEntries, key = { it.id }) { entry ->
                     val selected = entry.id == selectedId
                     ListItem(
-                        onClick = { onSelect(entry.id) },
+                        onClick = {
+                            keyboardController?.hide()
+                            onSelect(entry.id)
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         colors = if (selected) {
                             ListItemDefaults.colors(
