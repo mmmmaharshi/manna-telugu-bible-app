@@ -64,7 +64,7 @@ fun HighlightsScreen(
         onRemove(reference)
         scope.launch {
             val result = snackbarHostState.showSnackbar(
-                message = "హైలైట్ తొలగించబడింది",
+                message = "హైలెట్ తొలగించబడింది",
                 actionLabel = "వెనక్కి తీసుకోండి",
             )
             if (result == SnackbarResult.ActionPerformed) {
@@ -78,7 +78,7 @@ fun HighlightsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "హైలైట్‌లు",
+                        text = "హైలెట్లు",
                         style = MaterialTheme.typography.titleLargeEmphasized,
                     )
                 },
@@ -171,13 +171,13 @@ private fun EmptyHighlights(modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(24.dp))
         Text(
-            text = "ఇంకా హైలైట్‌లు లేవు",
+            text = "ఇంకా హైలెట్లు లేవు",
             style = MaterialTheme.typography.headlineSmallEmphasized,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "హైలైట్ చేయడానికి చదువుతున్నప్పుడు వచనాన్ని ఎక్కువసేపు నొక్కండి.",
+            text = "హైలెట్ చేయడానికి చదువుతున్నప్పుడు వచనాన్ని ఎక్కువసేపు నొక్కండి.",
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

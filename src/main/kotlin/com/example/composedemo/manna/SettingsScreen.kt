@@ -45,7 +45,7 @@ fun SettingsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "సెట్టింగ్‌లు",
+                        text = "సెట్టింగులు",
                         style = MaterialTheme.typography.titleLargeEmphasized,
                     )
                 },

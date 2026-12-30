@@ -252,12 +252,12 @@ private fun VerseRow(
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .semantics {
-                stateDescription = if (highlighted) "హైలైట్ చేయబడింది" else "హైలైట్ చేయబడలేదు"
+                stateDescription = if (highlighted) "హైలెట్ చేయబడింది" else "హైలెట్ చేయబడలేదు"
             }
             .combinedClickable(
                 onClick = {},
                 onLongClick = onToggleHighlight,
-                onLongClickLabel = if (highlighted) "హైలైట్ తొలగించండి" else "హైలైట్ చేయండి",
+                onLongClickLabel = if (highlighted) "హైలెట్ తొలగించండి" else "హైలెట్ చేయండి",
             ),
         color = containerColor,
         shape = MaterialTheme.shapes.medium,
