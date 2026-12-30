@@ -25,7 +25,7 @@ Manna is an offline Android app built in the existing Jetpack Compose project. I
 11. As a Telugu Bible reader, I want to tap the top bar to open a Book and Chapter picker, so that I can jump to any passage.
 12. As a Telugu Bible reader, I want the picker to list all 66 Books in Bible order, so that I can find a Book quickly.
 13. As a Telugu Bible reader, I want to choose a Chapter after choosing a Book, so that I can reach any Chapter in that Book.
-14. As a Telugu Bible reader, I want previous and next Chapter buttons beside the Book and Chapter title, so that I can move through a Book one Chapter at a time.
+14. As a Telugu Bible reader, I want previous and next Chapter floating action buttons on the **Reader**, so that I can move through a Book one Chapter at a time.
 15. As a Telugu Bible reader, I want previous disabled at Genesis 1 and next disabled at Revelation 22, so that navigation stops cleanly at the Bible boundaries.
 16. As a Telugu Bible reader, I want a Chapter shown as readable numbered Verses, so that I can read and refer to each Verse.
 17. As a Telugu Bible reader, I want to long-press a Verse to toggle a **Highlight** on it, so that I can mark it for later.
