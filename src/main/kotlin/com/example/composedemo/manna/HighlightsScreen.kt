@@ -1,18 +1,23 @@
 package com.example.composedemo.manna
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -21,6 +26,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.hlcaptain.symbols.material.Filled
+import io.github.hlcaptain.symbols.material.Icons
+import io.github.hlcaptain.symbols.material.rounded.vectors.Highlight
+import io.github.hlcaptain.symbols.material.rounded.vectors.HighlightOff
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -34,8 +43,12 @@ fun HighlightsScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Highlights") },
-                // Expressive TopAppBar requires a non-null subtitle slot.
-                subtitle = {},
+                subtitle = {
+                    Text(
+                        text = if (highlights.isEmpty()) "Your marked verses" else "${highlights.size} saved",
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                },
             )
         },
         bottomBar = bottomBar,
@@ -47,8 +60,8 @@ fun HighlightsScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(highlights, key = { row -> row.reference.listKey() }) { row ->
                     HighlightItem(
@@ -64,24 +77,38 @@ fun HighlightsScreen(
 
 @Composable
 private fun EmptyHighlights(modifier: Modifier = Modifier) {
-    Box(
+    Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(24.dp),
-        contentAlignment = Alignment.Center,
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                text = "No highlights yet",
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-            )
-            Text(
-                text = "Long-press a verse in the Reader to add one.",
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.secondaryContainer,
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Filled.Highlight,
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(28.dp)
+                    .size(56.dp),
             )
         }
+        Spacer(Modifier.height(24.dp))
+        Text(
+            text = "No highlights yet",
+            style = MaterialTheme.typography.headlineSmall,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = "Long-press a verse in the Reader to add one.",
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -95,6 +122,22 @@ private fun HighlightItem(
 ) {
     ListItem(
         onClick = onJump,
+        modifier = Modifier.fillMaxWidth(),
+        colors = ListItemDefaults.colors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        ),
+        leadingContent = {
+            Icon(
+                imageVector = Icons.Rounded.Filled.Highlight,
+                contentDescription = null,
+            )
+        },
+        content = {
+            Text(
+                text = row.referenceLabel,
+                style = MaterialTheme.typography.titleMedium,
+            )
+        },
         supportingContent = {
             Text(
                 text = row.text,
@@ -103,15 +146,13 @@ private fun HighlightItem(
         },
         trailingContent = {
             TextButton(onClick = onRemove) {
-                Text("Remove")
+                Icon(
+                    imageVector = Icons.Rounded.HighlightOff,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text("Remove", modifier = Modifier.padding(start = 4.dp))
             }
-        },
-        modifier = Modifier.fillMaxWidth(),
-        content = {
-            Text(
-                text = row.referenceLabel,
-                style = MaterialTheme.typography.titleMedium,
-            )
         },
     )
 }

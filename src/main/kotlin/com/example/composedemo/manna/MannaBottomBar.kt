@@ -2,8 +2,8 @@ package com.example.composedemo.manna
 
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import io.github.hlcaptain.symbols.material.Filled
@@ -20,16 +20,13 @@ fun MannaBottomBar(
     onSelectHighlights: () -> Unit,
     onSelectSettings: () -> Unit,
 ) {
-    val readSelected = activeScreen is ActiveScreen.Reader
-    val highlightsSelected = activeScreen is ActiveScreen.Highlights
-    val settingsSelected = activeScreen is ActiveScreen.Settings
-    ShortNavigationBar {
-        ShortNavigationBarItem(
-            selected = readSelected,
+    NavigationBar {
+        NavigationBarItem(
+            selected = activeScreen is ActiveScreen.Reader,
             onClick = onSelectRead,
             icon = {
                 Icon(
-                    imageVector = if (readSelected) {
+                    imageVector = if (activeScreen is ActiveScreen.Reader) {
                         Icons.Rounded.Filled.MenuBook
                     } else {
                         Icons.Rounded.MenuBook
@@ -39,12 +36,12 @@ fun MannaBottomBar(
             },
             label = { Text("Read") },
         )
-        ShortNavigationBarItem(
-            selected = highlightsSelected,
+        NavigationBarItem(
+            selected = activeScreen is ActiveScreen.Highlights,
             onClick = onSelectHighlights,
             icon = {
                 Icon(
-                    imageVector = if (highlightsSelected) {
+                    imageVector = if (activeScreen is ActiveScreen.Highlights) {
                         Icons.Rounded.Filled.Highlight
                     } else {
                         Icons.Rounded.Highlight
@@ -54,12 +51,12 @@ fun MannaBottomBar(
             },
             label = { Text("Highlights") },
         )
-        ShortNavigationBarItem(
-            selected = settingsSelected,
+        NavigationBarItem(
+            selected = activeScreen is ActiveScreen.Settings,
             onClick = onSelectSettings,
             icon = {
                 Icon(
-                    imageVector = if (settingsSelected) {
+                    imageVector = if (activeScreen is ActiveScreen.Settings) {
                         Icons.Rounded.Filled.Settings
                     } else {
                         Icons.Rounded.Settings
