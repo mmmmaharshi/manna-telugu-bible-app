@@ -12,7 +12,7 @@ import java.lang.reflect.Method
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 class MannaTypographyTest {
     @Test
-    fun allTypographyStylesUseAnnamayya() {
+    fun allTypographyStylesUseNotoSansTelugu() {
         val styles = Typography::class.java.declaredMethods
             .filter { method: Method ->
                 method.name.startsWith("get") &&
@@ -28,7 +28,7 @@ class MannaTypographyTest {
     }
 
     @Test
-    fun teluguTextUsesAnnamayyaReadingMetrics() {
+    fun teluguTextUsesNotoSansTeluguReadingMetrics() {
         val style = MannaTypography.bodyLarge.teluguBody()
 
         assertEquals(TeluguFontFamily, style.fontFamily)
@@ -39,7 +39,7 @@ class MannaTypographyTest {
     }
 
     @Test
-    fun teluguTitleUsesAnnamayyaAndNoTracking() {
+    fun teluguTitleUsesNotoSansTeluguAndNoTracking() {
         val style = MannaTypography.titleLarge.teluguTitle()
 
         assertEquals(TeluguFontFamily, style.fontFamily)

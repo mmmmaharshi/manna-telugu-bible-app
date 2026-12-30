@@ -64,4 +64,6 @@ The script reads the pinned upstream commit and writes a deterministic gzipped a
 
 ## Fonts
 
-All app text uses Annamayya by Purushoth Kumar Guthula, funded by Annamayya Seva Samithi, Guntur.
+All app text uses [Noto Sans Telugu](https://github.com/notofonts/telugu) by The Noto Project
+Authors under the SIL Open Font License 1.1; the license text is bundled at
+`src/main/assets/licenses/NotoSansTelugu-OFL.txt`.
