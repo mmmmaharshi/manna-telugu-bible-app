@@ -382,6 +382,26 @@ class AppStateControllerTest {
     }
 
     @Test
+    fun `verse font size setting persists clamps and restores`() = runBlocking {
+        val storage = FakeLocalStorage()
+        val controller = startedController(storage = storage)
+        assertEquals(DEFAULT_VERSE_FONT_SIZE, controller.verseFontSize.value, 0f)
+
+        controller.setVerseFontSize(20f)
+        assertEquals(20f, controller.verseFontSize.value, 0f)
+        assertEquals(20f, storage.verseFontSize, 0f)
+
+        controller.setVerseFontSize(100f)
+        assertEquals(MAX_VERSE_FONT_SIZE, controller.verseFontSize.value, 0f)
+        controller.setVerseFontSize(1f)
+        assertEquals(MIN_VERSE_FONT_SIZE, controller.verseFontSize.value, 0f)
+
+        controller.setVerseFontSize(24f)
+        val relaunched = startedController(storage = storage)
+        assertEquals(24f, relaunched.verseFontSize.value, 0f)
+    }
+
+    @Test
     fun `saved dark theme applies while loading and on load error`() = runBlocking {
         val storage = FakeLocalStorage().apply { themeMode = ThemeMode.Dark }
         val source = sampleSource().apply {
@@ -502,6 +522,7 @@ class FakeLocalStorage : LocalStorage {
     var highlights: Set<Highlight> = emptySet()
     var readingPosition: ReadingPosition? = null
     var themeMode: ThemeMode = ThemeMode.System
+    var verseFontSize: Float = DEFAULT_VERSE_FONT_SIZE
 
     override fun loadHighlights(): Set<Highlight> = highlights
 
@@ -519,6 +540,12 @@ class FakeLocalStorage : LocalStorage {
 
     override fun saveThemeMode(mode: ThemeMode) {
         themeMode = mode
+    }
+
+    override fun loadVerseFontSize(): Float = verseFontSize
+
+    override fun saveVerseFontSize(size: Float) {
+        verseFontSize = size
     }
 }
 

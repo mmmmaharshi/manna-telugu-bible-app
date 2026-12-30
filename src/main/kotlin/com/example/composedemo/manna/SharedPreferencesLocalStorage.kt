@@ -33,10 +33,20 @@ class SharedPreferencesLocalStorage(context: Context) : LocalStorage {
             .apply()
     }
 
+    override fun loadVerseFontSize(): Float =
+        preferences.getFloat(KEY_VERSE_FONT_SIZE, DEFAULT_VERSE_FONT_SIZE)
+
+    override fun saveVerseFontSize(size: Float) {
+        preferences.edit()
+            .putFloat(KEY_VERSE_FONT_SIZE, size)
+            .apply()
+    }
+
     private companion object {
         const val PREFERENCES_NAME = "manna_local_storage"
         const val KEY_HIGHLIGHTS = "highlights"
         const val KEY_READING_POSITION = "reading_position"
         const val KEY_THEME_MODE = "theme_mode"
+        const val KEY_VERSE_FONT_SIZE = "verse_font_size"
     }
 }

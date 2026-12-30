@@ -46,8 +46,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.composedemo.telugu
-import com.example.composedemo.teluguBody
 import com.example.composedemo.teluguTitle
+import com.example.composedemo.teluguVerse
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronLeft
@@ -66,6 +66,7 @@ fun ReaderScreen(
     bottomBar: @Composable () -> Unit,
     onToggleHighlight: (Int) -> Unit,
     onAnchorChanged: (Int) -> Unit,
+    verseFontSize: Float,
 ) {
     val listState = rememberLazyListState()
     val swipeThreshold = with(LocalDensity.current) { 64.dp.toPx() }
@@ -165,6 +166,7 @@ fun ReaderScreen(
                         verse = verse,
                         highlighted = reference in reader.highlightedReferences,
                         onToggleHighlight = { onToggleHighlight(verse.number) },
+                        verseFontSize = verseFontSize,
                     )
                 }
             }
@@ -238,6 +240,7 @@ private fun VerseRow(
     verse: Verse,
     highlighted: Boolean,
     onToggleHighlight: () -> Unit,
+    verseFontSize: Float,
 ) {
     val containerColor = if (highlighted) {
         MaterialTheme.colorScheme.secondaryContainer
@@ -272,7 +275,7 @@ private fun VerseRow(
             )
             Text(
                 text = verse.text,
-                style = MaterialTheme.typography.bodyLarge.teluguBody(),
+                style = MaterialTheme.typography.bodyLarge.teluguVerse(verseFontSize),
                 modifier = Modifier
                     .weight(1f)
                     .alignByBaseline(),

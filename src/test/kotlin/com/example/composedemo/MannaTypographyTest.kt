@@ -39,6 +39,16 @@ class MannaTypographyTest {
     }
 
     @Test
+    fun verseFontScalesSizeAndLineHeight() {
+        val style = MannaTypography.bodyLarge.teluguVerse(20f)
+
+        assertEquals(TeluguFontFamily, style.fontFamily)
+        assertEquals(20.sp, style.fontSize)
+        assertEquals(38.75.sp, style.lineHeight)
+        assertEquals(0.sp, style.letterSpacing)
+    }
+
+    @Test
     fun teluguTitleUsesRamaneeyaWinAndNoTracking() {
         val style = MannaTypography.titleLarge.teluguTitle()
 

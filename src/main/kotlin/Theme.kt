@@ -25,6 +25,10 @@ internal fun TextStyle.telugu(lineHeight: TextUnit = this.lineHeight): TextStyle
 
 internal fun TextStyle.teluguBody(): TextStyle = telugu(lineHeight = 31.sp).copy(fontSize = 16.sp)
 
+internal fun TextStyle.teluguVerse(fontSizeSp: Float): TextStyle = telugu(
+    lineHeight = (fontSizeSp * 31f / 16f).sp,
+).copy(fontSize = fontSizeSp.sp)
+
 internal fun TextStyle.teluguTitle(): TextStyle = telugu(lineHeight = 36.sp)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

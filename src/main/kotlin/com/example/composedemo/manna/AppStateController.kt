@@ -17,6 +17,11 @@ class AppStateController(
     private val _themeMode = MutableStateFlow(localStorage.loadThemeMode())
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
+    private val _verseFontSize = MutableStateFlow(
+        localStorage.loadVerseFontSize().coerceIn(MIN_VERSE_FONT_SIZE, MAX_VERSE_FONT_SIZE),
+    )
+    val verseFontSize: StateFlow<Float> = _verseFontSize.asStateFlow()
+
     private val stateMachine = MannaStateMachine()
     private var books: List<Book> = emptyList()
     private var highlights: Set<Highlight> = emptySet()
@@ -96,6 +101,12 @@ class AppStateController(
         val mode = if (enabled) ThemeMode.Dark else ThemeMode.Light
         _themeMode.value = mode
         localStorage.saveThemeMode(mode)
+    }
+
+    fun setVerseFontSize(size: Float) {
+        val clamped = size.coerceIn(MIN_VERSE_FONT_SIZE, MAX_VERSE_FONT_SIZE)
+        _verseFontSize.value = clamped
+        localStorage.saveVerseFontSize(clamped)
     }
 
     fun toggleHighlight(verseNumber: Int) {

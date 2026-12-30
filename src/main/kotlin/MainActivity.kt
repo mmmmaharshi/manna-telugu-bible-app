@@ -56,6 +56,7 @@ fun MannaApp() {
     LaunchedEffect(controller) { controller.start() }
     val state by controller.state.collectAsState()
     val themeMode by controller.themeMode.collectAsState()
+    val verseFontSize by controller.verseFontSize.collectAsState()
     val scope = rememberCoroutineScope()
     val darkTheme = when (themeMode) {
         ThemeMode.System -> isSystemInDarkTheme()
@@ -81,6 +82,7 @@ fun MannaApp() {
                 ready = current,
                 controller = controller,
                 darkTheme = darkTheme,
+                verseFontSize = verseFontSize,
             )
         }
     }
@@ -91,6 +93,7 @@ private fun ReadyContent(
     ready: AppState.Ready,
     controller: AppStateController,
     darkTheme: Boolean,
+    verseFontSize: Float,
 ) {
     val screen = ready.activeScreen
     BackHandler(enabled = screen != ActiveScreen.Reader()) {
@@ -120,6 +123,7 @@ private fun ReadyContent(
                 bottomBar = bottomBar,
                 onToggleHighlight = controller::toggleHighlight,
                 onAnchorChanged = controller::updateVerseAnchor,
+                verseFontSize = verseFontSize,
             )
             screen.picker?.let { picker ->
                 PickerSheet(
@@ -144,6 +148,8 @@ private fun ReadyContent(
         ActiveScreen.Settings -> SettingsScreen(
             darkTheme = darkTheme,
             onDarkThemeChange = controller::setDarkTheme,
+            verseFontSize = verseFontSize,
+            onVerseFontSizeChange = controller::setVerseFontSize,
             bottomBar = bottomBar,
         )
     }

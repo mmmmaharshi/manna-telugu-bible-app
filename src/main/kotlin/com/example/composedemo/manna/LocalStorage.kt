@@ -12,4 +12,8 @@ interface LocalStorage {
     fun loadThemeMode(): ThemeMode
 
     fun saveThemeMode(mode: ThemeMode)
+
+    fun loadVerseFontSize(): Float
+
+    fun saveVerseFontSize(size: Float)
 }
