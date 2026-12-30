@@ -125,6 +125,7 @@ private fun ReadyContent(
                     picker = picker,
                     books = ready.books,
                     selectedBookId = ready.reader.book.id,
+                    selectedChapterNumber = ready.reader.chapterNumber,
                     onSelectBook = controller::selectBook,
                     onSelectChapter = controller::selectChapter,
                     onDismiss = controller::closePicker,

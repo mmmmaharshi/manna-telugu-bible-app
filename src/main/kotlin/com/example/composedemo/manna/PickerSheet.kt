@@ -13,11 +13,13 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
@@ -47,6 +49,7 @@ fun PickerSheet(
     picker: PickerState,
     books: List<Book>,
     selectedBookId: Int,
+    selectedChapterNumber: Int,
     onSelectBook: (Int) -> Unit,
     onSelectChapter: (Int) -> Unit,
     onDismiss: () -> Unit,
@@ -69,6 +72,7 @@ fun PickerSheet(
             is PickerState.Chapters -> ChapterGrid(
                 bookName = picker.book.name,
                 chapterNumbers = picker.chapterNumbers,
+                selectedChapter = selectedChapterNumber.takeIf { picker.book.id == selectedBookId },
                 onSelect = onSelectChapter,
             )
         }
@@ -126,6 +130,13 @@ private fun PickerList(
                 ListItem(
                     onClick = { onSelect(entry.id) },
                     modifier = Modifier.fillMaxWidth(),
+                    colors = if (selected) {
+                        ListItemDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        )
+                    } else {
+                        ListItemDefaults.colors()
+                    },
                     leadingContent = {
                         Text(
                             text = entry.id.toString(),
@@ -146,7 +157,7 @@ private fun PickerList(
                             Icon(
                                 imageVector = Icons.Rounded.Filled.Check,
                                 contentDescription = "Selected book",
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             )
                         }
                     },
@@ -160,6 +171,7 @@ private fun PickerList(
 private fun ChapterGrid(
     bookName: String,
     chapterNumbers: List<Int>,
+    selectedChapter: Int?,
     onSelect: (Int) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -175,14 +187,27 @@ private fun ChapterGrid(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             gridItems(chapterNumbers, key = { it }) { chapter ->
-                FilledTonalButton(
-                    onClick = { onSelect(chapter) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp),
-                    contentPadding = PaddingValues(0.dp),
-                ) {
-                    Text(chapter.toString())
+                val selected = chapter == selectedChapter
+                if (selected) {
+                    Button(
+                        onClick = { onSelect(chapter) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        contentPadding = PaddingValues(0.dp),
+                    ) {
+                        Text(chapter.toString())
+                    }
+                } else {
+                    FilledTonalButton(
+                        onClick = { onSelect(chapter) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        contentPadding = PaddingValues(0.dp),
+                    ) {
+                        Text(chapter.toString())
+                    }
                 }
             }
         }
