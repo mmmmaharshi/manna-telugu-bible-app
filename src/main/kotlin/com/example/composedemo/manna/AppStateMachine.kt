@@ -117,6 +117,7 @@ internal class MannaStateMachine {
         }
         addState(chapterPicker) {
             addPickerTransitions(reader, highlights, settings, loading)
+            transition<MannaEvent.PickerOpened> { targetState = bookPicker }
             dataTransition<MannaEvent.BookSelected, ChapterPickerSelection> {
                 type = TransitionType.EXTERNAL
                 targetState = chapterPicker
