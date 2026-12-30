@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.disabled
@@ -77,8 +79,40 @@ fun ReaderScreen(
             )
         },
         bottomBar = bottomBar,
-        floatingActionButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
+        ) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    top = 16.dp,
+                    end = 16.dp,
+                    bottom = 96.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(reader.verses, key = { it.number }) { verse ->
+                    val reference = VerseReference(reader.book.id, reader.chapterNumber, verse.number)
+                    VerseRow(
+                        verse = verse,
+                        highlighted = reference in reader.highlightedReferences,
+                        onToggleHighlight = { onToggleHighlight(verse.number) },
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 ChapterFab(
                     icon = Icons.Rounded.Filled.ChevronLeft,
                     label = "Previous chapter",
@@ -90,24 +124,6 @@ fun ReaderScreen(
                     label = "Next chapter",
                     enabled = reader.canGoNextChapter,
                     onClick = onNextChapter,
-                )
-            }
-        },
-    ) { innerPadding ->
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 96.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            items(reader.verses, key = { it.number }) { verse ->
-                val reference = VerseReference(reader.book.id, reader.chapterNumber, verse.number)
-                VerseRow(
-                    verse = verse,
-                    highlighted = reference in reader.highlightedReferences,
-                    onToggleHighlight = { onToggleHighlight(verse.number) },
                 )
             }
         }
