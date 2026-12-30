@@ -10,25 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontVariation
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
-private fun notoSansTeluguFont(weight: FontWeight) = Font(
-    resId = R.font.noto_sans_telugu,
-    weight = weight,
-    style = FontStyle.Normal,
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
-)
-
-internal val TeluguFontFamily = FontFamily(
-    notoSansTeluguFont(FontWeight.W400),
-    notoSansTeluguFont(FontWeight.W500),
-    notoSansTeluguFont(FontWeight.W600),
-    notoSansTeluguFont(FontWeight.W700),
-)
+internal val TeluguFontFamily = FontFamily(Font(R.font.mallanna))
 
 internal val MannaTypography = Typography(fontFamily = TeluguFontFamily)
 

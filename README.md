@@ -64,6 +64,6 @@ The script reads the pinned upstream commit and writes a deterministic gzipped a
 
 ## Fonts
 
-All app text uses [Noto Sans Telugu](https://github.com/notofonts/telugu) by The Noto Project
-Authors under the SIL Open Font License 1.1; the license text is bundled at
-`src/main/assets/licenses/NotoSansTelugu-OFL.txt`.
+All app text uses [Mallanna](https://fonts.google.com/specimen/Mallanna) by the Andhra Pradesh
+Society for Knowledge Networks under the SIL Open Font License 1.1; the license text is bundled
+at `src/main/assets/licenses/Mallanna-OFL.txt`.
