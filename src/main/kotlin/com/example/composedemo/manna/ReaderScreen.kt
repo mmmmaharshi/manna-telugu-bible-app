@@ -106,7 +106,7 @@ fun ReaderScreen(
                     IconButton(onClick = onOpenPicker) {
                         Icon(
                             imageVector = Icons.Rounded.ExpandMore,
-                            contentDescription = "పుస్తకం మరియు అధ్యాయ ఎంపికను తెరవండి",
+                            contentDescription = "పుస్తకాలు మరియు అధ్యాయాలను ఎంచుకోవడానికి తెరవండి",
                         )
                     }
                 },

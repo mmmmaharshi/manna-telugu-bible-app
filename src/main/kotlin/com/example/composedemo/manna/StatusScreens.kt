@@ -96,12 +96,12 @@ fun ErrorScreen(
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "బైబిల్ లోడ్ కాలేదు.",
+                    text = "బైబిల్‌ను లోడ్ చేయడం సాధ్యపడలేదు.",
                     style = MaterialTheme.typography.headlineSmallEmphasized,
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = "మళ్లీ లోడ్ చేయడానికి బటన్‌ను నొక్కండి.",
+                    text = "మళ్లీ ప్రయత్నించడానికి బటన్‌ను నొక్కండి.",
                     style = MaterialTheme.typography.bodyLarge,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

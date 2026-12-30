@@ -78,13 +78,17 @@ fun HighlightsScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = "హైలైట్లు",
+                        text = "హైలైట్‌లు",
                         style = MaterialTheme.typography.titleLargeEmphasized,
                     )
                 },
                 subtitle = {
                     Text(
-                        text = if (highlights.isEmpty()) "మీరు గుర్తించిన వచనాలు" else "${highlights.size} భద్రపరచబడ్డాయి",
+                        text = if (highlights.isEmpty()) {
+                            "మీరు గుర్తించిన వచనాలు"
+                        } else {
+                            "మీరు గుర్తించిన వచనాలు: ${highlights.size}"
+                        },
                         style = MaterialTheme.typography.labelLarge,
                     )
                 },
@@ -167,13 +171,13 @@ private fun EmptyHighlights(modifier: Modifier = Modifier) {
         }
         Spacer(Modifier.height(24.dp))
         Text(
-            text = "ఇంకా హైలైట్లు లేవు",
+            text = "ఇంకా హైలైట్‌లు లేవు",
             style = MaterialTheme.typography.headlineSmallEmphasized,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "ఒక వచనాన్ని జోడించడానికి చదువుతున్నప్పుడు దాన్ని ఎక్కువసేపు నొక్కండి.",
+            text = "హైలైట్ చేయడానికి చదువుతున్నప్పుడు వచనాన్ని ఎక్కువసేపు నొక్కండి.",
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

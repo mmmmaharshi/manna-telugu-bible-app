@@ -278,7 +278,7 @@ private fun PickerHeader(
             IconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.Rounded.ArrowBack,
-                    contentDescription = "పుస్తకాలకు తిరిగి వెళ్లండి",
+                    contentDescription = "పుస్తకాల జాబితాకు తిరిగి వెళ్లండి",
                 )
             }
         }

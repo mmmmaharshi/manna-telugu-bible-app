@@ -116,7 +116,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "వచనాల ఫాంట్ పరిమాణం",
+                            text = "వచనాల పాఠ్య పరిమాణం",
                             style = MaterialTheme.typography.titleMediumEmphasized,
                         )
                         Text(
