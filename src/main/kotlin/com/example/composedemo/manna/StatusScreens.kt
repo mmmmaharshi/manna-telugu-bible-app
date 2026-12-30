@@ -23,6 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.hlcaptain.symbols.material.Filled
@@ -61,6 +65,10 @@ fun LoadingScreen() {
                 Text(
                     text = "బైబిల్ లోడ్ అవుతోంది…",
                     style = MaterialTheme.typography.titleMediumEmphasized,
+                    modifier = Modifier.semantics {
+                        heading()
+                        liveRegion = LiveRegionMode.Polite
+                    },
                 )
             }
         }
@@ -102,6 +110,7 @@ fun ErrorScreen(
                     text = "బైబిల్‌ను లోడ్ చేయడం సాధ్యపడలేదు.",
                     style = MaterialTheme.typography.headlineSmallEmphasized,
                     textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { heading() },
                 )
                 Text(
                     text = "మళ్లీ ప్రయత్నించడానికి బటన్‌ను నొక్కండి.",

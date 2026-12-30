@@ -52,6 +52,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -111,6 +114,7 @@ fun ReaderScreen(
                         style = MaterialTheme.typography.titleLargeEmphasized.teluguTitle(),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.semantics { heading() },
                     )
                 },
                 subtitle = {
@@ -292,28 +296,35 @@ private fun VerseRow(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .semantics {
-                    stateDescription = if (highlighted) "హైలెట్ చేయబడింది" else "హైలెట్ చేయబడలేదు"
-                    onLongClick(label = "వచన ఎంపికలను తెరవండి") {
-                        menuExpanded = true
-                        true
-                    }
-                }
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onLongPress = { offset ->
-                            pressOffset = DpOffset(offset.x.toDp(), offset.y.toDp())
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            menuExpanded = true
-                        },
-                    )
-                },
+                .heightIn(min = 48.dp),
             color = containerColor,
             shape = MaterialTheme.shapes.medium,
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = "${verse.number} ${verse.text}"
+                        stateDescription = if (highlighted) "హైలెట్ చేయబడింది" else "హైలెట్ చేయబడలేదు"
+                        onClick(label = "వచన ఎంపికలను తెరవండి") {
+                            menuExpanded = true
+                            true
+                        }
+                        onLongClick(label = "వచన ఎంపికలను తెరవండి") {
+                            menuExpanded = true
+                            true
+                        }
+                    }
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onLongPress = { offset ->
+                                pressOffset = DpOffset(offset.x.toDp(), offset.y.toDp())
+                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                menuExpanded = true
+                            },
+                        )
+                    }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(

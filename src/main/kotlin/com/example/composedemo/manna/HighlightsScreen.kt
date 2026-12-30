@@ -40,6 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -85,6 +87,7 @@ fun HighlightsScreen(
                     Text(
                         text = "హైలెట్లు",
                         style = MaterialTheme.typography.titleLargeEmphasized,
+                        modifier = Modifier.semantics { heading() },
                     )
                 },
                 subtitle = {
@@ -179,6 +182,7 @@ private fun EmptyHighlights(modifier: Modifier = Modifier) {
             text = "ఇంకా హైలెట్లు లేవు",
             style = MaterialTheme.typography.headlineSmallEmphasized,
             textAlign = TextAlign.Center,
+            modifier = Modifier.semantics { heading() },
         )
         Spacer(Modifier.height(8.dp))
         Text(

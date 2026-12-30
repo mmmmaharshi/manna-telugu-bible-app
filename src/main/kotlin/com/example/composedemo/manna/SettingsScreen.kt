@@ -25,6 +25,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
@@ -50,6 +54,7 @@ fun SettingsScreen(
                     Text(
                         text = "సెట్టింగులు",
                         style = MaterialTheme.typography.titleLargeEmphasized,
+                        modifier = Modifier.semantics { heading() },
                     )
                 },
                 subtitle = {
@@ -154,6 +159,10 @@ fun SettingsScreen(
                             sliderState.value = value
                             onVerseFontSizeChange(value)
                         },
+                        modifier = Modifier.semantics {
+                            contentDescription = "వచనాల పాఠ్య పరిమాణం"
+                            stateDescription = "${verseFontSize.roundToInt()} sp"
+                        },
                     )
                 }
             }
@@ -168,6 +177,8 @@ private fun SettingsHeading(text: String) {
         text = text,
         style = MaterialTheme.typography.titleMediumEmphasized,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = 4.dp),
+        modifier = Modifier
+            .padding(horizontal = 4.dp)
+            .semantics { heading() },
     )
 }
