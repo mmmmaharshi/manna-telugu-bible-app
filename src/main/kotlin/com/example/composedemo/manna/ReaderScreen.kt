@@ -178,6 +178,8 @@ fun ReaderScreen(
                     val reference = VerseReference(reader.book.id, reader.chapterNumber, verse.number)
                     VerseRow(
                         verse = verse,
+                        bookName = reader.book.name,
+                        chapterNumber = reader.chapterNumber,
                         highlighted = reference in reader.highlightedReferences,
                         onToggleHighlight = { onToggleHighlight(verse.number) },
                         verseFontSize = verseFontSize,
@@ -223,6 +225,9 @@ internal fun chapterSwipe(dragX: Float, threshold: Float): ChapterSwipe? = when 
     else -> null
 }
 
+internal fun verseShareText(bookName: String, chapter: Int, verse: Verse): String =
+    "$bookName $chapter:${verse.number}\n${verse.text}"
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChapterFab(
@@ -252,6 +257,8 @@ private fun ChapterFab(
 @Composable
 private fun VerseRow(
     verse: Verse,
+    bookName: String,
+    chapterNumber: Int,
     highlighted: Boolean,
     onToggleHighlight: () -> Unit,
     verseFontSize: Float,
@@ -344,7 +351,12 @@ private fun VerseRow(
                     onClick = {
                         menuExpanded = false
                         context.getSystemService(ClipboardManager::class.java)
-                            ?.setPrimaryClip(ClipData.newPlainText("వచనం", verse.text))
+                            ?.setPrimaryClip(
+                                ClipData.newPlainText(
+                                    "$bookName $chapterNumber:${verse.number}",
+                                    verseShareText(bookName, chapterNumber, verse),
+                                ),
+                            )
                     },
                 )
             }
