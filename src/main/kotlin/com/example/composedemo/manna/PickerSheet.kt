@@ -1,5 +1,6 @@
 package com.example.composedemo.manna
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -8,8 +9,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -61,13 +66,9 @@ fun PickerSheet(
                 selectedId = selectedBookId,
                 onSelect = onSelectBook,
             )
-            is PickerState.Chapters -> PickerList(
-                heading = picker.book.name,
-                subtitle = "Choose a chapter",
-                headingTelugu = true,
-                entriesTelugu = false,
-                entries = picker.chapterNumbers.map { PickerEntry(it, "Chapter $it") },
-                selectedId = null,
+            is PickerState.Chapters -> ChapterGrid(
+                bookName = picker.book.name,
+                chapterNumbers = picker.chapterNumbers,
                 onSelect = onSelectChapter,
             )
         }
@@ -105,30 +106,13 @@ private fun PickerList(
             }
         }
     }
-    val headingStyle = if (headingTelugu) {
-        MaterialTheme.typography.headlineSmall.teluguTitle()
-    } else {
-        MaterialTheme.typography.headlineSmall
-    }
     val entryStyle = if (entriesTelugu) {
         MaterialTheme.typography.bodyLarge.teluguBody()
     } else {
         MaterialTheme.typography.bodyLarge
     }
     Column(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
-            Text(
-                text = heading,
-                style = headingStyle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        PickerHeader(heading = heading, subtitle = subtitle, headingTelugu = headingTelugu)
         HorizontalDivider()
         LazyColumn(
             state = listState,
@@ -169,5 +153,64 @@ private fun PickerList(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ChapterGrid(
+    bookName: String,
+    chapterNumbers: List<Int>,
+    onSelect: (Int) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        PickerHeader(heading = bookName, subtitle = "Choose a chapter", headingTelugu = true)
+        HorizontalDivider()
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 64.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height((LocalConfiguration.current.screenHeightDp * 0.36f).dp),
+            contentPadding = PaddingValues(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            gridItems(chapterNumbers, key = { it }) { chapter ->
+                FilledTonalButton(
+                    onClick = { onSelect(chapter) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Text(chapter.toString())
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PickerHeader(
+    heading: String,
+    subtitle: String,
+    headingTelugu: Boolean,
+) {
+    val headingStyle = if (headingTelugu) {
+        MaterialTheme.typography.headlineSmall.teluguTitle()
+    } else {
+        MaterialTheme.typography.headlineSmall
+    }
+    Column(modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
+        Text(
+            text = heading,
+            style = headingStyle,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
