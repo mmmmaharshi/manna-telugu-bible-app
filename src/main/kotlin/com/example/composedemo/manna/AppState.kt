@@ -10,7 +10,6 @@ sealed interface AppState {
         val reader: ReaderState,
         val highlights: List<HighlightRow>,
         val activeScreen: ActiveScreen,
-        val themeMode: ThemeMode,
     ) : AppState
 }
 

@@ -197,7 +197,7 @@ class AppStateControllerTest {
         assertEquals(ActiveScreen.Highlights, open.activeScreen)
         assertTrue(open.highlights.isEmpty())
 
-        controller.closeHighlightsScreen()
+        controller.openReaderScreen()
 
         val closed = controller.ready()
         assertEquals(ActiveScreen.Reader(), closed.activeScreen)
@@ -353,18 +353,35 @@ class AppStateControllerTest {
     fun `dark theme setting persists and restores`() = runBlocking {
         val storage = FakeLocalStorage()
         val controller = startedController(storage = storage)
-        assertEquals(ThemeMode.System, controller.ready().themeMode)
+        assertEquals(ThemeMode.System, controller.themeMode.value)
 
         controller.setDarkTheme(true)
-        assertEquals(ThemeMode.Dark, controller.ready().themeMode)
+        assertEquals(ThemeMode.Dark, controller.themeMode.value)
         assertEquals(ThemeMode.Dark, storage.themeMode)
 
         controller.setDarkTheme(false)
-        assertEquals(ThemeMode.Light, controller.ready().themeMode)
+        assertEquals(ThemeMode.Light, controller.themeMode.value)
         assertEquals(ThemeMode.Light, storage.themeMode)
 
         val relaunched = startedController(storage = storage)
-        assertEquals(ThemeMode.Light, relaunched.ready().themeMode)
+        assertEquals(ThemeMode.Light, relaunched.themeMode.value)
+    }
+
+    @Test
+    fun `saved dark theme applies while loading and on load error`() = runBlocking {
+        val storage = FakeLocalStorage().apply { themeMode = ThemeMode.Dark }
+        val source = sampleSource().apply {
+            failNextBooks = IllegalStateException("dataset missing")
+        }
+        val controller = AppStateController(source, storage)
+
+        assertEquals(ThemeMode.Dark, controller.themeMode.value)
+        assertEquals(AppState.Loading, controller.state.value)
+
+        controller.start()
+
+        assertEquals(AppState.Error, controller.state.value)
+        assertEquals(ThemeMode.Dark, controller.themeMode.value)
     }
 
     private suspend fun startedController(

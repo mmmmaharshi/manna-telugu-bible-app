@@ -14,9 +14,11 @@ class AppStateController(
     private val _state = MutableStateFlow<AppState>(AppState.Loading)
     val state: StateFlow<AppState> = _state.asStateFlow()
 
+    private val _themeMode = MutableStateFlow(localStorage.loadThemeMode())
+    val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
+
     private var books: List<Book> = emptyList()
     private var highlights: Set<Highlight> = emptySet()
-    private var themeMode: ThemeMode = ThemeMode.System
 
     suspend fun start() {
         loadBible()
@@ -73,15 +75,6 @@ class AppStateController(
         _state.value = ready.copy(activeScreen = ActiveScreen.Highlights)
     }
 
-    fun closeHighlightsScreen() {
-        val ready = currentReady() ?: return
-        when (ready.activeScreen) {
-            is ActiveScreen.Highlights ->
-                _state.value = ready.copy(activeScreen = ActiveScreen.Reader())
-            is ActiveScreen.Reader, ActiveScreen.Settings -> return
-        }
-    }
-
     fun openReaderScreen() {
         val ready = currentReady() ?: return
         _state.value = ready.copy(activeScreen = ActiveScreen.Reader())
@@ -93,11 +86,9 @@ class AppStateController(
     }
 
     fun setDarkTheme(enabled: Boolean) {
-        val ready = currentReady() ?: return
         val mode = if (enabled) ThemeMode.Dark else ThemeMode.Light
-        themeMode = mode
+        _themeMode.value = mode
         localStorage.saveThemeMode(mode)
-        _state.value = ready.copy(themeMode = mode)
     }
 
     fun toggleHighlight(verseNumber: Int) {
@@ -190,7 +181,6 @@ class AppStateController(
     private fun loadReadyState(): AppState.Ready {
         books = bibleTextSource.books()
         highlights = localStorage.loadHighlights().filter { isValidReference(it.reference) }.toSet()
-        themeMode = localStorage.loadThemeMode()
         val savedPosition = localStorage.loadReadingPosition()
         return restorePosition(savedPosition)
     }
@@ -261,7 +251,6 @@ class AppStateController(
             ),
             highlights = buildHighlightRows(),
             activeScreen = activeScreen,
-            themeMode = themeMode,
         )
     }
 
