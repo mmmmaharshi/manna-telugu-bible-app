@@ -30,12 +30,10 @@ internal val GoogleSansFamily = FontFamily(
     googleSansFont(FontWeight.W700),
 )
 
-internal val TeluguFontFamily = FontFamily(Font(R.font.ramaneeyawin))
-
 internal val MannaTypography = Typography(fontFamily = GoogleSansFamily)
 
 internal fun TextStyle.telugu(lineHeight: TextUnit = this.lineHeight): TextStyle = copy(
-    fontFamily = TeluguFontFamily,
+    fontFamily = GoogleSansFamily,
     fontWeight = FontWeight.W400,
     letterSpacing = 0.sp,
     lineHeight = lineHeight,

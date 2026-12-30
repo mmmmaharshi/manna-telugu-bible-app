@@ -64,7 +64,6 @@ The script reads the pinned upstream commit and writes a deterministic gzipped a
 
 ## Fonts
 
-Normal UI text uses [Google Sans](https://github.com/googlefonts/googlesans) from Google Fonts under
-the SIL Open Font License 1.1; the license text is bundled at
-`src/main/assets/licenses/GoogleSans-OFL.txt`. Telugu Book names, Verse text, and references use
-RamaneeyaWin by Aditya Dreamscape Pvt. Ltd.
+All UI and Telugu text use [Google Sans](https://github.com/googlefonts/googlesans) from Google
+Fonts under the SIL Open Font License 1.1; the license text is bundled at
+`src/main/assets/licenses/GoogleSans-OFL.txt`.

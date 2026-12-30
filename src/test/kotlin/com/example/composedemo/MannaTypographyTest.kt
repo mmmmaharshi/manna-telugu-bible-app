@@ -28,10 +28,10 @@ class MannaTypographyTest {
     }
 
     @Test
-    fun teluguTextUsesRamaneeyawinReadingMetrics() {
+    fun teluguTextUsesGoogleSansReadingMetrics() {
         val style = MannaTypography.bodyLarge.teluguBody()
 
-        assertEquals(TeluguFontFamily, style.fontFamily)
+        assertEquals(GoogleSansFamily, style.fontFamily)
         assertEquals(20.sp, style.fontSize)
         assertEquals(38.sp, style.lineHeight)
         assertEquals(0.sp, style.letterSpacing)
@@ -39,10 +39,10 @@ class MannaTypographyTest {
     }
 
     @Test
-    fun teluguTitleUsesNoTrackingAndRegularWeight() {
+    fun teluguTitleUsesGoogleSansAndNoTracking() {
         val style = MannaTypography.titleLarge.teluguTitle()
 
-        assertEquals(TeluguFontFamily, style.fontFamily)
+        assertEquals(GoogleSansFamily, style.fontFamily)
         assertEquals(36.sp, style.lineHeight)
         assertEquals(0.sp, style.letterSpacing)
         assertEquals(FontWeight.W400, style.fontWeight)
