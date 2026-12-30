@@ -2,8 +2,8 @@ package com.example.composedemo.manna
 
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import io.github.hlcaptain.symbols.material.Filled
@@ -20,8 +20,8 @@ fun MannaBottomBar(
     onSelectHighlights: () -> Unit,
     onSelectSettings: () -> Unit,
 ) {
-    NavigationBar {
-        NavigationBarItem(
+    ShortNavigationBar {
+        ShortNavigationBarItem(
             selected = activeScreen is ActiveScreen.Reader,
             onClick = onSelectRead,
             icon = {
@@ -36,7 +36,7 @@ fun MannaBottomBar(
             },
             label = { Text("Read") },
         )
-        NavigationBarItem(
+        ShortNavigationBarItem(
             selected = activeScreen is ActiveScreen.Highlights,
             onClick = onSelectHighlights,
             icon = {
@@ -51,7 +51,7 @@ fun MannaBottomBar(
             },
             label = { Text("Highlights") },
         )
-        NavigationBarItem(
+        ShortNavigationBarItem(
             selected = activeScreen is ActiveScreen.Settings,
             onClick = onSelectSettings,
             icon = {
