@@ -18,8 +18,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
@@ -30,7 +28,6 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
@@ -44,8 +41,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,8 +50,6 @@ import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ArrowBack
 import io.github.hlcaptain.symbols.material.rounded.vectors.Check
-import io.github.hlcaptain.symbols.material.rounded.vectors.Close
-import io.github.hlcaptain.symbols.material.rounded.vectors.Search
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.withTimeoutOrNull
@@ -114,32 +107,26 @@ private fun BookList(
     selectedId: Int?,
     onSelect: (Int) -> Unit,
 ) {
-    var query by remember { mutableStateOf("") }
     var testament by remember { mutableStateOf(TestamentFilter.All) }
-    val filteredEntries = remember(entries, query, testament) {
-        val trimmed = query.trim()
+    val visibleEntries = remember(entries, testament) {
         entries.filter { entry ->
-            val matchesTestament = when (testament) {
+            when (testament) {
                 TestamentFilter.All -> true
                 TestamentFilter.Old -> entry.id <= 39
                 TestamentFilter.New -> entry.id >= 40
             }
-            val matchesQuery = trimmed.isEmpty() ||
-                entry.label.contains(trimmed, ignoreCase = true) ||
-                entry.id.toString() == trimmed
-            matchesTestament && matchesQuery
         }
     }
-    val filterKey = "$query|${testament.name}"
+    val filterKey = testament.name
     val initialIndex = if (selectedId == null) {
         0
     } else {
-        filteredEntries.indexOfFirst { it.id == selectedId }.coerceAtLeast(0)
+        visibleEntries.indexOfFirst { it.id == selectedId }.coerceAtLeast(0)
     }
     val listState = remember(filterKey) { LazyListState(initialIndex, 0) }
     LaunchedEffect(selectedId, filterKey) {
         if (selectedId != null) {
-            val index = filteredEntries.indexOfFirst { it.id == selectedId }
+            val index = visibleEntries.indexOfFirst { it.id == selectedId }
             if (index >= 0) {
                 withTimeoutOrNull(1_500) {
                     snapshotFlow { listState.layoutInfo.viewportSize.height }
@@ -151,42 +138,12 @@ private fun BookList(
         }
     }
     val entryStyle = MaterialTheme.typography.bodyLarge.teluguBody()
-    val keyboardController = LocalSoftwareKeyboardController.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .fillMaxHeight(),
     ) {
         PickerHeader(heading = "పుస్తకాలు", subtitle = "పుస్తకాన్ని ఎంచుకోండి", headingTelugu = true)
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            placeholder = { Text("పుస్తకాలను వెతకండి") },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Rounded.Search,
-                    contentDescription = null,
-                )
-            },
-            trailingIcon = if (query.isNotEmpty()) {
-                {
-                    IconButton(onClick = { query = "" }) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = "వెతుకుడును తొలగించండి",
-                        )
-                    }
-                }
-            } else {
-                null
-            },
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { keyboardController?.hide() }),
-            singleLine = true,
-        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -210,60 +167,43 @@ private fun BookList(
                 .weight(1f),
             contentPadding = PaddingValues(vertical = 8.dp),
         ) {
-            if (filteredEntries.isEmpty()) {
-                item {
-                    Text(
-                        text = "పుస్తకాలు కనుగొనబడలేదు",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(24.dp),
-                    )
-                }
-            } else {
-                items(filteredEntries, key = { it.id }) { entry ->
-                    val selected = entry.id == selectedId
-                    ListItem(
-                        onClick = {
-                            keyboardController?.hide()
-                            onSelect(entry.id)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = if (selected) {
-                            ListItemDefaults.colors(
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            items(visibleEntries, key = { it.id }) { entry ->
+                val selected = entry.id == selectedId
+                ListItem(
+                    onClick = { onSelect(entry.id) },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = if (selected) {
+                        ListItemDefaults.colors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        )
+                    } else {
+                        ListItemDefaults.colors()
+                    },
+                    leadingContent = {
+                        Text(
+                            text = entry.id.toString(),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.widthIn(min = 32.dp),
+                        )
+                    },
+                    content = {
+                        Text(
+                            text = entry.label,
+                            style = entryStyle,
+                        )
+                    },
+                    trailingContent = {
+                        if (selected) {
+                            Icon(
+                                imageVector = Icons.Rounded.Filled.Check,
+                                contentDescription = "ఎంచుకున్న పుస్తకం",
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             )
-                        } else {
-                            ListItemDefaults.colors()
-                        },
-                        leadingContent = {
-                            Text(
-                                text = entry.id.toString(),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.widthIn(min = 32.dp),
-                            )
-                        },
-                        content = {
-                            Text(
-                                text = entry.label,
-                                style = entryStyle,
-                            )
-                        },
-                        trailingContent = {
-                            if (selected) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Filled.Check,
-                                    contentDescription = "ఎంచుకున్న పుస్తకం",
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                )
-                            }
-                        },
-                    )
-                }
+                        }
+                    },
+                )
             }
         }
     }
