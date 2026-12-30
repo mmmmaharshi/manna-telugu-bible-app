@@ -157,11 +157,11 @@ fun ReaderScreen(
                     .align(Alignment.TopCenter),
                 contentPadding = PaddingValues(
                     start = 16.dp,
-                    top = 20.dp,
+                    top = 12.dp,
                     end = 16.dp,
                     bottom = 112.dp,
                 ),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 items(reader.verses, key = { it.number }) { verse ->
                     val reference = VerseReference(reader.book.id, reader.chapterNumber, verse.number)
@@ -263,7 +263,7 @@ private fun VerseRow(
         shape = if (highlighted) MaterialTheme.shapes.medium else RectangleShape,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
