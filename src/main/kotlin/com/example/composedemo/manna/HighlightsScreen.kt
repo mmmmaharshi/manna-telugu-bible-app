@@ -177,7 +177,7 @@ private fun EmptyHighlights(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = "హైలెట్ చేయడానికి చదువుతున్నప్పుడు వచనాన్ని ఎక్కువసేపు నొక్కండి.",
+            text = "హైలెట్ చేయడానికి లేదా కాపీ చేయడానికి చదువుతున్నప్పుడు వచనాన్ని ఎక్కువసేపు నొక్కండి.",
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

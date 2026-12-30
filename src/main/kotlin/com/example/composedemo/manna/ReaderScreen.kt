@@ -1,5 +1,7 @@
 package com.example.composedemo.manna
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -17,6 +19,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
@@ -33,13 +37,17 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -247,38 +255,62 @@ private fun VerseRow(
     } else {
         MaterialTheme.colorScheme.surfaceContainerLowest
     }
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .semantics {
-                stateDescription = if (highlighted) "హైలెట్ చేయబడింది" else "హైలెట్ చేయబడలేదు"
-            }
-            .combinedClickable(
-                onClick = {},
-                onLongClick = onToggleHighlight,
-                onLongClickLabel = if (highlighted) "హైలెట్ తొలగించండి" else "హైలెట్ చేయండి",
-            ),
-        color = containerColor,
-        shape = MaterialTheme.shapes.medium,
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+    var menuExpanded by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    Box {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .semantics {
+                    stateDescription = if (highlighted) "హైలెట్ చేయబడింది" else "హైలెట్ చేయబడలేదు"
+                }
+                .combinedClickable(
+                    onClick = {},
+                    onLongClick = { menuExpanded = true },
+                    onLongClickLabel = "వచన ఎంపికలను తెరవండి",
+                ),
+            color = containerColor,
+            shape = MaterialTheme.shapes.medium,
         ) {
-            Text(
-                text = verse.number.toString(),
-                style = MaterialTheme.typography.labelLarge.telugu(),
-                modifier = Modifier
-                    .widthIn(min = 24.dp)
-                    .alignByBaseline(),
+            Row(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = verse.number.toString(),
+                    style = MaterialTheme.typography.labelLarge.telugu(),
+                    modifier = Modifier
+                        .widthIn(min = 24.dp)
+                        .alignByBaseline(),
+                )
+                Text(
+                    text = verse.text,
+                    style = MaterialTheme.typography.bodyLarge.teluguVerse(verseFontSize),
+                    modifier = Modifier
+                        .weight(1f)
+                        .alignByBaseline(),
+                )
+            }
+        }
+        DropdownMenu(
+            expanded = menuExpanded,
+            onDismissRequest = { menuExpanded = false },
+        ) {
+            DropdownMenuItem(
+                text = { Text(if (highlighted) "హైలెట్ తొలగించండి" else "హైలెట్ చేయండి") },
+                onClick = {
+                    menuExpanded = false
+                    onToggleHighlight()
+                },
             )
-            Text(
-                text = verse.text,
-                style = MaterialTheme.typography.bodyLarge.teluguVerse(verseFontSize),
-                modifier = Modifier
-                    .weight(1f)
-                    .alignByBaseline(),
+            DropdownMenuItem(
+                text = { Text("వచనాన్ని కాపీ చేయండి") },
+                onClick = {
+                    menuExpanded = false
+                    context.getSystemService(ClipboardManager::class.java)
+                        ?.setPrimaryClip(ClipData.newPlainText("వచనం", verse.text))
+                },
             )
         }
     }
