@@ -269,12 +269,16 @@ private fun VerseRow(
             Text(
                 text = verse.number.toString(),
                 style = MaterialTheme.typography.labelLarge.telugu(),
-                modifier = Modifier.widthIn(min = 24.dp),
+                modifier = Modifier
+                    .widthIn(min = 24.dp)
+                    .alignByBaseline(),
             )
             Text(
                 text = verse.text,
                 style = MaterialTheme.typography.bodyLarge.teluguBody(),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .alignByBaseline(),
             )
             Icon(
                 imageVector = Icons.Rounded.Filled.Highlight,
