@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -137,9 +138,21 @@ private fun ChapterFab(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val containerColor = if (enabled) {
+        FloatingActionButtonDefaults.containerColor
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHighest
+    }
+    val contentColor = if (enabled) {
+        MaterialTheme.colorScheme.onPrimaryContainer
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
     FloatingActionButton(
         onClick = { if (enabled) onClick() },
         modifier = Modifier.semantics { if (!enabled) disabled() },
+        containerColor = containerColor,
+        contentColor = contentColor,
     ) {
         Icon(
             imageVector = icon,
