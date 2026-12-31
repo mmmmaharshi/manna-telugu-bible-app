@@ -1,5 +1,7 @@
 package com.maharshi.mannabible.manna
 
+import kotlin.math.roundToInt
+
 object LocalStorageCodec {
     fun encodeHighlights(highlights: Set<Highlight>): String =
         highlights
@@ -32,6 +34,19 @@ object LocalStorageCodec {
 
     fun decodeThemeMode(raw: String?): ThemeMode =
         ThemeMode.entries.firstOrNull { it.name == raw } ?: ThemeMode.Light
+
+    fun decodeVerseFontSize(raw: Any?): Float {
+        val value = when (raw) {
+            is Number -> raw.toFloat()
+            is String -> raw.trim().toFloatOrNull()
+            else -> null
+        }
+        if (value == null || !value.isFinite()) return DEFAULT_VERSE_FONT_SIZE
+        val clamped = value.coerceIn(MIN_VERSE_FONT_SIZE, MAX_VERSE_FONT_SIZE)
+        val steps = ((clamped - MIN_VERSE_FONT_SIZE) / VERSE_FONT_STEP).roundToInt()
+        return (MIN_VERSE_FONT_SIZE + steps * VERSE_FONT_STEP)
+            .coerceIn(MIN_VERSE_FONT_SIZE, MAX_VERSE_FONT_SIZE)
+    }
 
     private fun decodeReference(raw: String): VerseReference? {
         val reference = parseStoredReference(raw) ?: return null

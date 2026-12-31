@@ -18,7 +18,7 @@ class AppStateController(
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
     private val _verseFontSize = MutableStateFlow(
-        localStorage.loadVerseFontSize().coerceIn(MIN_VERSE_FONT_SIZE, MAX_VERSE_FONT_SIZE),
+        LocalStorageCodec.decodeVerseFontSize(localStorage.loadVerseFontSize()),
     )
     val verseFontSize: StateFlow<Float> = _verseFontSize.asStateFlow()
 
@@ -104,9 +104,9 @@ class AppStateController(
     }
 
     fun setVerseFontSize(size: Float) {
-        val clamped = size.coerceIn(MIN_VERSE_FONT_SIZE, MAX_VERSE_FONT_SIZE)
-        _verseFontSize.value = clamped
-        localStorage.saveVerseFontSize(clamped)
+        val snapped = LocalStorageCodec.decodeVerseFontSize(size)
+        _verseFontSize.value = snapped
+        localStorage.saveVerseFontSize(snapped)
     }
 
     fun toggleHighlight(verseNumber: Int) {

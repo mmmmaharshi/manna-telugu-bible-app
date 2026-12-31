@@ -34,7 +34,7 @@ class SharedPreferencesLocalStorage(context: Context) : LocalStorage {
     }
 
     override fun loadVerseFontSize(): Float =
-        preferences.getFloat(KEY_VERSE_FONT_SIZE, DEFAULT_VERSE_FONT_SIZE)
+        LocalStorageCodec.decodeVerseFontSize(preferences.all[KEY_VERSE_FONT_SIZE])
 
     override fun saveVerseFontSize(size: Float) {
         preferences.edit()

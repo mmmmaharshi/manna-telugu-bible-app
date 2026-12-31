@@ -400,6 +400,10 @@ class AppStateControllerTest {
         controller.setVerseFontSize(24f)
         val relaunched = startedController(storage = storage)
         assertEquals(24f, relaunched.verseFontSize.value, 0f)
+
+        storage.verseFontSize = Float.NaN
+        val repaired = startedController(storage = storage)
+        assertEquals(DEFAULT_VERSE_FONT_SIZE, repaired.verseFontSize.value, 0f)
     }
 
     @Test
