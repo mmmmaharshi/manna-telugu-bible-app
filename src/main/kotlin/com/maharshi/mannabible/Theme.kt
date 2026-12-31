@@ -15,7 +15,56 @@ import androidx.compose.ui.unit.sp
 
 internal val TeluguFontFamily = FontFamily(Font(R.font.ramaneeya_win))
 
-internal val MannaTypography = Typography(fontFamily = TeluguFontFamily)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+private val BaseTypography = Typography(fontFamily = TeluguFontFamily)
+
+private fun TextStyle.teluguDefault(): TextStyle {
+    val size = fontSize.value
+    val generousLineHeight = when (size) {
+        16f -> 31.sp
+        22f -> 36.sp
+        else -> maxOf(lineHeight.value, size * 1.6f).sp
+    }
+    return copy(
+        fontFamily = TeluguFontFamily,
+        letterSpacing = 0.sp,
+        lineHeight = generousLineHeight,
+    )
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal val MannaTypography = Typography(
+    displayLarge = BaseTypography.displayLarge.teluguDefault(),
+    displayMedium = BaseTypography.displayMedium.teluguDefault(),
+    displaySmall = BaseTypography.displaySmall.teluguDefault(),
+    headlineLarge = BaseTypography.headlineLarge.teluguDefault(),
+    headlineMedium = BaseTypography.headlineMedium.teluguDefault(),
+    headlineSmall = BaseTypography.headlineSmall.teluguDefault(),
+    titleLarge = BaseTypography.titleLarge.teluguDefault(),
+    titleMedium = BaseTypography.titleMedium.teluguDefault(),
+    titleSmall = BaseTypography.titleSmall.teluguDefault(),
+    bodyLarge = BaseTypography.bodyLarge.teluguDefault(),
+    bodyMedium = BaseTypography.bodyMedium.teluguDefault(),
+    bodySmall = BaseTypography.bodySmall.teluguDefault(),
+    labelLarge = BaseTypography.labelLarge.teluguDefault(),
+    labelMedium = BaseTypography.labelMedium.teluguDefault(),
+    labelSmall = BaseTypography.labelSmall.teluguDefault(),
+    displayLargeEmphasized = BaseTypography.displayLargeEmphasized.teluguDefault(),
+    displayMediumEmphasized = BaseTypography.displayMediumEmphasized.teluguDefault(),
+    displaySmallEmphasized = BaseTypography.displaySmallEmphasized.teluguDefault(),
+    headlineLargeEmphasized = BaseTypography.headlineLargeEmphasized.teluguDefault(),
+    headlineMediumEmphasized = BaseTypography.headlineMediumEmphasized.teluguDefault(),
+    headlineSmallEmphasized = BaseTypography.headlineSmallEmphasized.teluguDefault(),
+    titleLargeEmphasized = BaseTypography.titleLargeEmphasized.teluguDefault(),
+    titleMediumEmphasized = BaseTypography.titleMediumEmphasized.teluguDefault(),
+    titleSmallEmphasized = BaseTypography.titleSmallEmphasized.teluguDefault(),
+    bodyLargeEmphasized = BaseTypography.bodyLargeEmphasized.teluguDefault(),
+    bodyMediumEmphasized = BaseTypography.bodyMediumEmphasized.teluguDefault(),
+    bodySmallEmphasized = BaseTypography.bodySmallEmphasized.teluguDefault(),
+    labelLargeEmphasized = BaseTypography.labelLargeEmphasized.teluguDefault(),
+    labelMediumEmphasized = BaseTypography.labelMediumEmphasized.teluguDefault(),
+    labelSmallEmphasized = BaseTypography.labelSmallEmphasized.teluguDefault(),
+)
 
 internal fun TextStyle.telugu(lineHeight: TextUnit = this.lineHeight): TextStyle = copy(
     fontFamily = TeluguFontFamily,
