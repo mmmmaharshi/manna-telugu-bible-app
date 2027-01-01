@@ -15,6 +15,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.maharshi.mannabible.manna.AboutScreen
 import com.maharshi.mannabible.manna.ActiveScreen
 import com.maharshi.mannabible.manna.AppState
 import com.maharshi.mannabible.manna.AppStateController
@@ -95,6 +96,7 @@ private fun ReadyContent(
     val screen = ready.activeScreen
     BackHandler(enabled = screen != ActiveScreen.Reader()) {
         when (screen) {
+            is ActiveScreen.About -> controller.closeAboutScreen()
             is ActiveScreen.Highlights, ActiveScreen.Settings -> controller.openReaderScreen()
             is ActiveScreen.Reader -> controller.closePicker()
         }
@@ -149,7 +151,11 @@ private fun ReadyContent(
             onDarkThemeChange = controller::setDarkTheme,
             verseFontSize = verseFontSize,
             onVerseFontSizeChange = controller::setVerseFontSize,
+            onOpenAbout = controller::openAboutScreen,
             bottomBar = bottomBar,
+        )
+        ActiveScreen.About -> AboutScreen(
+            onBack = controller::closeAboutScreen,
         )
     }
 }

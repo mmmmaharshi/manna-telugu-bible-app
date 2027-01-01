@@ -53,6 +53,10 @@ internal sealed class MannaState : DefaultState(), MannaScreenState {
     class Settings : MannaState() {
         override fun activeScreen(): ActiveScreen = ActiveScreen.Settings
     }
+
+    class About : MannaState() {
+        override fun activeScreen(): ActiveScreen = ActiveScreen.About
+    }
 }
 
 internal class ChapterPickerState :
@@ -95,6 +99,10 @@ internal sealed interface MannaEvent : Event {
     data object ReaderOpened : MannaEvent
 
     data object SettingsOpened : MannaEvent
+
+    data object AboutOpened : MannaEvent
+
+    data object AboutClosed : MannaEvent
 }
 
 internal class MannaStateMachine {
@@ -105,6 +113,7 @@ internal class MannaStateMachine {
     private val chapterPicker = ChapterPickerState()
     private val highlights = MannaState.Highlights()
     private val settings = MannaState.Settings()
+    private val about = MannaState.About()
 
     private val machine: StateMachine = createStdLibStateMachine("Manna") {
         addInitialState(loading) {
@@ -151,6 +160,11 @@ internal class MannaStateMachine {
             transition<MannaEvent.LoadRequested> { targetState = loading }
             transition<MannaEvent.ReaderOpened> { targetState = reader }
             transition<MannaEvent.HighlightsOpened> { targetState = highlights }
+            transition<MannaEvent.AboutOpened> { targetState = about }
+        }
+        addState(about) {
+            transition<MannaEvent.LoadRequested> { targetState = loading }
+            transition<MannaEvent.AboutClosed> { targetState = settings }
         }
     }
 

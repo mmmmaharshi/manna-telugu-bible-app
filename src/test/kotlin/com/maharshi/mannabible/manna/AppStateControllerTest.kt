@@ -438,6 +438,18 @@ class AppStateControllerTest {
     }
 
     @Test
+    fun `about opens from settings and closes back to settings`() = runBlocking {
+        val controller = startedController()
+        controller.openSettingsScreen()
+
+        controller.openAboutScreen()
+        assertEquals(ActiveScreen.About, controller.ready().activeScreen)
+
+        controller.closeAboutScreen()
+        assertEquals(ActiveScreen.Settings, controller.ready().activeScreen)
+    }
+
+    @Test
     fun `dark theme setting persists and restores`() = runBlocking {
         val storage = FakeLocalStorage()
         val controller = startedController(storage = storage)

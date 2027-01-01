@@ -127,6 +127,18 @@ class AppStateController(
         publishScreen(ready)
     }
 
+    fun openAboutScreen() {
+        val ready = currentReady() ?: return
+        stateMachine.process(MannaEvent.AboutOpened)
+        publishScreen(ready)
+    }
+
+    fun closeAboutScreen() {
+        val ready = currentReady() ?: return
+        stateMachine.process(MannaEvent.AboutClosed)
+        publishScreen(ready)
+    }
+
     fun setDarkTheme(enabled: Boolean) {
         val mode = if (enabled) ThemeMode.Dark else ThemeMode.Light
         _themeMode.value = mode
