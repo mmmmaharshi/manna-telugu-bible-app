@@ -34,14 +34,14 @@ class AppStateController(
         loadBible()
     }
 
-    fun previousChapter() {
+    suspend fun previousChapter() {
         val ready = currentReady() ?: return
         if (!ready.reader.canGoPreviousChapter) return
         val destination = previousDestination(ready.reader) ?: return
         openChapter(destination, anchor = 1)
     }
 
-    fun nextChapter() {
+    suspend fun nextChapter() {
         val ready = currentReady() ?: return
         if (!ready.reader.canGoNextChapter) return
         val destination = nextDestination(ready.reader) ?: return
@@ -60,23 +60,53 @@ class AppStateController(
         publishScreen(ready)
     }
 
-    fun selectBook(bookId: Int) {
+    suspend fun selectBook(bookId: Int) {
         val ready = currentReady() ?: return
         val book = books.find { it.id == bookId } ?: return
         val chapterNumbers = bibleTextSource.chapters(book.id).map { it.number }
+        if (chapterNumbers.isEmpty()) return
+        val selectedChapter = if (book.id == ready.reader.book.id && ready.reader.chapterNumber in chapterNumbers) {
+            ready.reader.chapterNumber
+        } else {
+            chapterNumbers.first()
+        }
+        val verseNumbers = bibleTextSource.verses(book.id, selectedChapter).map { it.number }
         stateMachine.process(
-            MannaEvent.BookSelected(ChapterPickerSelection(book, chapterNumbers)),
+            MannaEvent.BookSelected(
+                ChapterPickerSelection(book, chapterNumbers, selectedChapter, verseNumbers),
+            ),
         )
         publishScreen(ready)
     }
 
-    fun selectChapter(chapterNumber: Int) {
+    suspend fun browseChapter(bookId: Int, chapterNumber: Int) {
+        val ready = currentReady() ?: return
+        val state = stateMachine.activeState
+        if (state !is MannaState.BookPicker && state !is ChapterPickerState) return
+        val book = books.find { it.id == bookId } ?: return
+        val chapterNumbers = if (state is ChapterPickerState && state.data.book.id == book.id) {
+            state.data.chapterNumbers
+        } else {
+            bibleTextSource.chapters(book.id).map { it.number }
+        }
+        if (chapterNumber !in chapterNumbers) return
+        val verseNumbers = bibleTextSource.verses(book.id, chapterNumber).map { it.number }
+        stateMachine.process(
+            MannaEvent.ChapterBrowsed(
+                ChapterPickerSelection(book, chapterNumbers, chapterNumber, verseNumbers),
+            ),
+        )
+        publishScreen(ready)
+    }
+
+    suspend fun selectVerse(bookId: Int, chapterNumber: Int, verseNumber: Int) {
         currentReady() ?: return
         val state = stateMachine.activeState
-        if (state !is ChapterPickerState) return
-        val selection = state.data
-        if (chapterNumber !in selection.chapterNumbers) return
-        openChapter(ChapterDestination(selection.book, chapterNumber), anchor = 1)
+        if (state !is MannaState.BookPicker && state !is ChapterPickerState) return
+        val book = books.find { it.id == bookId } ?: return
+        val reference = VerseReference(bookId, chapterNumber, verseNumber)
+        if (bibleTextSource.verse(reference) == null) return
+        openChapter(ChapterDestination(book, chapterNumber), anchor = verseNumber)
     }
 
     fun openHighlightsScreen() {
@@ -121,7 +151,7 @@ class AppStateController(
         localStorage.saveVerseFontSize(snapped)
     }
 
-    fun toggleHighlight(verseNumber: Int) {
+    suspend fun toggleHighlight(verseNumber: Int) {
         val ready = currentReady() ?: return
         if (ready.reader.verses.none { it.number == verseNumber }) return
         val reference = VerseReference(
@@ -137,20 +167,20 @@ class AppStateController(
         applyHighlights(ready, updated)
     }
 
-    fun removeHighlight(reference: VerseReference) {
+    suspend fun removeHighlight(reference: VerseReference) {
         val ready = currentReady() ?: return
         if (highlights.none { it.reference == reference }) return
         applyHighlights(ready, highlights.filterNot { it.reference == reference }.toSet())
     }
 
-    fun restoreHighlight(reference: VerseReference) {
+    suspend fun restoreHighlight(reference: VerseReference) {
         val ready = currentReady() ?: return
         if (!isValidReference(reference)) return
         if (highlights.any { it.reference == reference }) return
         applyHighlights(ready, highlights + Highlight(reference))
     }
 
-    fun jumpToHighlight(reference: VerseReference) {
+    suspend fun jumpToHighlight(reference: VerseReference) {
         if (currentReady() == null) return
         if (!isValidReference(reference)) return
         val book = books.find { it.id == reference.bookId } ?: return
@@ -176,7 +206,7 @@ class AppStateController(
         return state.activeScreen()
     }
 
-    private fun applyHighlights(ready: AppState.Ready, updated: Set<Highlight>) {
+    private suspend fun applyHighlights(ready: AppState.Ready, updated: Set<Highlight>) {
         highlights = updated
         localStorage.saveHighlights(updated)
         _state.value = readyState(
@@ -216,19 +246,19 @@ class AppStateController(
         _state.value = restorePosition(loaded.savedPosition)
     }
 
-    private fun loadBibleData(): LoadedBible {
+    private suspend fun loadBibleData(): LoadedBible {
         val loadedBooks = bibleTextSource.books()
-        val loadedHighlights = localStorage.loadHighlights()
+        val validHighlights = localStorage.loadHighlights()
             .filter { isValidReference(it.reference, loadedBooks) }
             .toSet()
         return LoadedBible(
             books = loadedBooks,
-            highlights = loadedHighlights,
+            highlights = validHighlights,
             savedPosition = localStorage.loadReadingPosition(),
         )
     }
 
-    private fun isValidReference(
+    private suspend fun isValidReference(
         reference: VerseReference,
         knownBooks: List<Book> = books,
     ): Boolean {
@@ -237,23 +267,24 @@ class AppStateController(
         return bibleTextSource.verse(reference) != null
     }
 
-    private fun buildHighlightRows(): List<HighlightRow> {
+    private suspend fun buildHighlightRows(): List<HighlightRow> {
         val bookOrder = books.withIndex().associate { (index, book) -> book.id to index }
-        return highlights
-            .sortedWith(
-                compareBy<Highlight> { bookOrder[it.reference.bookId] ?: Int.MAX_VALUE }
-                    .thenBy { it.reference.chapter }
-                    .thenBy { it.reference.verse },
-            )
-            .mapNotNull { highlight ->
-                val reference = highlight.reference
-                val book = books.find { it.id == reference.bookId } ?: return@mapNotNull null
-                val verse = bibleTextSource.verse(reference) ?: return@mapNotNull null
-                HighlightRow(reference, book.name, verse.text)
-            }
+        val bookNames = books.associate { it.id to it.name }
+        val ordered = highlights.sortedWith(
+            compareBy<Highlight> { bookOrder[it.reference.bookId] ?: Int.MAX_VALUE }
+                .thenBy { it.reference.chapter }
+                .thenBy { it.reference.verse },
+        )
+        val verseTexts = bibleTextSource.verses(ordered.map { it.reference })
+        return ordered.mapNotNull { highlight ->
+            val reference = highlight.reference
+            val bookName = bookNames[reference.bookId] ?: return@mapNotNull null
+            val text = verseTexts[reference] ?: return@mapNotNull null
+            HighlightRow(reference, bookName, text)
+        }
     }
 
-    private fun restorePosition(savedPosition: ReadingPosition?): AppState.Ready {
+    private suspend fun restorePosition(savedPosition: ReadingPosition?): AppState.Ready {
         val firstBook = books.first()
         val savedBook = savedPosition?.let { position -> books.find { it.id == position.bookId } }
         val book = savedBook ?: firstBook
@@ -272,7 +303,7 @@ class AppStateController(
         return readyState(book, chapter.number, verses, anchor)
     }
 
-    private fun readyState(
+    private suspend fun readyState(
         book: Book,
         chapterNumber: Int,
         verses: List<Verse>,
@@ -287,6 +318,7 @@ class AppStateController(
             reader = ReaderState(
                 book = book,
                 chapterNumber = chapterNumber,
+                chapterNumbers = chapters.map { it.number },
                 verses = verses,
                 verseAnchor = anchor,
                 scrollRequestId = scrollRequestId,
@@ -299,7 +331,7 @@ class AppStateController(
         )
     }
 
-    private fun openChapter(destination: ChapterDestination, anchor: Int) {
+    private suspend fun openChapter(destination: ChapterDestination, anchor: Int) {
         val verses = bibleTextSource.verses(destination.book.id, destination.chapterNumber)
         val scrollRequestId = (currentReady()?.reader?.scrollRequestId ?: 0L) + 1
         stateMachine.process(MannaEvent.ReaderOpened)
@@ -315,7 +347,7 @@ class AppStateController(
         )
     }
 
-    private fun previousDestination(reader: ReaderState): ChapterDestination? {
+    private suspend fun previousDestination(reader: ReaderState): ChapterDestination? {
         val chapters = bibleTextSource.chapters(reader.book.id)
         val chapterIndex = chapters.indexOfFirst { it.number == reader.chapterNumber }
         if (chapterIndex > 0) {
@@ -328,7 +360,7 @@ class AppStateController(
         return ChapterDestination(previousBook, previousChapters.last().number)
     }
 
-    private fun nextDestination(reader: ReaderState): ChapterDestination? {
+    private suspend fun nextDestination(reader: ReaderState): ChapterDestination? {
         val chapters = bibleTextSource.chapters(reader.book.id)
         val chapterIndex = chapters.indexOfFirst { it.number == reader.chapterNumber }
         if (chapterIndex in 0 until chapters.lastIndex) {
