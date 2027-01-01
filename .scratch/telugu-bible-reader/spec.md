@@ -1,4 +1,4 @@
-# Manna Telugu
+# Holy Manna - Offline Telugu Bible
 
 Status: ready-for-agent
 
@@ -43,7 +43,7 @@ Manna is an offline Android app built in the existing Jetpack Compose project. I
 29. As a Telugu Bible reader, I want to return from the **Highlights screen** to where I was reading, so that I do not lose my place.
 30. As a Telugu Bible reader, I want a loading indicator while the Bible text loads, so that the app does not show a blank or frozen screen.
 31. As a Telugu Bible reader, I want a clear error message with a retry action if the Bible text cannot be loaded, so that I understand what went wrong.
-32. As a Telugu Bible reader, I want the app named `Manna Telugu` on my launcher, so that I can find it easily.
+32. As a Telugu Bible reader, I want the app named `Holy Manna - Offline Telugu Bible` on my launcher, so that I can find it easily.
 33. As a Telugu Bible reader, I want the app to follow Material 3 Expressive defaults, so that it looks and feels consistent with Android.
 34. As a Telugu Bible reader using TalkBack, I want verses and buttons to have meaningful labels and states, so that I can read and highlight with a screen reader.
 35. As a Telugu Bible reader, I want touch targets large enough to tap reliably, so that navigation and highlighting are not frustrating.
@@ -58,7 +58,7 @@ Manna is an offline Android app built in the existing Jetpack Compose project. I
 
 ## Implementation Decisions
 
-- The app replaces the existing demo in the current Android Compose project, is phone-first, keeps the existing minimum SDK, uses package identity `com.maharshi.mannabible`, and uses the launcher label `Manna Telugu`.
+- The app replaces the existing demo in the current Android Compose project, is phone-first, keeps the existing minimum SDK, uses package identity `com.maharshi.mannabible`, and uses the launcher label `Holy Manna - Offline Telugu Bible`.
 - A single pure-Kotlin app state controller is retained by an `AndroidViewModel` across configuration changes so rotation does not reload the bundled Bible or close the picker or transient screen; it owns all screen state and handles all actions: load data, restore position, open and close the picker, pick a Book, browse a Book or Chapter in the picker, pick a Chapter or Verse, go to the previous or next Chapter, toggle a **Highlight**, remove a **Highlight**, switch between the **Reader**, **Highlights screen**, and **Settings screen**, jump to a listed **Highlight**, change the theme mode, change the Verse font size, and retry after a load error. Compose screens only render this state and forward actions. Theme mode is exposed as its own state flow so it is known before Bible data finishes loading and on load error.
 - Screen transitions are managed by a KStateMachine state machine with typed events: Loading, Error, Reader, BookPicker, ChapterPicker, Highlights, and Settings. The ChapterPicker state carries the selected Book, its Chapter numbers, the browsed Chapter, and that Chapter's Verse numbers as state data. The controller derives `ActiveScreen` from the active machine state and ignores navigation events the current state does not handle.
 - The controller reads scripture through a Bible text source interface and persists data through a local storage interface. Tests substitute small in-memory implementations; production uses the bundled dataset and on-device storage.
@@ -98,7 +98,7 @@ Manna is an offline Android app built in the existing Jetpack Compose project. I
 
 ## Further Notes
 
-- The app is named `Manna Telugu` on the launcher with package `com.maharshi.mannabible`; the domain vocabulary lives in `GLOSSARY.md` (`Book`, `Chapter`, `Verse`, `Highlight`, `Reader`, `Highlights screen`, `Settings screen`).
+- The app is named `Holy Manna - Offline Telugu Bible` on the launcher with package `com.maharshi.mannabible`; the domain vocabulary lives in `GLOSSARY.md` (`Book`, `Chapter`, `Verse`, `Highlight`, `Reader`, `Highlights screen`, `Settings screen`).
 - Later explicit requests made the app fully Telugu: all interface text, controls, and accessibility labels are Telugu, and all typography uses RamaneeyaWin. Bottom navigation has Telugu-labelled Read, Highlights, and Settings tabs, and **Settings** has a persisted dark-theme toggle and a Verse-only font-size slider. The top-bar Highlights action and Back button were replaced by the bottom tabs; system Back still returns to the Reader.
 - Dataset source: `godlytalias/Bible-Database` Telugu data, derived from Wordproject; the repository README states GNU GPLv3 and no separate license file exists. Record this attribution and license note in the project README. The pinned upstream data merges 2 Chronicles 35:27 into 35:26 with a stray marker and leaves 35:27 blank; `tools/generate_bible_db.py` splits it back into verses 26 and 27 using the same upstream wording and rejects any blank verse text when generating the database.
 - Project instructions in `AGENTS.md` require Material 3 Expressive defaults and no custom styling, coding standards on every change, cyclomatic-complexity checks, plain-language replies, and ast-grep for syntax or structure searches.
