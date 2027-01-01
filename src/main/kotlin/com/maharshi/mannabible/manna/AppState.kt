@@ -39,6 +39,8 @@ sealed interface ActiveScreen {
     data object Highlights : ActiveScreen
 
     data object Settings : ActiveScreen
+
+    data object About : ActiveScreen
 }
 
 sealed interface PickerState {
