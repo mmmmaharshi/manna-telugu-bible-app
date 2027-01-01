@@ -111,7 +111,7 @@ class AppStateControllerTest {
 
         controller.selectBook(1)
         assertEquals(
-            ActiveScreen.Reader(PickerState.Chapters(testBooks()[0], listOf(1, 2))),
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[0], listOf(1, 2), 1, listOf(1, 2))),
             controller.ready().activeScreen,
         )
 
@@ -125,6 +125,90 @@ class AppStateControllerTest {
         controller.openPicker()
         controller.closePicker()
         assertEquals(ActiveScreen.Reader(), controller.ready().activeScreen)
+    }
+
+    @Test
+    fun `three column picker browses without moving reader until verse is chosen`() = runBlocking {
+        val storage = FakeLocalStorage()
+        val controller = startedController(storage = storage)
+        controller.openPicker()
+
+        controller.selectBook(66)
+        assertEquals(
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[2], listOf(21, 22), 21, listOf(1))),
+            controller.ready().activeScreen,
+        )
+        controller.browseChapter(66, 22)
+        assertEquals(
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[2], listOf(21, 22), 22, listOf(1, 2))),
+            controller.ready().activeScreen,
+        )
+        assertEquals(1, controller.ready().reader.book.id)
+        assertEquals(1, controller.ready().reader.chapterNumber)
+        assertEquals(null, storage.readingPosition)
+
+        controller.selectVerse(66, 22, 2)
+        val ready = controller.ready()
+        assertEquals(ActiveScreen.Reader(), ready.activeScreen)
+        assertEquals(66, ready.reader.book.id)
+        assertEquals(22, ready.reader.chapterNumber)
+        assertEquals(2, ready.reader.verseAnchor)
+        assertEquals(listOf(1, 2), ready.reader.verses.map { it.number })
+        assertEquals(ReadingPosition(66, 22, 2), storage.readingPosition)
+    }
+
+    @Test
+    fun `picker book selection keeps the reader chapter only for the current book`() = runBlocking {
+        val storage = FakeLocalStorage().apply {
+            readingPosition = ReadingPosition(1, 2, 1)
+        }
+        val controller = startedController(storage = storage)
+        controller.openPicker()
+
+        controller.selectBook(1)
+        assertEquals(
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[0], listOf(1, 2), 2, listOf(1))),
+            controller.ready().activeScreen,
+        )
+
+        controller.selectBook(2)
+        assertEquals(
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[1], listOf(1), 1, listOf(1))),
+            controller.ready().activeScreen,
+        )
+    }
+
+    @Test
+    fun `invalid picker chapter and verse choices are ignored`() = runBlocking {
+        val controller = startedController()
+        controller.openPicker()
+        controller.selectBook(66)
+        val expected = ActiveScreen.Reader(
+            PickerState.Chapters(testBooks()[2], listOf(21, 22), 21, listOf(1)),
+        )
+
+        controller.browseChapter(66, 99)
+        controller.selectVerse(66, 22, 99)
+        controller.selectVerse(999, 1, 1)
+
+        assertEquals(expected, controller.ready().activeScreen)
+        assertEquals(1, controller.ready().reader.book.id)
+        assertEquals(1, controller.ready().reader.chapterNumber)
+    }
+
+    @Test
+    fun `closing and reopening picker resets browsing selection`() = runBlocking {
+        val controller = startedController()
+        controller.openPicker()
+        controller.selectBook(66)
+        controller.browseChapter(66, 22)
+        controller.closePicker()
+
+        controller.openPicker()
+
+        assertEquals(ActiveScreen.Reader(PickerState.Books), controller.ready().activeScreen)
+        assertEquals(1, controller.ready().reader.book.id)
+        assertEquals(1, controller.ready().reader.chapterNumber)
     }
 
     @Test
@@ -479,7 +563,7 @@ class AppStateControllerTest {
         controller.openPicker()
         controller.selectBook(1)
         assertEquals(
-            ActiveScreen.Reader(PickerState.Chapters(testBooks()[0], listOf(1, 2))),
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[0], listOf(1, 2), 1, listOf(1, 2))),
             controller.ready().activeScreen,
         )
 
@@ -500,7 +584,7 @@ class AppStateControllerTest {
         controller.selectBook(66)
 
         assertEquals(
-            ActiveScreen.Reader(PickerState.Chapters(testBooks()[2], listOf(21, 22))),
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[2], listOf(21, 22), 21, listOf(1))),
             controller.ready().activeScreen,
         )
     }

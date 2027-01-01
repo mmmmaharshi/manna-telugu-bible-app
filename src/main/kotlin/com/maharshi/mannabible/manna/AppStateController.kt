@@ -64,8 +64,17 @@ class AppStateController(
         val ready = currentReady() ?: return
         val book = books.find { it.id == bookId } ?: return
         val chapterNumbers = bibleTextSource.chapters(book.id).map { it.number }
+        if (chapterNumbers.isEmpty()) return
+        val selectedChapter = if (book.id == ready.reader.book.id && ready.reader.chapterNumber in chapterNumbers) {
+            ready.reader.chapterNumber
+        } else {
+            chapterNumbers.first()
+        }
+        val verseNumbers = bibleTextSource.verses(book.id, selectedChapter).map { it.number }
         stateMachine.process(
-            MannaEvent.BookSelected(ChapterPickerSelection(book, chapterNumbers)),
+            MannaEvent.BookSelected(
+                ChapterPickerSelection(book, chapterNumbers, selectedChapter, verseNumbers),
+            ),
         )
         publishScreen(ready)
     }
@@ -77,6 +86,36 @@ class AppStateController(
         val selection = state.data
         if (chapterNumber !in selection.chapterNumbers) return
         openChapter(ChapterDestination(selection.book, chapterNumber), anchor = 1)
+    }
+
+    suspend fun browseChapter(bookId: Int, chapterNumber: Int) {
+        val ready = currentReady() ?: return
+        val state = stateMachine.activeState
+        if (state !is MannaState.BookPicker && state !is ChapterPickerState) return
+        val book = books.find { it.id == bookId } ?: return
+        val chapterNumbers = if (state is ChapterPickerState && state.data.book.id == book.id) {
+            state.data.chapterNumbers
+        } else {
+            bibleTextSource.chapters(book.id).map { it.number }
+        }
+        if (chapterNumber !in chapterNumbers) return
+        val verseNumbers = bibleTextSource.verses(book.id, chapterNumber).map { it.number }
+        stateMachine.process(
+            MannaEvent.ChapterBrowsed(
+                ChapterPickerSelection(book, chapterNumbers, chapterNumber, verseNumbers),
+            ),
+        )
+        publishScreen(ready)
+    }
+
+    suspend fun selectVerse(bookId: Int, chapterNumber: Int, verseNumber: Int) {
+        currentReady() ?: return
+        val state = stateMachine.activeState
+        if (state !is MannaState.BookPicker && state !is ChapterPickerState) return
+        val book = books.find { it.id == bookId } ?: return
+        val reference = VerseReference(bookId, chapterNumber, verseNumber)
+        if (bibleTextSource.verse(reference) == null) return
+        openChapter(ChapterDestination(book, chapterNumber), anchor = verseNumber)
     }
 
     fun openHighlightsScreen() {
@@ -276,6 +315,7 @@ class AppStateController(
             reader = ReaderState(
                 book = book,
                 chapterNumber = chapterNumber,
+                chapterNumbers = chapters.map { it.number },
                 verses = verses,
                 verseAnchor = anchor,
                 scrollRequestId = scrollRequestId,

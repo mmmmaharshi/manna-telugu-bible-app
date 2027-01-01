@@ -125,10 +125,15 @@ private fun ReadyContent(
                 PickerSheet(
                     picker = picker,
                     books = ready.books,
-                    selectedBookId = ready.reader.book.id,
-                    selectedChapterNumber = ready.reader.chapterNumber,
+                    reader = ready.reader,
                     onSelectBook = { id -> scope.launch { controller.selectBook(id) } },
                     onSelectChapter = { number -> scope.launch { controller.selectChapter(number) } },
+                    onBrowseChapter = { bookId, chapter ->
+                        scope.launch { controller.browseChapter(bookId, chapter) }
+                    },
+                    onSelectVerse = { bookId, chapter, verse ->
+                        scope.launch { controller.selectVerse(bookId, chapter, verse) }
+                    },
                     onBackToBooks = controller::openPicker,
                     onDismiss = controller::closePicker,
                 )
