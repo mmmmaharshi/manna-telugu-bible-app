@@ -45,22 +45,25 @@ The APK is in `build/outputs/apk/debug/`.
 
 ## Bible dataset
 
-The app bundles the Telugu Bible from
-[godlytalias/Bible-Database](https://github.com/godlytalias/Bible-Database) (`Telugu/bible.json`
+The app bundles the Telugu Bible SQLite database generated from
+[godlytalias/Bible-Database](https://github.com/godlytalias/Bible-Database) (`Telugu/holybible.db`
 and `Telugu/books.h`): 66 Books, 1,189 Chapters, and 31,102 Verses.
 
 The upstream data is derived from [Wordproject](http://wordproject.org) and is released under the
 GNU General Public License v3 (GPLv3). Copyright © 2015 Godly T.Alias. The upstream repository
-states GPLv3 and has no separate license file. The bundled asset is distributed under the same
+states GPLv3 and has no separate license file. The bundled database is distributed under the same
 license.
 
-Regenerate `src/main/assets/bible/telugu_bible.bin` with:
+Regenerate `src/main/assets/bible/telugu_bible.db` with:
 
 ```sh
-python3 tools/generate_bible_asset.py
+python3 tools/generate_bible_db.py
 ```
 
-The script reads the pinned upstream commit and writes a deterministic gzipped asset.
+The script reads the pinned upstream commit and writes a deterministic SQLite database with
+`books` and `verses` tables and the Room identity hash. The app uses Room with
+`createFromAsset` to copy the prepackaged database to its private databases directory on first open
+and reads it with SQL queries.
 
 ## Fonts
 

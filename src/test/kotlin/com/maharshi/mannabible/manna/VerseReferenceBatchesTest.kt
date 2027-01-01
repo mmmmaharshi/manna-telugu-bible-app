@@ -1,0 +1,18 @@
+package com.maharshi.mannabible.manna
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class VerseReferenceBatchesTest {
+    @Test
+    fun `batches stay below SQLite bind limit and preserve all references`() {
+        val references = (1..1000).map { VerseReference(1, 1, it) }
+
+        val batches = references.batchedForSqlite()
+
+        assertTrue(batches.all { batch -> batch.size * 3 <= SQLITE_MAX_BIND_PARAMETERS })
+        assertEquals(references, batches.flatten())
+        assertEquals(emptyList<VerseReference>(), emptyList<VerseReference>().batchedForSqlite().flatten())
+    }
+}
