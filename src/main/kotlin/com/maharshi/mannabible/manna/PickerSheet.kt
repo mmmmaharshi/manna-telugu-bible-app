@@ -223,7 +223,7 @@ private fun ThreeColumnPicker(
         ) {
             Column(
                 modifier = Modifier
-                    .weight(0.34f)
+                    .weight(0.56f)
                     .fillMaxHeight(),
             ) {
                 ColumnHeader("పుస్తకాలు")
@@ -246,7 +246,7 @@ private fun ThreeColumnPicker(
             VerticalDivider()
             Column(
                 modifier = Modifier
-                    .weight(0.20f)
+                    .weight(0.24f)
                     .fillMaxHeight(),
             ) {
                 ColumnHeader("అధ్యాయాలు")
@@ -272,7 +272,7 @@ private fun ThreeColumnPicker(
             VerticalDivider()
             Column(
                 modifier = Modifier
-                    .weight(0.46f)
+                    .weight(0.20f)
                     .fillMaxHeight(),
             ) {
                 ColumnHeader("వచనాలు")
