@@ -189,13 +189,6 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
-    "retrieving-developer-knowledge": {
-      "commit": "6b178b3d204f26def0ba36df99090e288b3ed469",
-      "computedHash": "130d137cbead1ad770672289ad36e033ddf71889f8284aa6a1497033fcf0bb16",
-      "skillPath": "skills/developers/retrieving-developer-knowledge/SKILL.md",
-      "source": "google/skills",
-      "sourceType": "github"
-    },
     "retro": {
       "commit": "558baad362af1352fb24c7998d758ba15ed8d581",
       "computedHash": "b8a9784599cae6ee8fcb214ae02ed857a1b36503ea1bc82bbe9fd8c149a87aaf",
