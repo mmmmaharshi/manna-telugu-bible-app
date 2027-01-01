@@ -103,7 +103,7 @@ class AppStateControllerTest {
     }
 
     @Test
-    fun `picker opens selects book and chapter and closes`() = runBlocking {
+    fun `picker opens browses chapter and closes`() = runBlocking {
         val controller = startedController()
 
         controller.openPicker()
@@ -115,7 +115,8 @@ class AppStateControllerTest {
             controller.ready().activeScreen,
         )
 
-        controller.selectChapter(2)
+        controller.browseChapter(1, 2)
+        controller.selectVerse(1, 2, 1)
         val ready = controller.ready()
         assertEquals(1, ready.reader.book.id)
         assertEquals(2, ready.reader.chapterNumber)
@@ -227,7 +228,8 @@ class AppStateControllerTest {
         controller.updateVerseAnchor(2)
         controller.openPicker()
         controller.selectBook(1)
-        controller.selectChapter(1)
+        controller.browseChapter(1, 1)
+        controller.selectVerse(1, 1, 1)
 
         val reader = controller.ready().reader
         assertEquals(1, reader.verseAnchor)
@@ -270,9 +272,7 @@ class AppStateControllerTest {
     @Test
     fun `highlights screen opens empty and closing keeps reader state`() = runBlocking {
         val controller = startedController()
-        controller.openPicker()
-        controller.selectBook(66)
-        controller.selectChapter(22)
+        controller.openChapterAt(66, 22)
         controller.updateVerseAnchor(2)
 
         controller.openHighlightsScreen()
@@ -296,13 +296,9 @@ class AppStateControllerTest {
         val controller = startedController()
 
         controller.toggleHighlight(2)
-        controller.openPicker()
-        controller.selectBook(66)
-        controller.selectChapter(22)
+        controller.openChapterAt(66, 22)
         controller.toggleHighlight(1)
-        controller.openPicker()
-        controller.selectBook(2)
-        controller.selectChapter(1)
+        controller.openChapterAt(2, 1)
         controller.toggleHighlight(1)
 
         controller.openHighlightsScreen()
@@ -368,13 +364,9 @@ class AppStateControllerTest {
     fun `jumping from a listed highlight opens its chapter at the verse anchor`() = runBlocking {
         val storage = FakeLocalStorage()
         val controller = startedController(storage = storage)
-        controller.openPicker()
-        controller.selectBook(66)
-        controller.selectChapter(22)
+        controller.openChapterAt(66, 22)
         controller.toggleHighlight(2)
-        controller.openPicker()
-        controller.selectBook(1)
-        controller.selectChapter(1)
+        controller.openChapterAt(1, 1)
         controller.openHighlightsScreen()
         val row = controller.ready().highlights.single()
 
@@ -429,9 +421,7 @@ class AppStateControllerTest {
     @Test
     fun `settings tab opens and returns to reader keeping state`() = runBlocking {
         val controller = startedController()
-        controller.openPicker()
-        controller.selectBook(66)
-        controller.selectChapter(22)
+        controller.openChapterAt(66, 22)
         controller.updateVerseAnchor(2)
         controller.toggleHighlight(1)
 
@@ -539,21 +529,23 @@ class AppStateControllerTest {
         assertEquals(ActiveScreen.Reader(), controller.ready().activeScreen)
 
         controller.openPicker()
-        controller.selectChapter(2)
+        controller.browseChapter(1, 99)
         assertEquals(ActiveScreen.Reader(PickerState.Books), controller.ready().activeScreen)
 
         controller.openHighlightsScreen()
         controller.openPicker()
         controller.closePicker()
         controller.selectBook(66)
-        controller.selectChapter(1)
+        controller.browseChapter(1, 1)
+        controller.selectVerse(1, 1, 1)
         assertEquals(ActiveScreen.Highlights, controller.ready().activeScreen)
 
         controller.openSettingsScreen()
         controller.openPicker()
         controller.closePicker()
         controller.selectBook(66)
-        controller.selectChapter(1)
+        controller.browseChapter(1, 1)
+        controller.selectVerse(1, 1, 1)
         assertEquals(ActiveScreen.Settings, controller.ready().activeScreen)
     }
 
@@ -605,6 +597,13 @@ class AppStateControllerTest {
     ): AppStateController = AppStateController(source, storage).also { it.start() }
 
     private fun AppStateController.ready(): AppState.Ready = state.value as AppState.Ready
+}
+
+private suspend fun AppStateController.openChapterAt(bookId: Int, chapter: Int) {
+    openPicker()
+    selectBook(bookId)
+    browseChapter(bookId, chapter)
+    selectVerse(bookId, chapter, 1)
 }
 
 class FakeLocalStorage : LocalStorage {

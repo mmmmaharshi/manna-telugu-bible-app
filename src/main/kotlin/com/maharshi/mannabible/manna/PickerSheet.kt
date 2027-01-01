@@ -1,11 +1,9 @@
 package com.maharshi.mannabible.manna
 
-import android.content.res.Configuration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,9 +14,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -28,14 +23,12 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -50,25 +43,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.maharshi.mannabible.teluguBody
 import com.maharshi.mannabible.teluguTitle
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
-import io.github.hlcaptain.symbols.material.rounded.vectors.ArrowBack
 import io.github.hlcaptain.symbols.material.rounded.vectors.Check
 import kotlinx.coroutines.launch
-
-private const val WIDE_PICKER_MIN_WIDTH_DP = 600f
-
-internal fun useThreeColumnPicker(widthDp: Float, isLandscape: Boolean): Boolean =
-    isLandscape || widthDp >= WIDE_PICKER_MIN_WIDTH_DP
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,10 +62,8 @@ fun PickerSheet(
     books: List<Book>,
     reader: ReaderState,
     onSelectBook: (Int) -> Unit,
-    onSelectChapter: (Int) -> Unit,
     onBrowseChapter: (Int, Int) -> Unit,
     onSelectVerse: (Int, Int, Int) -> Unit,
-    onBackToBooks: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberBottomSheetState(
@@ -93,45 +76,16 @@ fun PickerSheet(
         modifier = Modifier.imePadding(),
         sheetState = sheetState,
     ) {
-        BoxWithConstraints(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight(),
-        ) {
-            val wide = useThreeColumnPicker(
-                widthDp = maxWidth.value,
-                isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE,
-            )
-            if (wide) {
-                ThreeColumnPicker(
-                    picker = picker,
-                    books = books,
-                    reader = reader,
-                    testament = testament,
-                    onTestamentChange = { testament = it },
-                    onSelectBook = onSelectBook,
-                    onBrowseChapter = onBrowseChapter,
-                    onSelectVerse = onSelectVerse,
-                )
-            } else {
-                when (picker) {
-                    PickerState.Books -> BookList(
-                        entries = books.map { PickerEntry(it.id, it.name) },
-                        selectedId = reader.book.id,
-                        testament = testament,
-                        onTestamentChange = { testament = it },
-                        onSelect = onSelectBook,
-                    )
-                    is PickerState.Chapters -> ChapterGrid(
-                        bookName = picker.book.name,
-                        chapterNumbers = picker.chapterNumbers,
-                        selectedChapter = reader.chapterNumber.takeIf { picker.book.id == reader.book.id },
-                        onBack = onBackToBooks,
-                        onSelect = onSelectChapter,
-                    )
-                }
-            }
-        }
+        ThreeColumnPicker(
+            picker = picker,
+            books = books,
+            reader = reader,
+            testament = testament,
+            onTestamentChange = { testament = it },
+            onSelectBook = onSelectBook,
+            onBrowseChapter = onBrowseChapter,
+            onSelectVerse = onSelectVerse,
+        )
     }
 }
 
@@ -259,7 +213,6 @@ private fun ThreeColumnPicker(
         PickerHeader(
             heading = "బైబిల్ సూచిక",
             subtitle = "పుస్తకం, అధ్యాయం, వచనం ఎంచుకోండి",
-            headingTelugu = true,
         )
         TestamentFilterRow(testament = testament, onTestamentChange = onTestamentChange)
         HorizontalDivider()
@@ -343,60 +296,6 @@ private fun ThreeColumnPicker(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun BookList(
-    entries: List<PickerEntry>,
-    selectedId: Int?,
-    testament: TestamentFilter,
-    onTestamentChange: (TestamentFilter) -> Unit,
-    onSelect: (Int) -> Unit,
-) {
-    val visibleEntries = remember(entries, testament) {
-        entries.filter { testament.includes(it.id) }
-    }
-    val initialIndex = if (selectedId == null) {
-        0
-    } else {
-        visibleEntries.indexOfFirst { it.id == selectedId }.coerceAtLeast(0)
-    }
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
-    var lastFilter by rememberSaveable { mutableStateOf(testament) }
-    LaunchedEffect(testament) {
-        if (lastFilter != testament) {
-            val selectedIndex = selectedId
-                ?.let { id -> visibleEntries.indexOfFirst { it.id == id } }
-                ?.coerceAtLeast(0)
-            listState.scrollToItem(selectedIndex ?: 0)
-            lastFilter = testament
-        }
-    }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .fillMaxHeight(),
-    ) {
-        PickerHeader(heading = "పుస్తకాలు", subtitle = "పుస్తకాన్ని ఎంచుకోండి", headingTelugu = true)
-        TestamentFilterRow(testament = testament, onTestamentChange = onTestamentChange)
-        HorizontalDivider()
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            contentPadding = PaddingValues(vertical = 8.dp),
-        ) {
-            items(visibleEntries, key = { it.id }) { entry ->
-                BookRow(
-                    entry = entry,
-                    selected = entry.id == selectedId,
-                    onClick = { onSelect(entry.id) },
-                )
-            }
-        }
-    }
-}
-
 @Composable
 private fun TestamentFilterRow(
     testament: TestamentFilter,
@@ -433,7 +332,7 @@ private fun BookRow(
     onClick: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    val entryStyle = MaterialTheme.typography.bodyLarge.teluguBody()
+    val entryStyle = MaterialTheme.typography.bodyMedium
     val contentColor = if (selected) {
         MaterialTheme.colorScheme.onSecondaryContainer
     } else {
@@ -454,6 +353,7 @@ private fun BookRow(
                     onClick()
                 },
             ),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
         colors = if (selected) {
             ListItemDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -467,7 +367,7 @@ private fun BookRow(
                 style = MaterialTheme.typography.labelLarge,
                 color = leadingColor,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(min = 32.dp),
+                modifier = Modifier.widthIn(min = 20.dp),
             )
         },
         content = {
@@ -477,14 +377,16 @@ private fun BookRow(
                 color = contentColor,
             )
         },
-        trailingContent = {
-            if (selected) {
+        trailingContent = if (selected) {
+            {
                 Icon(
                     imageVector = Icons.Rounded.Filled.Check,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
+        } else {
+            null
         },
     )
 }
@@ -532,59 +434,9 @@ private fun ColumnHeader(label: String) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .padding(horizontal = 4.dp, vertical = 8.dp)
             .semantics { heading() },
     )
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun ChapterGrid(
-    bookName: String,
-    chapterNumbers: List<Int>,
-    selectedChapter: Int?,
-    onBack: () -> Unit,
-    onSelect: (Int) -> Unit,
-) {
-    val haptic = LocalHapticFeedback.current
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .fillMaxHeight(),
-    ) {
-        PickerHeader(
-            heading = bookName,
-            subtitle = "అధ్యాయాన్ని ఎంచుకోండి",
-            headingTelugu = true,
-            onBack = onBack,
-        )
-        HorizontalDivider()
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 64.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            contentPadding = PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            gridItems(chapterNumbers, key = { it }) { chapter ->
-                ToggleButton(
-                    checked = chapter == selectedChapter,
-                    onCheckedChange = {
-                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                        onSelect(chapter)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp),
-                    contentPadding = PaddingValues(0.dp),
-                ) {
-                    Text(chapter.toString())
-                }
-            }
-        }
-    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -592,28 +444,14 @@ private fun ChapterGrid(
 private fun PickerHeader(
     heading: String,
     subtitle: String,
-    headingTelugu: Boolean,
-    onBack: (() -> Unit)? = null,
 ) {
-    val headingStyle = if (headingTelugu) {
-        MaterialTheme.typography.headlineSmallEmphasized.teluguTitle()
-    } else {
-        MaterialTheme.typography.headlineSmallEmphasized
-    }
+    val headingStyle = MaterialTheme.typography.headlineSmallEmphasized.teluguTitle()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = if (onBack == null) 24.dp else 8.dp, vertical = 8.dp),
+            .padding(horizontal = 24.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (onBack != null) {
-            IconButton(onClick = onBack) {
-                Icon(
-                    imageVector = Icons.Rounded.ArrowBack,
-                    contentDescription = "పుస్తకాల జాబితాకు తిరిగి వెళ్లండి",
-                )
-            }
-        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = heading,

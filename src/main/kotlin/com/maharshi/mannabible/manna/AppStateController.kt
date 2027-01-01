@@ -79,15 +79,6 @@ class AppStateController(
         publishScreen(ready)
     }
 
-    suspend fun selectChapter(chapterNumber: Int) {
-        currentReady() ?: return
-        val state = stateMachine.activeState
-        if (state !is ChapterPickerState) return
-        val selection = state.data
-        if (chapterNumber !in selection.chapterNumbers) return
-        openChapter(ChapterDestination(selection.book, chapterNumber), anchor = 1)
-    }
-
     suspend fun browseChapter(bookId: Int, chapterNumber: Int) {
         val ready = currentReady() ?: return
         val state = stateMachine.activeState
