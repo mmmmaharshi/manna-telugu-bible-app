@@ -61,7 +61,8 @@ python3 tools/generate_bible_db.py
 ```
 
 The script reads the pinned upstream commit and writes a deterministic SQLite database with
-`books` and `verses` tables. The app copies it to its private databases directory on first launch
+`books` and `verses` tables and the Room identity hash. The app uses Room with
+`createFromAsset` to copy the prepackaged database to its private databases directory on first open
 and reads it with SQL queries.
 
 ## Fonts

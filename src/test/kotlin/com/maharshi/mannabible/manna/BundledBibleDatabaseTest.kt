@@ -31,6 +31,7 @@ class BundledBibleDatabaseTest {
         val script = File("tools/generate_bible_db.py").readText()
         val scriptVersion = Regex("""DATABASE_VERSION = (\d+)""").find(script)?.groupValues?.get(1)
         assertEquals(BundledBibleDatabase.DATABASE_VERSION.toString(), scriptVersion)
+        val scriptHash = Regex("""ROOM_IDENTITY_HASH = "([^"]+)"""").find(script)?.groupValues?.get(1)
 
         connection.createStatement().use { statement ->
             statement.executeQuery("PRAGMA user_version").use { result ->
@@ -43,7 +44,13 @@ class BundledBibleDatabaseTest {
                 val tables = buildList {
                     while (result.next()) add(result.getString(1))
                 }
-                assertEquals(listOf("books", "verses"), tables)
+                assertEquals(listOf("books", "room_master_table", "verses"), tables)
+            }
+            statement.executeQuery(
+                "SELECT identity_hash FROM room_master_table WHERE id = 42",
+            ).use { result ->
+                assertTrue(result.next())
+                assertEquals(scriptHash, result.getString(1))
             }
         }
     }
