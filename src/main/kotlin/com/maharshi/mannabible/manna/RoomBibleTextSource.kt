@@ -1,7 +1,9 @@
 package com.maharshi.mannabible.manna
 
 import android.content.Context
+import android.database.sqlite.SQLiteCantOpenDatabaseException
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.database.sqlite.SQLiteException
 import java.io.File
 
@@ -9,8 +11,11 @@ class RoomBibleTextSource(
     context: Context,
 ) : BibleTextSource {
     private val appContext = context.applicationContext
-    private val databaseLock = Any()
-    private var database: BibleDatabase? = null
+    private val database = DatabaseRecovery(
+        open = ::openDatabase,
+        close = { runCatching { it.close() } },
+        delete = { appContext.deleteDatabase(BundledBibleDatabase.DATABASE_NAME) },
+    )
 
     override suspend fun books(): List<Book> = query { dao ->
         dao.books().map { Book(it.id, it.name) }
@@ -41,55 +46,45 @@ class RoomBibleTextSource(
     }
 
     private suspend fun <T> query(block: suspend (BibleDao) -> T): T {
-        val current = currentDatabase()
+        val current = database.current()
         return try {
             block(current.bibleDao())
-        } catch (_: SQLiteException) {
-            resetDatabase(current)
-            block(currentDatabase().bibleDao())
-        }
-    }
-
-    private fun currentDatabase(): BibleDatabase =
-        database ?: synchronized(databaseLock) {
-            database ?: openDatabase().also { database = it }
-        }
-
-    private fun resetDatabase(broken: BibleDatabase) {
-        synchronized(databaseLock) {
-            if (database === broken) database = null
-            runCatching { broken.close() }
-            appContext.deleteDatabase(BundledBibleDatabase.DATABASE_NAME)
+        } catch (error: SQLiteException) {
+            if (!error.isRecoverableCorruption()) throw error
+            database.reset(current)
+            block(database.current().bibleDao())
         }
     }
 
     private fun openDatabase(): BibleDatabase {
         val databaseFile = appContext.getDatabasePath(BundledBibleDatabase.DATABASE_NAME)
-        if (databaseFile.exists() && !isValidDatabase(databaseFile)) {
+        if (databaseFile.exists() && !isUsableCopiedDatabase(databaseFile)) {
             appContext.deleteDatabase(BundledBibleDatabase.DATABASE_NAME)
         }
+        var attempted: BibleDatabase? = null
         return try {
-            BibleDatabase.create(appContext).also { it.openHelper.writableDatabase }
+            BibleDatabase.create(appContext).also { database ->
+                attempted = database
+                database.openHelper.writableDatabase
+            }
         } catch (_: Exception) {
+            runCatching { attempted?.close() }
             appContext.deleteDatabase(BundledBibleDatabase.DATABASE_NAME)
             BibleDatabase.create(appContext).also { it.openHelper.writableDatabase }
         }
     }
 }
 
-private fun isValidDatabase(file: File): Boolean =
-    runCatching {
-        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { database ->
-            database.version == BundledBibleDatabase.DATABASE_VERSION &&
-                database.isHealthy() &&
-                database.rawQuery("SELECT COUNT(*) FROM books", null).use { cursor ->
-                    cursor.moveToFirst() && cursor.getInt(0) == 66
-                }
-        }
-    }.getOrDefault(false)
-
-private fun SQLiteDatabase.isHealthy(): Boolean =
-    rawQuery("PRAGMA quick_check", null).use { cursor ->
-        cursor.moveToFirst() && cursor.getString(0) == "ok"
+private fun isUsableCopiedDatabase(file: File): Boolean = runCatching {
+    SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READONLY).use { database ->
+        database.version == BundledBibleDatabase.DATABASE_VERSION &&
+            database.hasRow("SELECT 1 FROM books LIMIT 1") &&
+            database.hasRow("SELECT 1 FROM verses LIMIT 1")
     }
+}.getOrDefault(false)
 
+private fun SQLiteDatabase.hasRow(sql: String): Boolean =
+    rawQuery(sql, null).use { it.moveToFirst() }
+
+private fun SQLiteException.isRecoverableCorruption(): Boolean =
+    this is SQLiteDatabaseCorruptException || this is SQLiteCantOpenDatabaseException

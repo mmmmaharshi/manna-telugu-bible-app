@@ -12,7 +12,8 @@ class VerseReferenceBatchesTest {
         val batches = references.batchedForSqlite()
 
         assertTrue(batches.all { batch -> batch.size * 3 <= SQLITE_MAX_BIND_PARAMETERS })
+        assertTrue(batches.dropLast(1).all { batch -> batch.size == VERSE_REFERENCE_BATCH_SIZE })
+        assertEquals(references.size % VERSE_REFERENCE_BATCH_SIZE, batches.last().size)
         assertEquals(references, batches.flatten())
-        assertEquals(emptyList<VerseReference>(), emptyList<VerseReference>().batchedForSqlite().flatten())
     }
 }

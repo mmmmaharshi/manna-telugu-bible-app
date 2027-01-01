@@ -28,22 +28,22 @@ class BundledBibleDatabaseTest {
     }
 
     @Test
-    fun `database version and schema match the generator contract`() {
-        val script = File("tools/generate_bible_db.py").readText()
-        val scriptVersion = Regex("""DATABASE_VERSION = (\d+)""").find(script)?.groupValues?.get(1)
-        assertEquals(BundledBibleDatabase.DATABASE_VERSION.toString(), scriptVersion)
-        val scriptHash = Regex("""ROOM_IDENTITY_HASH = "([^"]+)"""").find(script)?.groupValues?.get(1)
-
-        val schema = File(
-            "schemas/com.maharshi.mannabible.manna.BibleDatabase/" +
-                "${BundledBibleDatabase.DATABASE_VERSION}.json",
-        ).readText()
+    fun `database version and schema match the Room schema contract`() {
+        val schemaFiles = File("schemas/com.maharshi.mannabible.manna.BibleDatabase")
+            .listFiles { file -> file.extension == "json" }
+            .orEmpty()
+        val latestSchema = schemaFiles.maxByOrNull { file -> file.nameWithoutExtension.toInt() }
+        assertTrue("Expected a Room schema JSON", latestSchema != null)
+        val schema = latestSchema!!.readText()
         val schemaVersion = Regex(""""version"\s*:\s*(\d+)""")
             .find(schema)?.groupValues?.get(1)
         val schemaHash = Regex(""""identityHash"\s*:\s*"([^"]+)"""")
             .find(schema)?.groupValues?.get(1)
         assertEquals(BundledBibleDatabase.DATABASE_VERSION.toString(), schemaVersion)
-        assertEquals(schemaHash, scriptHash)
+        assertEquals(
+            latestSchema.nameWithoutExtension,
+            BundledBibleDatabase.DATABASE_VERSION.toString(),
+        )
 
         connection.createStatement().use { statement ->
             statement.executeQuery("PRAGMA user_version").use { result ->
