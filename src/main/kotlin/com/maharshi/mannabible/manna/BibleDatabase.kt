@@ -5,6 +5,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RawQuery
@@ -19,7 +20,19 @@ data class BibleBookEntity(
     val name: String,
 )
 
-@Entity(tableName = "verses", primaryKeys = ["book_id", "chapter", "verse"])
+@Entity(
+    tableName = "verses",
+    primaryKeys = ["book_id", "chapter", "verse"],
+    foreignKeys = [
+        ForeignKey(
+            entity = BibleBookEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["book_id"],
+            onDelete = ForeignKey.RESTRICT,
+            onUpdate = ForeignKey.NO_ACTION,
+        ),
+    ],
+)
 data class BibleVerseEntity(
     @ColumnInfo(name = "book_id") val bookId: Int,
     val chapter: Int,

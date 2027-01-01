@@ -67,6 +67,22 @@ class BundledBibleDatabaseTest {
     }
 
     @Test
+    fun `schema enforces foreign key and check constraints and passes integrity checks`() {
+        val tableSql = query(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name IN ('books', 'verses')",
+        ) { row -> row.getString(1) }.joinToString("\n")
+        assertTrue(tableSql.contains("FOREIGN KEY(book_id) REFERENCES books(id)"))
+        assertTrue(tableSql.contains("ON DELETE RESTRICT"))
+        assertTrue(tableSql.contains("CHECK (id BETWEEN 1 AND 66)"))
+        assertTrue(tableSql.contains("CHECK (chapter >= 1)"))
+        assertTrue(tableSql.contains("CHECK (verse >= 1)"))
+        assertTrue(tableSql.contains("CHECK (length(trim(text)) > 0)"))
+
+        assertEquals(0, query("PRAGMA foreign_key_check") { 1 }.size)
+        assertEquals("ok", query("PRAGMA integrity_check") { row -> row.getString(1) }.single())
+    }
+
+    @Test
     fun `bundled database contains the whole Bible in canonical order`() {
         val books = query("SELECT id, name FROM books ORDER BY id") { row ->
             Book(row.getInt(1), row.getString(2))
