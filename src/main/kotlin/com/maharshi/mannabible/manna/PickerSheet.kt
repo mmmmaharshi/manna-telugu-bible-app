@@ -50,9 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.maharshi.mannabible.teluguTitle
-import io.github.hlcaptain.symbols.material.Filled
-import io.github.hlcaptain.symbols.material.Icons
-import io.github.hlcaptain.symbols.material.rounded.vectors.Check
+import com.maharshi.mannabible.teluguVerse
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,6 +90,7 @@ fun PickerSheet(
 private data class PickerEntry(val id: Int, val label: String)
 
 private val PickerRowHeight = 56.dp
+private const val PICKER_ROW_FONT_SIZE = 18f
 
 internal data class PickerColumns(
     val book: Book,
@@ -225,7 +224,7 @@ private fun ThreeColumnPicker(
         ) {
             Column(
                 modifier = Modifier
-                    .weight(0.56f)
+                    .weight(0.62f)
                     .fillMaxHeight(),
             ) {
                 ColumnHeader("పుస్తకాలు")
@@ -248,7 +247,7 @@ private fun ThreeColumnPicker(
             VerticalDivider()
             Column(
                 modifier = Modifier
-                    .weight(0.24f)
+                    .weight(0.22f)
                     .fillMaxHeight(),
             ) {
                 ColumnHeader("అధ్యాయాలు")
@@ -274,7 +273,7 @@ private fun ThreeColumnPicker(
             VerticalDivider()
             Column(
                 modifier = Modifier
-                    .weight(0.20f)
+                    .weight(0.16f)
                     .fillMaxHeight(),
             ) {
                 ColumnHeader("వచనాలు")
@@ -334,7 +333,7 @@ private fun BookRow(
     onClick: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    val entryStyle = MaterialTheme.typography.bodyMedium
+    val entryStyle = MaterialTheme.typography.bodyLarge.teluguVerse(PICKER_ROW_FONT_SIZE)
     val contentColor = if (selected) {
         MaterialTheme.colorScheme.onSecondaryContainer
     } else {
@@ -382,17 +381,6 @@ private fun BookRow(
                 overflow = TextOverflow.Ellipsis,
             )
         },
-        trailingContent = if (selected) {
-            {
-                Icon(
-                    imageVector = Icons.Rounded.Filled.Check,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-            }
-        } else {
-            null
-        },
     )
 }
 
@@ -421,7 +409,7 @@ private fun NumberRow(
     ) {
         Text(
             text = number.toString(),
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyLarge.teluguVerse(PICKER_ROW_FONT_SIZE),
             color = if (selected) {
                 MaterialTheme.colorScheme.onSecondaryContainer
             } else {
