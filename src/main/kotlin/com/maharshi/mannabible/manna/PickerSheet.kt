@@ -90,7 +90,7 @@ fun PickerSheet(
 private data class PickerEntry(val id: Int, val label: String)
 
 private val PickerRowHeight = 56.dp
-private const val PICKER_ROW_FONT_SIZE = 18f
+private const val PICKER_ROW_FONT_SIZE = 16f
 
 internal data class PickerColumns(
     val book: Book,
