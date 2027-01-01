@@ -16,5 +16,6 @@
 - Never push commits or branches, or open, update, or merge pull requests without explicit user consent.
 - Use `ast-grep` for syntax and structure searches; use text search only when the user asks for plain text.
 - Follow [coding-standards](.agents/skills/coding-standards/SKILL.md) on every code change.
+- Before every commit, run a coding-standards audit against `.agents/skills/coding-standards/SKILL.md` and fix any findings.
 - Use the `cyclomatic-complexity` skill on every code change.
 - Apply the `plain-language` skill to every reply.
