@@ -12,6 +12,7 @@
 
 ## Working rules
 
+- Never push commits or branches, or open, update, or merge pull requests without explicit user consent.
 - Use `ast-grep` for syntax and structure searches; use text search only when the user asks for plain text.
 - Follow [coding-standards](.agents/skills/coding-standards/SKILL.md) on every code change.
 - Use the `cyclomatic-complexity` skill on every code change.
