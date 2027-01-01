@@ -6,7 +6,7 @@
         android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="Manna Telugu"
+        android:label="Holy Manna - Offline Telugu Bible"
         android:theme="@style/Theme.Manna">
         <activity
             android:name=".MainActivity"
