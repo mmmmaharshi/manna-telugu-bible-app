@@ -10,6 +10,7 @@ import java.io.File
 import java.sql.Connection
 import java.sql.DriverManager
 import java.sql.ResultSet
+import java.sql.SQLException
 
 class BundledBibleDatabaseTest {
     private lateinit var databaseFile: File
@@ -80,6 +81,43 @@ class BundledBibleDatabaseTest {
 
         assertEquals(0, query("PRAGMA foreign_key_check") { 1 }.size)
         assertEquals("ok", query("PRAGMA integrity_check") { row -> row.getString(1) }.single())
+    }
+
+    @Test
+    fun `schema accepts valid rows and rejects invalid values, duplicates, and parent deletes`() {
+        val scratchFile = File.createTempFile("manna-bible-constraints", ".db")
+        try {
+            File("src/main/assets", BundledBibleDatabase.ASSET_PATH).copyTo(scratchFile, overwrite = true)
+            DriverManager.getConnection("jdbc:sqlite:${scratchFile.absolutePath}").use { db ->
+                db.createStatement().use { statement ->
+                    statement.execute("PRAGMA foreign_keys = ON")
+                    statement.executeUpdate(
+                        "INSERT INTO verses(book_id, chapter, verse, text) VALUES (66, 22, 22, 'valid')",
+                    )
+                    statement.executeUpdate(
+                        "DELETE FROM verses WHERE book_id = 66 AND chapter = 22 AND verse = 22",
+                    )
+                }
+
+                assertRejected(db, "INSERT INTO verses(book_id, chapter, verse, text) VALUES (1, 1, 1, '')")
+                assertRejected(db, "INSERT INTO verses(book_id, chapter, verse, text) VALUES (1, 0, 1, 'x')")
+                assertRejected(db, "INSERT INTO verses(book_id, chapter, verse, text) VALUES (67, 1, 1, 'x')")
+                assertRejected(db, "INSERT INTO books(id, name) VALUES (67, 'x')")
+                assertRejected(db, "DELETE FROM books WHERE id = 1")
+            }
+        } finally {
+            scratchFile.delete()
+        }
+    }
+
+    private fun assertRejected(db: Connection, sql: String) {
+        val failed = try {
+            db.createStatement().use { it.executeUpdate(sql) }
+            false
+        } catch (_: SQLException) {
+            true
+        }
+        assertTrue("Expected SQL to be rejected: $sql", failed)
     }
 
     @Test
