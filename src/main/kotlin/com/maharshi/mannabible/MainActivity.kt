@@ -91,6 +91,7 @@ private fun ReadyContent(
     darkTheme: Boolean,
     verseFontSize: Float,
 ) {
+    val scope = rememberCoroutineScope()
     val screen = ready.activeScreen
     BackHandler(enabled = screen != ActiveScreen.Reader()) {
         when (screen) {
@@ -113,10 +114,10 @@ private fun ReadyContent(
             ReaderScreen(
                 reader = ready.reader,
                 onOpenPicker = controller::openPicker,
-                onPreviousChapter = controller::previousChapter,
-                onNextChapter = controller::nextChapter,
+                onPreviousChapter = { scope.launch { controller.previousChapter() } },
+                onNextChapter = { scope.launch { controller.nextChapter() } },
                 bottomBar = bottomBar,
-                onToggleHighlight = controller::toggleHighlight,
+                onToggleHighlight = { verse -> scope.launch { controller.toggleHighlight(verse) } },
                 onAnchorChanged = controller::updateVerseAnchor,
                 verseFontSize = verseFontSize,
             )
@@ -124,11 +125,14 @@ private fun ReadyContent(
                 PickerSheet(
                     picker = picker,
                     books = ready.books,
-                    selectedBookId = ready.reader.book.id,
-                    selectedChapterNumber = ready.reader.chapterNumber,
-                    onSelectBook = controller::selectBook,
-                    onSelectChapter = controller::selectChapter,
-                    onBackToBooks = controller::openPicker,
+                    reader = ready.reader,
+                    onSelectBook = { id -> scope.launch { controller.selectBook(id) } },
+                    onBrowseChapter = { bookId, chapter ->
+                        scope.launch { controller.browseChapter(bookId, chapter) }
+                    },
+                    onSelectVerse = { bookId, chapter, verse ->
+                        scope.launch { controller.selectVerse(bookId, chapter, verse) }
+                    },
                     onDismiss = controller::closePicker,
                 )
             }
@@ -136,9 +140,9 @@ private fun ReadyContent(
         is ActiveScreen.Highlights -> HighlightsScreen(
             highlights = ready.highlights,
             bottomBar = bottomBar,
-            onJump = controller::jumpToHighlight,
-            onRemove = controller::removeHighlight,
-            onRestore = controller::restoreHighlight,
+            onJump = { reference -> scope.launch { controller.jumpToHighlight(reference) } },
+            onRemove = { reference -> scope.launch { controller.removeHighlight(reference) } },
+            onRestore = { reference -> scope.launch { controller.restoreHighlight(reference) } },
         )
         ActiveScreen.Settings -> SettingsScreen(
             darkTheme = darkTheme,

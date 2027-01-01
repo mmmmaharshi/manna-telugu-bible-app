@@ -16,6 +16,7 @@ sealed interface AppState {
 data class ReaderState(
     val book: Book,
     val chapterNumber: Int,
+    val chapterNumbers: List<Int>,
     val verses: List<Verse>,
     val verseAnchor: Int,
     val scrollRequestId: Long,
@@ -44,5 +45,10 @@ sealed interface ActiveScreen {
 sealed interface PickerState {
     data object Books : PickerState
 
-    data class Chapters(val book: Book, val chapterNumbers: List<Int>) : PickerState
+    data class Chapters(
+        val book: Book,
+        val chapterNumbers: List<Int>,
+        val selectedChapter: Int,
+        val verseNumbers: List<Int>,
+    ) : PickerState
 }
