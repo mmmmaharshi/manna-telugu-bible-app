@@ -10,7 +10,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
-import io.github.hlcaptain.symbols.material.rounded.vectors.InkMarker
+import io.github.hlcaptain.symbols.material.rounded.vectors.Flare
 import io.github.hlcaptain.symbols.material.rounded.vectors.MenuBook
 import io.github.hlcaptain.symbols.material.rounded.vectors.Settings
 
@@ -55,9 +55,9 @@ fun MannaBottomBar(
             icon = {
                 Icon(
                     imageVector = if (activeScreen is ActiveScreen.Highlights) {
-                        Icons.Rounded.Filled.InkMarker
+                        Icons.Rounded.Filled.Flare
                     } else {
-                        Icons.Rounded.InkMarker
+                        Icons.Rounded.Flare
                     },
                     contentDescription = null,
                 )
