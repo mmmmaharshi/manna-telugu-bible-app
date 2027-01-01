@@ -5,3 +5,4 @@ local.properties
 .idea/
 *.iml
 design/
+node_modules/
