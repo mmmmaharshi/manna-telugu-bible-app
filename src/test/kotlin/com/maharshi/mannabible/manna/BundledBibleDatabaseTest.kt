@@ -33,6 +33,17 @@ class BundledBibleDatabaseTest {
         assertEquals(BundledBibleDatabase.DATABASE_VERSION.toString(), scriptVersion)
         val scriptHash = Regex("""ROOM_IDENTITY_HASH = "([^"]+)"""").find(script)?.groupValues?.get(1)
 
+        val schema = File(
+            "schemas/com.maharshi.mannabible.manna.BibleDatabase/" +
+                "${BundledBibleDatabase.DATABASE_VERSION}.json",
+        ).readText()
+        val schemaVersion = Regex(""""version"\s*:\s*(\d+)""")
+            .find(schema)?.groupValues?.get(1)
+        val schemaHash = Regex(""""identityHash"\s*:\s*"([^"]+)"""")
+            .find(schema)?.groupValues?.get(1)
+        assertEquals(BundledBibleDatabase.DATABASE_VERSION.toString(), schemaVersion)
+        assertEquals(schemaHash, scriptHash)
+
         connection.createStatement().use { statement ->
             statement.executeQuery("PRAGMA user_version").use { result ->
                 assertTrue(result.next())
@@ -50,7 +61,7 @@ class BundledBibleDatabaseTest {
                 "SELECT identity_hash FROM room_master_table WHERE id = 42",
             ).use { result ->
                 assertTrue(result.next())
-                assertEquals(scriptHash, result.getString(1))
+                assertEquals(schemaHash, result.getString(1))
             }
         }
     }

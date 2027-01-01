@@ -45,7 +45,7 @@ fun AboutScreen(
     val uriHandler = LocalUriHandler.current
     val openLink: (String) -> Unit = { url ->
         haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-        uriHandler.openUri(url)
+        runCatching { uriHandler.openUri(url) }
     }
     Scaffold(
         topBar = {

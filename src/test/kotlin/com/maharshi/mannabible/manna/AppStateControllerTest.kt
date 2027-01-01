@@ -574,7 +574,7 @@ class FakeBibleTextSource(
     var failNextBooks: Exception? = null
     var onBooks: (() -> Unit)? = null
 
-    override fun books(): List<Book> {
+    override suspend fun books(): List<Book> {
         onBooks?.invoke()
         failNextBooks?.let { error ->
             failNextBooks = null
@@ -583,12 +583,13 @@ class FakeBibleTextSource(
         return books
     }
 
-    override fun chapters(bookId: Int): List<Chapter> = chaptersByBook[bookId].orEmpty()
+    override suspend fun chapters(bookId: Int): List<Chapter> =
+        chaptersByBook[bookId].orEmpty()
 
-    override fun verses(bookId: Int, chapter: Int): List<Verse> =
+    override suspend fun verses(bookId: Int, chapter: Int): List<Verse> =
         versesByChapter[bookId to chapter].orEmpty()
 
-    override fun verse(reference: VerseReference): Verse? =
+    override suspend fun verse(reference: VerseReference): Verse? =
         verses(reference.bookId, reference.chapter).find { it.number == reference.verse }
 }
 
