@@ -52,8 +52,8 @@ import com.maharshi.mannabible.telugu
 import com.maharshi.mannabible.teluguBody
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
+import io.github.hlcaptain.symbols.material.rounded.vectors.Flare
 import io.github.hlcaptain.symbols.material.rounded.vectors.InkEraser
-import io.github.hlcaptain.symbols.material.rounded.vectors.InkMarker
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -173,7 +173,7 @@ private fun EmptyHighlights(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.secondaryContainer,
         ) {
             Icon(
-                imageVector = Icons.Rounded.Filled.InkMarker,
+                imageVector = Icons.Rounded.Filled.Flare,
                 contentDescription = null,
                 modifier = Modifier
                     .padding(28.dp)
@@ -237,7 +237,7 @@ private fun HighlightItem(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Filled.InkMarker,
+                            imageVector = Icons.Rounded.Filled.Flare,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(20.dp),
