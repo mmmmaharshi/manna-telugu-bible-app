@@ -47,24 +47,51 @@ def parse_bible_books(bible_json):
     return books
 
 
-def chapter_line(chapter):
-    verses = [entry["Verse"] for entry in chapter["Verse"]]
-    if any("\t" in text or "\n" in text or "\r" in text for text in verses):
-        raise ValueError("Verse text contains a line or field delimiter")
+# Pinned upstream data merges 2 Chronicles 35:27 into 35:26 with a stray marker
+# and leaves 35:27 blank. Split it back using the same upstream wording.
+KNOWN_UPSTREAM_TEXT_FIXES = {
+    (14, 35, 26): (
+        "యోషీయా చేసిన యితర కార్యములన్నిటిని గూర్చియు, యెహోవా ధర్మ శాస్త్రవిధుల "
+        "ననుసరించి అతడు చూపిన భయభక్తులను గూర్చియు."
+    ),
+    (14, 35, 27): (
+        "అతడు చేసిన సమస్త క్రియలను గూర్చియు ఇశ్రాయేలు యూదారాజుల గ్రంథమందు "
+        "వ్రాయబడి యున్నది."
+    ),
+}
+
+
+def chapter_line(verses, book_name, chapter_number):
+    for verse_number, text in enumerate(verses, start=1):
+        if not text.strip():
+            raise ValueError(
+                f"Book {book_name!r} chapter {chapter_number} "
+                f"verse {verse_number} has blank text"
+            )
+        if any(delimiter in text for delimiter in ("\t", "\n", "\r")):
+            raise ValueError(
+                f"Book {book_name!r} chapter {chapter_number} "
+                f"verse {verse_number} contains a line or field delimiter"
+            )
     return "\t".join([str(len(verses)), *verses])
 
 
 def encode_asset(names, books):
     lines = [ASSET_HEADER]
-    for name, book in zip(names, books):
+    for book_id, (name, book) in enumerate(zip(names, books), start=1):
         chapters = book["Chapter"]
         if not chapters:
             raise ValueError(f"Book {name!r} has no chapters")
         lines.append(f"{name}\t{len(chapters)}")
-        for chapter in chapters:
+        for chapter_number, chapter in enumerate(chapters, start=1):
             if not chapter["Verse"]:
                 raise ValueError(f"Book {name!r} has an empty chapter")
-            lines.append(chapter_line(chapter))
+            verses = [entry["Verse"] for entry in chapter["Verse"]]
+            for verse_index in range(len(verses)):
+                key = (book_id, chapter_number, verse_index + 1)
+                if key in KNOWN_UPSTREAM_TEXT_FIXES:
+                    verses[verse_index] = KNOWN_UPSTREAM_TEXT_FIXES[key]
+            lines.append(chapter_line(verses, name, chapter_number))
     return ("\n".join(lines) + "\n").encode("utf-8")
 
 

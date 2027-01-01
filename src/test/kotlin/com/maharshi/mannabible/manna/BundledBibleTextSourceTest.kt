@@ -85,6 +85,24 @@ class BundledBibleTextSourceTest {
     }
 
     @Test
+    fun `every verse has text and the repaired 2 Chronicles verse is present`() {
+        val blankVerses = source.books().flatMap { book ->
+            source.chapters(book.id).flatMap { chapter ->
+                source.verses(book.id, chapter.number)
+                    .filter { it.text.isBlank() }
+                    .map { "${book.name} ${chapter.number}:${it.number}" }
+            }
+        }
+        assertTrue("Blank verses: $blankVerses", blankVerses.isEmpty())
+
+        assertEquals(
+            "అతడు చేసిన సమస్త క్రియలను గూర్చియు ఇశ్రాయేలు యూదారాజుల గ్రంథమందు " +
+                "వ్రాయబడి యున్నది.",
+            source.verse(VerseReference(14, 35, 27))?.text,
+        )
+    }
+
+    @Test
     fun `missing books chapters and verses return empty or null`() {
         assertEquals(emptyList<Chapter>(), source.chapters(0))
         assertEquals(emptyList<Chapter>(), source.chapters(67))

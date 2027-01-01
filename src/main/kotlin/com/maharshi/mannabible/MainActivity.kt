@@ -1,25 +1,23 @@
 package com.maharshi.mannabible
 
 import android.app.Activity
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.maharshi.mannabible.manna.ActiveScreen
 import com.maharshi.mannabible.manna.AppState
 import com.maharshi.mannabible.manna.AppStateController
-import com.maharshi.mannabible.manna.BundledBibleTextSource
 import com.maharshi.mannabible.manna.ErrorScreen
 import com.maharshi.mannabible.manna.HighlightsScreen
 import com.maharshi.mannabible.manna.LoadingScreen
@@ -34,25 +32,28 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val themeMode = SharedPreferencesLocalStorage(applicationContext).loadThemeMode()
+        window.setBackgroundDrawable(
+            ColorDrawable(
+                if (themeMode == ThemeMode.Dark) DARK_WINDOW_BACKGROUND else LIGHT_WINDOW_BACKGROUND,
+            ),
+        )
         enableEdgeToEdge()
         setContent {
             MannaApp()
         }
     }
+
+    private companion object {
+        const val LIGHT_WINDOW_BACKGROUND = 0xFFFEF7FF.toInt()
+        const val DARK_WINDOW_BACKGROUND = 0xFF141218.toInt()
+    }
 }
 
 @Composable
 fun MannaApp() {
-    val context = LocalContext.current
-    val controller = remember {
-        AppStateController(
-            bibleTextSource = BundledBibleTextSource {
-                context.assets.open(BundledBibleTextSource.ASSET_PATH)
-            },
-            localStorage = SharedPreferencesLocalStorage(context),
-        )
-    }
-    LaunchedEffect(controller) { controller.start() }
+    val viewModel: MannaViewModel = viewModel()
+    val controller = viewModel.controller
     val state by controller.state.collectAsState()
     val themeMode by controller.themeMode.collectAsState()
     val verseFontSize by controller.verseFontSize.collectAsState()

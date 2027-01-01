@@ -17,3 +17,4 @@ enum class ThemeMode { Light, Dark }
 const val MIN_VERSE_FONT_SIZE = 12f
 const val MAX_VERSE_FONT_SIZE = 28f
 const val DEFAULT_VERSE_FONT_SIZE = 18f
+const val VERSE_FONT_STEP = 2f
