@@ -18,61 +18,45 @@ import ru.nsk.kstatemachine.statemachine.createStdLibStateMachine
 import ru.nsk.kstatemachine.statemachine.processEventBlocking
 import ru.nsk.kstatemachine.transition.TransitionType
 
-internal data class ChapterPickerSelection(
-    val book: Book,
-    val chapterNumbers: List<Int>,
-    val selectedChapter: Int,
-    val verseNumbers: List<Int>,
-)
-
 internal interface MannaScreenState {
     fun activeScreen(): ActiveScreen
 }
 
-internal sealed class MannaState : DefaultState(), MannaScreenState {
-    class Loading : MannaState() {
-        override fun activeScreen(): ActiveScreen = error("Loading has no active screen")
-    }
+internal sealed class MannaState : DefaultState() {
+    class Loading : MannaState()
 
-    class Error : MannaState() {
-        override fun activeScreen(): ActiveScreen = error("Error has no active screen")
-    }
+    class Error : MannaState()
 
-    class Reader : MannaState() {
+    sealed class Screen : MannaState(), MannaScreenState
+
+    class Reader : Screen() {
         override fun activeScreen(): ActiveScreen = ActiveScreen.Reader()
     }
 
-    class BookPicker : MannaState() {
+    class BookPicker : Screen() {
         override fun activeScreen(): ActiveScreen = ActiveScreen.Reader(PickerState.Books)
     }
 
-    class Highlights : MannaState() {
+    class Highlights : Screen() {
         override fun activeScreen(): ActiveScreen = ActiveScreen.Highlights
     }
 
-    class Settings : MannaState() {
+    class Settings : Screen() {
         override fun activeScreen(): ActiveScreen = ActiveScreen.Settings
     }
 
-    class About : MannaState() {
+    class About : Screen() {
         override fun activeScreen(): ActiveScreen = ActiveScreen.About
     }
 }
 
 internal class ChapterPickerState :
-    DefaultDataState<ChapterPickerSelection>(
+    DefaultDataState<PickerState.Chapters>(
         name = "ChapterPicker",
         dataExtractor = defaultDataExtractor(),
     ),
     MannaScreenState {
-    override fun activeScreen(): ActiveScreen = ActiveScreen.Reader(
-        PickerState.Chapters(
-            book = data.book,
-            chapterNumbers = data.chapterNumbers,
-            selectedChapter = data.selectedChapter,
-            verseNumbers = data.verseNumbers,
-        ),
-    )
+    override fun activeScreen(): ActiveScreen = ActiveScreen.Reader(data)
 }
 
 internal sealed interface MannaEvent : Event {
@@ -86,13 +70,9 @@ internal sealed interface MannaEvent : Event {
 
     data object PickerClosed : MannaEvent
 
-    data class BookSelected(
-        override val data: ChapterPickerSelection,
-    ) : MannaEvent, DataEvent<ChapterPickerSelection>
-
-    data class ChapterBrowsed(
-        override val data: ChapterPickerSelection,
-    ) : MannaEvent, DataEvent<ChapterPickerSelection>
+    data class PickerSelectionChanged(
+        override val data: PickerState.Chapters,
+    ) : MannaEvent, DataEvent<PickerState.Chapters>
 
     data object HighlightsOpened : MannaEvent
 
@@ -132,21 +112,14 @@ internal class MannaStateMachine {
         addState(bookPicker) {
             addPickerTransitions(reader, highlights, settings, loading)
             transition<MannaEvent.PickerOpened> { targetState = bookPicker }
-            dataTransition<MannaEvent.BookSelected, ChapterPickerSelection> {
-                targetState = chapterPicker
-            }
-            dataTransition<MannaEvent.ChapterBrowsed, ChapterPickerSelection> {
+            dataTransition<MannaEvent.PickerSelectionChanged, PickerState.Chapters> {
                 targetState = chapterPicker
             }
         }
         addState(chapterPicker) {
             addPickerTransitions(reader, highlights, settings, loading)
             transition<MannaEvent.PickerOpened> { targetState = bookPicker }
-            dataTransition<MannaEvent.BookSelected, ChapterPickerSelection> {
-                type = TransitionType.EXTERNAL
-                targetState = chapterPicker
-            }
-            dataTransition<MannaEvent.ChapterBrowsed, ChapterPickerSelection> {
+            dataTransition<MannaEvent.PickerSelectionChanged, PickerState.Chapters> {
                 type = TransitionType.EXTERNAL
                 targetState = chapterPicker
             }

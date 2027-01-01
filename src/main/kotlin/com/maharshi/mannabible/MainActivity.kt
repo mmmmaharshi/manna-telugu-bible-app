@@ -95,19 +95,21 @@ private fun ReadyContent(
     val scope = rememberCoroutineScope()
     val screen = ready.activeScreen
     BackHandler(enabled = screen != ActiveScreen.Reader()) {
-        when (screen) {
-            is ActiveScreen.About -> controller.closeAboutScreen()
-            is ActiveScreen.Highlights, ActiveScreen.Settings -> controller.openReaderScreen()
-            is ActiveScreen.Reader -> controller.closePicker()
+        scope.launch {
+            when (screen) {
+                is ActiveScreen.About -> controller.closeAboutScreen()
+                is ActiveScreen.Highlights, ActiveScreen.Settings -> controller.openReaderScreen()
+                is ActiveScreen.Reader -> controller.closePicker()
+            }
         }
     }
 
     val bottomBar: @Composable () -> Unit = {
         MannaBottomBar(
             activeScreen = screen,
-            onSelectRead = controller::openReaderScreen,
-            onSelectHighlights = controller::openHighlightsScreen,
-            onSelectSettings = controller::openSettingsScreen,
+            onSelectRead = { scope.launch { controller.openReaderScreen() } },
+            onSelectHighlights = { scope.launch { controller.openHighlightsScreen() } },
+            onSelectSettings = { scope.launch { controller.openSettingsScreen() } },
         )
     }
 
@@ -115,7 +117,7 @@ private fun ReadyContent(
         is ActiveScreen.Reader -> {
             ReaderScreen(
                 reader = ready.reader,
-                onOpenPicker = controller::openPicker,
+                onOpenPicker = { scope.launch { controller.openPicker() } },
                 onPreviousChapter = { scope.launch { controller.previousChapter() } },
                 onNextChapter = { scope.launch { controller.nextChapter() } },
                 bottomBar = bottomBar,
@@ -135,7 +137,7 @@ private fun ReadyContent(
                     onSelectVerse = { bookId, chapter, verse ->
                         scope.launch { controller.selectVerse(bookId, chapter, verse) }
                     },
-                    onDismiss = controller::closePicker,
+                    onDismiss = { scope.launch { controller.closePicker() } },
                 )
             }
         }
@@ -151,11 +153,11 @@ private fun ReadyContent(
             onDarkThemeChange = controller::setDarkTheme,
             verseFontSize = verseFontSize,
             onVerseFontSizeChange = controller::setVerseFontSize,
-            onOpenAbout = controller::openAboutScreen,
+            onOpenAbout = { scope.launch { controller.openAboutScreen() } },
             bottomBar = bottomBar,
         )
         ActiveScreen.About -> AboutScreen(
-            onBack = controller::closeAboutScreen,
+            onBack = { scope.launch { controller.closeAboutScreen() } },
         )
     }
 }

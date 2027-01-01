@@ -1,6 +1,10 @@
 package com.maharshi.mannabible.manna
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -603,6 +607,84 @@ class AppStateControllerTest {
         assertEquals(ActiveScreen.Reader(), controller.ready().activeScreen)
     }
 
+    @Test
+    fun `concurrent chapter actions are serialized so no tap is lost`() = runBlocking {
+        val source = sampleSource()
+        source.onVerses = { yield() }
+        val controller = startedController(source)
+
+        val first = launch { controller.nextChapter() }
+        val second = launch { controller.nextChapter() }
+        first.join()
+        second.join()
+
+        val reader = controller.ready().reader
+        assertEquals(2, reader.book.id)
+        assertEquals(1, reader.chapterNumber)
+    }
+
+    @Test
+    fun `cancelled chapter action leaves no partial state and later actions work`() = runBlocking {
+        val source = sampleSource()
+        val controller = startedController(source)
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        source.onVerses = {
+            entered.complete(Unit)
+            release.await()
+        }
+
+        val job = launch { controller.nextChapter() }
+        entered.await()
+        job.cancelAndJoin()
+        release.complete(Unit)
+
+        assertEquals(1, controller.ready().reader.book.id)
+        assertEquals(1, controller.ready().reader.chapterNumber)
+        source.onVerses = null
+        controller.nextChapter()
+        assertEquals(1, controller.ready().reader.book.id)
+        assertEquals(2, controller.ready().reader.chapterNumber)
+    }
+
+    @Test
+    fun `restore failure moves to error and retry loads cleanly`() = runBlocking {
+        val source = sampleSource()
+        source.failNextChapters = IllegalStateException("cannot read chapters")
+        val controller = AppStateController(source, FakeLocalStorage())
+
+        controller.start()
+
+        assertEquals(AppState.Error, controller.state.value)
+        controller.retry()
+        assertEquals("ఆదికాండము", controller.ready().reader.book.name)
+    }
+
+    @Test
+    fun `chapter navigation reuses loaded highlights and current chapter list`() = runBlocking {
+        val source = sampleSource()
+        val controller = startedController(source)
+        controller.toggleHighlight(2)
+        source.resetCounters()
+
+        controller.nextChapter()
+
+        assertEquals(0, source.batchQueries)
+        assertEquals(1, source.chaptersQueries)
+        assertEquals(listOf(1), source.chapterBookQueries)
+        assertEquals(1, controller.ready().reader.book.id)
+        assertEquals(2, controller.ready().reader.chapterNumber)
+    }
+
+    @Test
+    fun `loading and error states are not screen states`() {
+        assertFalse(isScreenState(MannaState.Loading()))
+        assertFalse(isScreenState(MannaState.Error()))
+        assertTrue(isScreenState(MannaState.Reader()))
+    }
+
+    private fun isScreenState(state: MannaState): Boolean = state is MannaScreenState
+
     private suspend fun startedController(
         source: FakeBibleTextSource = sampleSource(),
         storage: FakeLocalStorage = FakeLocalStorage(),
@@ -655,7 +737,20 @@ class FakeBibleTextSource(
     private val versesByChapter: Map<Pair<Int, Int>, List<Verse>> = testVerses(),
 ) : BibleTextSource {
     var failNextBooks: Exception? = null
+    var failNextChapters: Exception? = null
     var onBooks: (() -> Unit)? = null
+    var onVerses: (suspend () -> Unit)? = null
+    var chaptersQueries = 0
+    var versesQueries = 0
+    var batchQueries = 0
+    var chapterBookQueries: MutableList<Int> = mutableListOf()
+
+    fun resetCounters() {
+        chaptersQueries = 0
+        versesQueries = 0
+        batchQueries = 0
+        chapterBookQueries = mutableListOf()
+    }
 
     override suspend fun books(): List<Book> {
         onBooks?.invoke()
@@ -666,14 +761,33 @@ class FakeBibleTextSource(
         return books
     }
 
-    override suspend fun chapters(bookId: Int): List<Chapter> =
-        chaptersByBook[bookId].orEmpty()
+    override suspend fun chapters(bookId: Int): List<Chapter> {
+        chaptersQueries++
+        chapterBookQueries += bookId
+        failNextChapters?.let { error ->
+            failNextChapters = null
+            throw error
+        }
+        return chaptersByBook[bookId].orEmpty()
+    }
 
-    override suspend fun verses(bookId: Int, chapter: Int): List<Verse> =
-        versesByChapter[bookId to chapter].orEmpty()
+    override suspend fun verses(bookId: Int, chapter: Int): List<Verse> {
+        versesQueries++
+        onVerses?.invoke()
+        return versesByChapter[bookId to chapter].orEmpty()
+    }
 
     override suspend fun verse(reference: VerseReference): Verse? =
-        verses(reference.bookId, reference.chapter).find { it.number == reference.verse }
+        versesByChapter[reference.bookId to reference.chapter]
+            .orEmpty()
+            .find { it.number == reference.verse }
+
+    override suspend fun verses(references: List<VerseReference>): Map<VerseReference, String> {
+        batchQueries++
+        return references.mapNotNull { reference ->
+            verse(reference)?.let { verse -> reference to verse.text }
+        }.toMap()
+    }
 }
 
 fun sampleSource() = FakeBibleTextSource()

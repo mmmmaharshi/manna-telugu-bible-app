@@ -3,7 +3,6 @@ package com.maharshi.mannabible.manna
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -87,7 +86,7 @@ fun ReaderScreen(
     onNextChapter: () -> Unit,
     bottomBar: @Composable () -> Unit,
     onToggleHighlight: (Int) -> Unit,
-    onAnchorChanged: (Int) -> Unit,
+    onAnchorChanged: suspend (Int) -> Unit,
     verseFontSize: Float,
 ) {
     val listState = rememberLazyListState()
@@ -104,7 +103,7 @@ fun ReaderScreen(
             .distinctUntilChanged()
             .drop(1)
             .collect { index ->
-                verseNumberAtListIndex(reader.verses, index)?.let(onAnchorChanged)
+                verseNumberAtListIndex(reader.verses, index)?.let { onAnchorChanged(it) }
             }
     }
 
@@ -291,11 +290,6 @@ private fun VerseRow(
     } else {
         MaterialTheme.colorScheme.surfaceContainerLowest
     }
-    val pressedStateColor = if (highlighted) {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
     var menuExpanded by remember { mutableStateOf(false) }
     var pressOffset by remember { mutableStateOf(DpOffset(16.dp, 16.dp)) }
     val density = LocalDensity.current
@@ -309,59 +303,47 @@ private fun VerseRow(
             color = containerColor,
             shape = MaterialTheme.shapes.medium,
         ) {
-            Box {
-                if (menuExpanded) {
-                    Box(
-                        modifier = Modifier
-                            .matchParentSize()
-                            .background(
-                                color = pressedStateColor.copy(alpha = 0.10f),
-                                shape = MaterialTheme.shapes.medium,
-                            ),
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .semantics {
-                            contentDescription = "${verse.number} ${verse.text}"
-                            stateDescription = if (highlighted) "హైలెట్ చేయబడింది" else "హైలెట్ చేయబడలేదు"
-                        }
-                        .pointerInput(Unit) {
-                            awaitEachGesture {
-                                val down = awaitFirstDown(
-                                    requireUnconsumed = false,
-                                    pass = PointerEventPass.Initial,
-                                )
-                                pressOffset = with(density) {
-                                    DpOffset(down.position.x.toDp(), down.position.y.toDp())
-                                }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics {
+                        contentDescription = "${verse.number} ${verse.text}"
+                        stateDescription = if (highlighted) "హైలెట్ చేయబడింది" else "హైలెట్ చేయబడలేదు"
+                    }
+                    .pointerInput(Unit) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown(
+                                requireUnconsumed = false,
+                                pass = PointerEventPass.Initial,
+                            )
+                            pressOffset = with(density) {
+                                DpOffset(down.position.x.toDp(), down.position.y.toDp())
                             }
                         }
-                        .combinedClickable(
-                            onClick = { menuExpanded = true },
-                            onClickLabel = "వచన ఎంపికలను తెరవండి",
-                            onLongClick = { menuExpanded = true },
-                            onLongClickLabel = "వచన ఎంపికలను తెరవండి",
-                        )
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = verse.number.toString(),
-                        style = MaterialTheme.typography.labelLarge.telugu(),
-                        modifier = Modifier
-                            .widthIn(min = 24.dp)
-                            .alignByBaseline(),
+                    }
+                    .combinedClickable(
+                        onClick = { menuExpanded = true },
+                        onClickLabel = "వచన ఎంపికలను తెరవండి",
+                        onLongClick = { menuExpanded = true },
+                        onLongClickLabel = "వచన ఎంపికలను తెరవండి",
                     )
-                    Text(
-                        text = verse.text,
-                        style = MaterialTheme.typography.bodyLarge.teluguVerse(verseFontSize),
-                        modifier = Modifier
-                            .weight(1f)
-                            .alignByBaseline(),
-                    )
-                }
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = verse.number.toString(),
+                    style = MaterialTheme.typography.labelLarge.telugu(),
+                    modifier = Modifier
+                        .widthIn(min = 24.dp)
+                        .alignByBaseline(),
+                )
+                Text(
+                    text = verse.text,
+                    style = MaterialTheme.typography.bodyLarge.teluguVerse(verseFontSize),
+                    modifier = Modifier
+                        .weight(1f)
+                        .alignByBaseline(),
+                )
             }
         }
         Box(
