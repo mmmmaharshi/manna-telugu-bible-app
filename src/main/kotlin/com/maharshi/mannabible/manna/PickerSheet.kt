@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -90,6 +90,8 @@ fun PickerSheet(
 }
 
 private data class PickerEntry(val id: Int, val label: String)
+
+private val PickerRowHeight = 56.dp
 
 internal data class PickerColumns(
     val book: Book,
@@ -346,6 +348,7 @@ private fun BookRow(
     ListItem(
         modifier = Modifier
             .fillMaxWidth()
+            .height(PickerRowHeight)
             .selectable(
                 selected = selected,
                 onClick = {
@@ -375,6 +378,8 @@ private fun BookRow(
                 text = entry.label,
                 style = entryStyle,
                 color = contentColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         },
         trailingContent = if (selected) {
@@ -401,7 +406,7 @@ private fun NumberRow(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .height(PickerRowHeight)
             .background(
                 if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
             )
