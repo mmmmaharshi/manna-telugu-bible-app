@@ -12,6 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -37,6 +38,7 @@ import kotlin.math.roundToInt
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.DarkMode
+import io.github.hlcaptain.symbols.material.rounded.vectors.Info
 import io.github.hlcaptain.symbols.material.rounded.vectors.LightMode
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -46,6 +48,7 @@ fun SettingsScreen(
     onDarkThemeChange: (Boolean) -> Unit,
     verseFontSize: Float,
     onVerseFontSizeChange: (Float) -> Unit,
+    onOpenAbout: () -> Unit,
     bottomBar: @Composable () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -64,6 +67,19 @@ fun SettingsScreen(
                         text = "రూపం మరియు పఠనం",
                         style = MaterialTheme.typography.labelLarge,
                     )
+                },
+                actions = {
+                    IconButton(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                            onOpenAbout()
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Info,
+                            contentDescription = "గురించి",
+                        )
+                    }
                 },
             )
         },
