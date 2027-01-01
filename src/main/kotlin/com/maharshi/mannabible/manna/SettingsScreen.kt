@@ -93,7 +93,7 @@ fun SettingsScreen(
                 .padding(horizontal = 16.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            SettingsHeading("పఠన రూపం")
+            SectionHeading("పఠన రూపం")
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainer,
@@ -188,17 +188,4 @@ fun SettingsScreen(
             }
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun SettingsHeading(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMediumEmphasized,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .padding(horizontal = 4.dp)
-            .semantics { heading() },
-    )
 }

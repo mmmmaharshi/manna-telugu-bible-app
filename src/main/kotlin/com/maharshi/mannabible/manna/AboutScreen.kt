@@ -87,7 +87,7 @@ fun AboutScreen(
                 .padding(horizontal = 16.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            AboutHeading("డెవలపర్")
+            SectionHeading("డెవలపర్")
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainer,
@@ -109,7 +109,7 @@ fun AboutScreen(
                 )
             }
 
-            AboutHeading("బైబిల్ మూలాలు")
+            SectionHeading("బైబిల్ మూలాలు")
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainer,
@@ -151,7 +151,7 @@ fun AboutScreen(
                 }
             }
 
-            AboutHeading("లైసెన్స్")
+            SectionHeading("లైసెన్స్")
             Surface(
                 shape = MaterialTheme.shapes.extraLarge,
                 color = MaterialTheme.colorScheme.surfaceContainer,
@@ -165,17 +165,4 @@ fun AboutScreen(
             }
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun AboutHeading(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMediumEmphasized,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .padding(horizontal = 4.dp)
-            .semantics { heading() },
-    )
 }

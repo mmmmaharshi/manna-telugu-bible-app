@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -32,7 +32,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -115,14 +114,15 @@ internal fun resolvePickerColumns(
     reader: ReaderState,
     isBookVisible: (Int) -> Boolean,
 ): PickerColumns {
+    val readerColumns = PickerColumns(
+        book = reader.book,
+        chapters = reader.chapterNumbers,
+        chapter = reader.chapterNumber,
+        verses = reader.verses.map { it.number },
+        selectedVerse = null,
+    )
     val browsing = when (picker) {
-        PickerState.Books -> PickerColumns(
-            book = reader.book,
-            chapters = reader.chapterNumbers,
-            chapter = reader.chapterNumber,
-            verses = reader.verses.map { it.number },
-            selectedVerse = null,
-        )
+        PickerState.Books -> readerColumns
         is PickerState.Chapters -> PickerColumns(
             book = picker.book,
             chapters = picker.chapterNumbers,
@@ -132,17 +132,7 @@ internal fun resolvePickerColumns(
         )
     }
     // The filter hides the browsed book, so keep the reader's current chapter visible.
-    val shown = if (isBookVisible(browsing.book.id)) {
-        browsing
-    } else {
-        PickerColumns(
-            book = reader.book,
-            chapters = reader.chapterNumbers,
-            chapter = reader.chapterNumber,
-            verses = reader.verses.map { it.number },
-            selectedVerse = null,
-        )
-    }
+    val shown = if (isBookVisible(browsing.book.id)) browsing else readerColumns
     val selectedVerse = reader.verseAnchor.takeIf {
         shown.book.id == reader.book.id && shown.chapter == reader.chapterNumber
     }
@@ -178,43 +168,16 @@ private fun ThreeColumnPicker(
     val visibleEntries = remember(entries, testament) {
         entries.filter { testament.includes(it.id) }
     }
-    val browsingBookId = (picker as? PickerState.Chapters)?.book?.id ?: reader.book.id
     val shown = resolvePickerColumns(picker, reader) { id ->
         visibleEntries.any { it.id == id }
     }
-    val initialBookIndex = visibleEntries.indexOfFirst { it.id == browsingBookId }.coerceAtLeast(0)
+    val initialBookIndex = visibleEntries.indexOfFirst { it.id == shown.book.id }.coerceAtLeast(0)
     val initialChapterIndex = shown.chapters.indexOf(shown.chapter).coerceAtLeast(0)
     val initialVerse = shown.selectedVerse ?: shown.verses.firstOrNull() ?: 1
     val initialVerseIndex = shown.verses.indexOf(initialVerse).coerceAtLeast(0)
     val bookListState = rememberLazyListState(initialFirstVisibleItemIndex = initialBookIndex)
     val chapterListState = rememberLazyListState(initialFirstVisibleItemIndex = initialChapterIndex)
     val verseListState = rememberLazyListState(initialFirstVisibleItemIndex = initialVerseIndex)
-
-    var lastFilter by rememberSaveable { mutableStateOf(testament) }
-    LaunchedEffect(testament) {
-        if (lastFilter != testament) {
-            val selectedIndex = visibleEntries.indexOfFirst { it.id == browsingBookId }
-            bookListState.scrollToItem(selectedIndex.coerceAtLeast(0))
-            lastFilter = testament
-        }
-    }
-    var lastBookId by rememberSaveable { mutableStateOf(shown.book.id) }
-    LaunchedEffect(shown.book.id) {
-        if (lastBookId != shown.book.id) {
-            val chapterIndex = shown.chapters.indexOf(shown.chapter).coerceAtLeast(0)
-            chapterListState.scrollToItem(chapterIndex)
-            lastBookId = shown.book.id
-        }
-    }
-    var lastChapterBookId by rememberSaveable { mutableStateOf(shown.book.id) }
-    var lastChapterNumber by rememberSaveable { mutableStateOf(shown.chapter) }
-    LaunchedEffect(shown.book.id, shown.chapter) {
-        if (lastChapterBookId != shown.book.id || lastChapterNumber != shown.chapter) {
-            verseListState.scrollToItem(0)
-            lastChapterBookId = shown.book.id
-            lastChapterNumber = shown.chapter
-        }
-    }
 
     Column(
         modifier = Modifier
@@ -225,7 +188,18 @@ private fun ThreeColumnPicker(
             heading = "బైబిల్ సూచిక",
             subtitle = "పుస్తకం, అధ్యాయం, వచనం ఎంచుకోండి",
         )
-        TestamentFilterRow(testament = testament, onTestamentChange = onTestamentChange)
+        TestamentFilterRow(
+            testament = testament,
+            onTestamentChange = { filter ->
+                onTestamentChange(filter)
+                val newVisibleEntries = entries.filter { filter.includes(it.id) }
+                val newShown = resolvePickerColumns(picker, reader) { id ->
+                    newVisibleEntries.any { it.id == id }
+                }
+                val selectedIndex = newVisibleEntries.indexOfFirst { it.id == newShown.book.id }
+                scope.launch { bookListState.scrollToItem(selectedIndex.coerceAtLeast(0)) }
+            },
+        )
         HorizontalDivider()
         Row(
             modifier = Modifier
@@ -248,8 +222,19 @@ private fun ThreeColumnPicker(
                     items(visibleEntries, key = { it.id }) { entry ->
                         BookRow(
                             entry = entry,
-                            selected = entry.id == browsingBookId,
-                            onClick = { onSelectBook(entry.id) },
+                            selected = entry.id == shown.book.id,
+                            onClick = {
+                                val chapterIndex = if (entry.id == reader.book.id) {
+                                    reader.chapterNumbers.indexOf(reader.chapterNumber).coerceAtLeast(0)
+                                } else {
+                                    0
+                                }
+                                onSelectBook(entry.id)
+                                scope.launch {
+                                    chapterListState.scrollToItem(chapterIndex)
+                                    verseListState.scrollToItem(0)
+                                }
+                            },
                         )
                     }
                 }
@@ -357,7 +342,7 @@ private fun BookRow(
     ListItem(
         modifier = Modifier
             .fillMaxWidth()
-            .height(PickerRowHeight)
+            .heightIn(min = PickerRowHeight)
             .selectable(
                 selected = selected,
                 onClick = {
@@ -404,7 +389,7 @@ private fun NumberRow(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(PickerRowHeight)
+            .heightIn(min = PickerRowHeight)
             .background(
                 if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
             )
