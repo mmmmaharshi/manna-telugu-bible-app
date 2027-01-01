@@ -69,6 +69,8 @@ fun PickerSheet(
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
     var testament by rememberSaveable { mutableStateOf(TestamentFilter.All) }
+    var closing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = Modifier.imePadding(),
@@ -82,7 +84,15 @@ fun PickerSheet(
             onTestamentChange = { testament = it },
             onSelectBook = onSelectBook,
             onBrowseChapter = onBrowseChapter,
-            onSelectVerse = onSelectVerse,
+            onSelectVerse = { bookId, chapter, verse ->
+                if (!closing) {
+                    closing = true
+                    scope.launch {
+                        sheetState.hide()
+                        onSelectVerse(bookId, chapter, verse)
+                    }
+                }
+            },
         )
     }
 }
