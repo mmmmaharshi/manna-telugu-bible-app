@@ -5,7 +5,10 @@ interface BibleTextSource {
 
     suspend fun chapters(bookId: Int): List<Int>
 
-    suspend fun verses(bookId: Int, chapter: Int): List<Verse>
+    suspend fun verses(
+        bookId: Int,
+        chapter: Int,
+    ): List<Verse>
 
     suspend fun verse(reference: VerseReference): Verse?
 

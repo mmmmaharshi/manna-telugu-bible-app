@@ -1,12 +1,12 @@
 package com.maharshi.mannabible.manna
 
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
 
 class DatabaseRecoveryTest {
     @Test
@@ -14,11 +14,12 @@ class DatabaseRecoveryTest {
         var opens = 0
         var deletes = 0
         val closed = mutableListOf<Int>()
-        val recovery = DatabaseRecovery(
-            open = { ++opens },
-            close = { closed += it },
-            delete = { deletes++ },
-        )
+        val recovery =
+            DatabaseRecovery(
+                open = { ++opens },
+                close = { closed += it },
+                delete = { deletes++ },
+            )
 
         val first = recovery.current()
         recovery.reset(first)
@@ -36,11 +37,12 @@ class DatabaseRecoveryTest {
         val opens = AtomicInteger()
         val deletes = AtomicInteger()
         val closes = AtomicInteger()
-        val recovery = DatabaseRecovery(
-            open = { opens.incrementAndGet() },
-            close = { closes.incrementAndGet() },
-            delete = { deletes.incrementAndGet() },
-        )
+        val recovery =
+            DatabaseRecovery(
+                open = { opens.incrementAndGet() },
+                close = { closes.incrementAndGet() },
+                delete = { deletes.incrementAndGet() },
+            )
         val broken = recovery.current()
         val workers = 8
         val start = CountDownLatch(1)

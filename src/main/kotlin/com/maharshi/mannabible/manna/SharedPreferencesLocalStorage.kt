@@ -2,15 +2,17 @@ package com.maharshi.mannabible.manna
 
 import android.content.Context
 
-class SharedPreferencesLocalStorage(context: Context) : LocalStorage {
+class SharedPreferencesLocalStorage(
+    context: Context,
+) : LocalStorage {
     private val preferences =
         context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
-    override fun loadHighlights(): Set<VerseReference> =
-        LocalStorageCodec.decodeHighlights(preferences.getString(KEY_HIGHLIGHTS, null))
+    override fun loadHighlights(): Set<VerseReference> = LocalStorageCodec.decodeHighlights(preferences.getString(KEY_HIGHLIGHTS, null))
 
     override fun saveHighlights(highlights: Set<VerseReference>) {
-        preferences.edit()
+        preferences
+            .edit()
             .putString(KEY_HIGHLIGHTS, LocalStorageCodec.encodeHighlights(highlights))
             .apply()
     }
@@ -19,25 +21,26 @@ class SharedPreferencesLocalStorage(context: Context) : LocalStorage {
         LocalStorageCodec.decodeReadingPosition(preferences.getString(KEY_READING_POSITION, null))
 
     override fun saveReadingPosition(position: ReadingPosition) {
-        preferences.edit()
+        preferences
+            .edit()
             .putString(KEY_READING_POSITION, LocalStorageCodec.encodeReadingPosition(position))
             .apply()
     }
 
-    override fun loadThemeMode(): ThemeMode =
-        LocalStorageCodec.decodeThemeMode(preferences.getString(KEY_THEME_MODE, null))
+    override fun loadThemeMode(): ThemeMode = LocalStorageCodec.decodeThemeMode(preferences.getString(KEY_THEME_MODE, null))
 
     override fun saveThemeMode(mode: ThemeMode) {
-        preferences.edit()
+        preferences
+            .edit()
             .putString(KEY_THEME_MODE, LocalStorageCodec.encodeThemeMode(mode))
             .apply()
     }
 
-    override fun loadVerseFontSize(): Float =
-        LocalStorageCodec.decodeVerseFontSize(preferences.all[KEY_VERSE_FONT_SIZE])
+    override fun loadVerseFontSize(): Float = LocalStorageCodec.decodeVerseFontSize(preferences.all[KEY_VERSE_FONT_SIZE])
 
     override fun saveVerseFontSize(size: Float) {
-        preferences.edit()
+        preferences
+            .edit()
             .putFloat(KEY_VERSE_FONT_SIZE, size)
             .apply()
     }

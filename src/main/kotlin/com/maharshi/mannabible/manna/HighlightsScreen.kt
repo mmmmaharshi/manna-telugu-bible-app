@@ -43,11 +43,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.Flare
 import io.github.hlcaptain.symbols.material.rounded.vectors.InkEraser
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -65,18 +65,20 @@ fun HighlightsScreen(
         haptic.performHapticFeedback(HapticFeedbackType.ToggleOff)
         onRemove(reference)
         scope.launch {
-            val result = snackbarHostState.showSnackbar(
-                message = "హైలెట్ తొలగించబడింది",
-                actionLabel = "వెనక్కి తీసుకోండి",
-            )
+            val result =
+                snackbarHostState.showSnackbar(
+                    message = "హైలెట్ తొలగించబడింది",
+                    actionLabel = "వెనక్కి తీసుకోండి",
+                )
             if (result == SnackbarResult.ActionPerformed) {
                 haptic.performHapticFeedback(HapticFeedbackType.ToggleOn)
                 onRestore(reference)
             }
         }
     }
-    val subtitle = "మీరు గుర్తించిన వచనాలు" +
-        if (highlights.isEmpty()) "" else ": ${highlights.size}"
+    val subtitle =
+        "మీరు గుర్తించిన వచనాలు" +
+            if (highlights.isEmpty()) "" else ": ${highlights.size}"
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -91,9 +93,10 @@ fun HighlightsScreen(
             EmptyHighlights(Modifier.padding(innerPadding))
         } else {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -103,12 +106,13 @@ fun HighlightsScreen(
                         state = dismissState,
                         backgroundContent = {
                             Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(
-                                        color = MaterialTheme.colorScheme.errorContainer,
-                                        shape = MaterialTheme.shapes.extraLarge,
-                                    ),
+                                modifier =
+                                    Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            color = MaterialTheme.colorScheme.errorContainer,
+                                            shape = MaterialTheme.shapes.extraLarge,
+                                        ),
                                 contentAlignment = Alignment.CenterEnd,
                             ) {
                                 Icon(
@@ -180,9 +184,10 @@ private fun HighlightItem(
         },
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),

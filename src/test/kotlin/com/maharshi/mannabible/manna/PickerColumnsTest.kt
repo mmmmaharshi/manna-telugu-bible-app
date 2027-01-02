@@ -8,12 +8,13 @@ class PickerColumnsTest {
     @Test
     fun `visible browsed book keeps its columns without selecting a verse`() {
         val reader = readerAt(book = Book(40, "మత్తయి సువార్త"), chapter = 2, verses = listOf(1, 2, 3))
-        val picker = PickerState.Chapters(
-            book = Book(1, "ఆదికాండము"),
-            chapterNumbers = listOf(1, 2),
-            selectedChapter = 2,
-            verseNumbers = listOf(1),
-        )
+        val picker =
+            PickerState.Chapters(
+                book = Book(1, "ఆదికాండము"),
+                chapterNumbers = listOf(1, 2),
+                selectedChapter = 2,
+                verseNumbers = listOf(1),
+            )
 
         val columns = resolvePickerColumns(picker, reader) { true }
 
@@ -26,12 +27,13 @@ class PickerColumnsTest {
     @Test
     fun `hidden browsed book shows the reader chapter and selected verse`() {
         val reader = readerAt(book = Book(40, "మత్తయి సువార్త"), chapter = 2, verses = listOf(1, 2, 3))
-        val picker = PickerState.Chapters(
-            book = Book(1, "ఆదికాండము"),
-            chapterNumbers = listOf(1, 2),
-            selectedChapter = 2,
-            verseNumbers = listOf(1),
-        )
+        val picker =
+            PickerState.Chapters(
+                book = Book(1, "ఆదికాండము"),
+                chapterNumbers = listOf(1, 2),
+                selectedChapter = 2,
+                verseNumbers = listOf(1),
+            )
 
         val columns = resolvePickerColumns(picker, reader) { bookId -> bookId >= 40 }
 
@@ -41,7 +43,11 @@ class PickerColumnsTest {
         assertEquals(2, columns.selectedVerse)
     }
 
-    private fun readerAt(book: Book, chapter: Int, verses: List<Int>): ReaderState =
+    private fun readerAt(
+        book: Book,
+        chapter: Int,
+        verses: List<Int>,
+    ): ReaderState =
         ReaderState(
             book = book,
             chapterNumber = chapter,

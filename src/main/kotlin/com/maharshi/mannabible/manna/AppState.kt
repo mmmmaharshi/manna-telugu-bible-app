@@ -37,7 +37,9 @@ data class HighlightRow(
 }
 
 sealed interface ActiveScreen {
-    data class Reader(val picker: PickerState = PickerState.Closed) : ActiveScreen
+    data class Reader(
+        val picker: PickerState = PickerState.Closed,
+    ) : ActiveScreen
 
     data object Highlights : ActiveScreen
 

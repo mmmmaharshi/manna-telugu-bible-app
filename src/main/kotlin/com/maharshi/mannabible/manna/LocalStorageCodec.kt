@@ -11,7 +11,8 @@ object LocalStorageCodec {
 
     fun decodeHighlights(raw: String?): Set<VerseReference> {
         if (raw.isNullOrBlank()) return emptySet()
-        return raw.split(ENTRY_SEPARATOR)
+        return raw
+            .split(ENTRY_SEPARATOR)
             .mapNotNull(::parseStoredReference)
             .toSet()
     }
@@ -28,15 +29,15 @@ object LocalStorageCodec {
 
     fun encodeThemeMode(mode: ThemeMode): String = mode.name
 
-    fun decodeThemeMode(raw: String?): ThemeMode =
-        ThemeMode.entries.firstOrNull { it.name == raw } ?: ThemeMode.Light
+    fun decodeThemeMode(raw: String?): ThemeMode = ThemeMode.entries.firstOrNull { it.name == raw } ?: ThemeMode.Light
 
     fun decodeVerseFontSize(raw: Any?): Float {
-        val value = when (raw) {
-            is Number -> raw.toFloat()
-            is String -> raw.trim().toFloatOrNull()
-            else -> null
-        }
+        val value =
+            when (raw) {
+                is Number -> raw.toFloat()
+                is String -> raw.trim().toFloatOrNull()
+                else -> null
+            }
         if (value == null) return DEFAULT_VERSE_FONT_SIZE
         return normalizeVerseFontSize(value)
     }

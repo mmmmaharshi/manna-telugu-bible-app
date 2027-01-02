@@ -22,8 +22,8 @@ import com.maharshi.mannabible.manna.AppStateController
 import com.maharshi.mannabible.manna.ErrorScreen
 import com.maharshi.mannabible.manna.HighlightsScreen
 import com.maharshi.mannabible.manna.LoadingScreen
-import com.maharshi.mannabible.manna.MannaTheme
 import com.maharshi.mannabible.manna.MannaBottomBar
+import com.maharshi.mannabible.manna.MannaTheme
 import com.maharshi.mannabible.manna.PickerSheet
 import com.maharshi.mannabible.manna.PickerState
 import com.maharshi.mannabible.manna.ReaderScreen
@@ -66,15 +66,17 @@ fun MannaApp(viewModel: MannaViewModel) {
     MannaTheme(darkTheme = darkTheme) {
         when (val current = state) {
             AppState.Loading -> LoadingScreen()
-            AppState.Error -> ErrorScreen(
-                onRetry = { scope.launch { controller.retry() } },
-            )
-            is AppState.Ready -> ReadyContent(
-                ready = current,
-                controller = controller,
-                darkTheme = darkTheme,
-                verseFontSize = verseFontSize,
-            )
+            AppState.Error ->
+                ErrorScreen(
+                    onRetry = { scope.launch { controller.retry() } },
+                )
+            is AppState.Ready ->
+                ReadyContent(
+                    ready = current,
+                    controller = controller,
+                    darkTheme = darkTheme,
+                    verseFontSize = verseFontSize,
+                )
         }
     }
 }
@@ -88,11 +90,12 @@ private fun ReadyContent(
 ) {
     val scope = rememberCoroutineScope()
     val screen = ready.activeScreen
-    val backAction: (suspend () -> Unit)? = when (screen) {
-        is ActiveScreen.About -> controller::closeAboutScreen
-        is ActiveScreen.Highlights, is ActiveScreen.Settings -> controller::openReaderScreen
-        is ActiveScreen.Reader -> if (screen.picker is PickerState.Open) controller::closePicker else null
-    }
+    val backAction: (suspend () -> Unit)? =
+        when (screen) {
+            is ActiveScreen.About -> controller::closeAboutScreen
+            is ActiveScreen.Highlights, is ActiveScreen.Settings -> controller::openReaderScreen
+            is ActiveScreen.Reader -> if (screen.picker is PickerState.Open) controller::closePicker else null
+        }
     BackHandler(enabled = backAction != null) {
         backAction?.let { action -> scope.launch { action() } }
     }
@@ -136,23 +139,26 @@ private fun ReadyContent(
                 )
             }
         }
-        is ActiveScreen.Highlights -> HighlightsScreen(
-            highlights = ready.highlights,
-            bottomBar = bottomBar,
-            onJump = { reference -> scope.launch { controller.jumpToHighlight(reference) } },
-            onRemove = { reference -> scope.launch { controller.removeHighlight(reference) } },
-            onRestore = { reference -> scope.launch { controller.restoreHighlight(reference) } },
-        )
-        ActiveScreen.Settings -> SettingsScreen(
-            darkTheme = darkTheme,
-            onDarkThemeChange = controller::setDarkTheme,
-            verseFontSize = verseFontSize,
-            onVerseFontSizeChange = controller::setVerseFontSize,
-            onOpenAbout = { scope.launch { controller.openAboutScreen() } },
-            bottomBar = bottomBar,
-        )
-        ActiveScreen.About -> AboutScreen(
-            onBack = { scope.launch { controller.closeAboutScreen() } },
-        )
+        is ActiveScreen.Highlights ->
+            HighlightsScreen(
+                highlights = ready.highlights,
+                bottomBar = bottomBar,
+                onJump = { reference -> scope.launch { controller.jumpToHighlight(reference) } },
+                onRemove = { reference -> scope.launch { controller.removeHighlight(reference) } },
+                onRestore = { reference -> scope.launch { controller.restoreHighlight(reference) } },
+            )
+        ActiveScreen.Settings ->
+            SettingsScreen(
+                darkTheme = darkTheme,
+                onDarkThemeChange = controller::setDarkTheme,
+                verseFontSize = verseFontSize,
+                onVerseFontSizeChange = controller::setVerseFontSize,
+                onOpenAbout = { scope.launch { controller.openAboutScreen() } },
+                bottomBar = bottomBar,
+            )
+        ActiveScreen.About ->
+            AboutScreen(
+                onBack = { scope.launch { controller.closeAboutScreen() } },
+            )
     }
 }

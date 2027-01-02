@@ -2,16 +2,33 @@ package com.maharshi.mannabible.manna
 
 import kotlin.math.roundToInt
 
-data class Book(val id: Int, val name: String)
+data class Book(
+    val id: Int,
+    val name: String,
+)
 
-data class Verse(val number: Int, val text: String)
+data class Verse(
+    val number: Int,
+    val text: String,
+)
 
-data class VerseReference(val bookId: Int, val chapter: Int, val verse: Int)
+data class VerseReference(
+    val bookId: Int,
+    val chapter: Int,
+    val verse: Int,
+)
 
-data class ReadingPosition(val bookId: Int, val chapter: Int, val verseAnchor: Int)
+data class ReadingPosition(
+    val bookId: Int,
+    val chapter: Int,
+    val verseAnchor: Int,
+)
 
-fun referenceLabel(bookName: String, chapter: Int, verse: Int): String =
-    "$bookName $chapter:$verse"
+fun referenceLabel(
+    bookName: String,
+    chapter: Int,
+    verse: Int,
+): String = "$bookName $chapter:$verse"
 
 enum class ThemeMode { Light, Dark }
 

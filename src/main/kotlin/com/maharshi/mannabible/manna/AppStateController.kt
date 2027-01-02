@@ -19,9 +19,10 @@ class AppStateController(
     private val _themeMode = MutableStateFlow(localStorage.loadThemeMode())
     val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
 
-    private val _verseFontSize = MutableStateFlow(
-        normalizeVerseFontSize(localStorage.loadVerseFontSize()),
-    )
+    private val _verseFontSize =
+        MutableStateFlow(
+            normalizeVerseFontSize(localStorage.loadVerseFontSize()),
+        )
     val verseFontSize: StateFlow<Float> = _verseFontSize.asStateFlow()
 
     private val actionMutex = Mutex()
@@ -52,13 +53,15 @@ class AppStateController(
         }
     }
 
-    suspend fun openPicker() = navigate { screen ->
-        (screen as? ActiveScreen.Reader)?.copy(picker = PickerState.Books)
-    }
+    suspend fun openPicker() =
+        navigate { screen ->
+            (screen as? ActiveScreen.Reader)?.copy(picker = PickerState.Books)
+        }
 
-    suspend fun closePicker() = navigate { screen ->
-        (screen as? ActiveScreen.Reader)?.copy(picker = PickerState.Closed)
-    }
+    suspend fun closePicker() =
+        navigate { screen ->
+            (screen as? ActiveScreen.Reader)?.copy(picker = PickerState.Closed)
+        }
 
     suspend fun selectBook(bookId: Int) {
         serialized {
@@ -67,35 +70,44 @@ class AppStateController(
             val book = ready.books.find { it.id == bookId } ?: return@serialized
             val chapterNumbers = bibleTextSource.chapters(book.id)
             if (chapterNumbers.isEmpty()) return@serialized
-            val selectedChapter = if (
-                book.id == ready.reader.book.id && ready.reader.chapterNumber in chapterNumbers
-            ) {
-                ready.reader.chapterNumber
-            } else {
-                chapterNumbers.first()
-            }
+            val selectedChapter =
+                if (
+                    book.id == ready.reader.book.id && ready.reader.chapterNumber in chapterNumbers
+                ) {
+                    ready.reader.chapterNumber
+                } else {
+                    chapterNumbers.first()
+                }
             val selection = loadPickerSelection(book, chapterNumbers, selectedChapter)
             _state.value = ready.copy(activeScreen = ActiveScreen.Reader(selection))
         }
     }
 
-    suspend fun browseChapter(bookId: Int, chapterNumber: Int) {
+    suspend fun browseChapter(
+        bookId: Int,
+        chapterNumber: Int,
+    ) {
         serialized {
             val ready = currentReady() ?: return@serialized
             val picker = currentPicker() ?: return@serialized
             val book = ready.books.find { it.id == bookId } ?: return@serialized
-            val chapterNumbers = if (picker is PickerState.Chapters && picker.book.id == book.id) {
-                picker.chapterNumbers
-            } else {
-                bibleTextSource.chapters(book.id)
-            }
+            val chapterNumbers =
+                if (picker is PickerState.Chapters && picker.book.id == book.id) {
+                    picker.chapterNumbers
+                } else {
+                    bibleTextSource.chapters(book.id)
+                }
             if (chapterNumber !in chapterNumbers) return@serialized
             val selection = loadPickerSelection(book, chapterNumbers, chapterNumber)
             _state.value = ready.copy(activeScreen = ActiveScreen.Reader(selection))
         }
     }
 
-    suspend fun selectVerse(bookId: Int, chapterNumber: Int, verseNumber: Int) {
+    suspend fun selectVerse(
+        bookId: Int,
+        chapterNumber: Int,
+        verseNumber: Int,
+    ) {
         serialized {
             val ready = currentReady() ?: return@serialized
             if (currentPicker() == null) return@serialized
@@ -104,31 +116,36 @@ class AppStateController(
         }
     }
 
-    suspend fun openHighlightsScreen() = navigate { screen ->
-        when (screen) {
-            is ActiveScreen.Reader, is ActiveScreen.Settings -> ActiveScreen.Highlights
-            else -> null
+    suspend fun openHighlightsScreen() =
+        navigate { screen ->
+            when (screen) {
+                is ActiveScreen.Reader, is ActiveScreen.Settings -> ActiveScreen.Highlights
+                else -> null
+            }
         }
-    }
 
-    suspend fun openReaderScreen() = navigate { screen ->
-        if (screen is ActiveScreen.About) null else ActiveScreen.Reader()
-    }
-
-    suspend fun openSettingsScreen() = navigate { screen ->
-        when (screen) {
-            is ActiveScreen.Reader, is ActiveScreen.Highlights -> ActiveScreen.Settings
-            else -> null
+    suspend fun openReaderScreen() =
+        navigate { screen ->
+            if (screen is ActiveScreen.About) null else ActiveScreen.Reader()
         }
-    }
 
-    suspend fun openAboutScreen() = navigate { screen ->
-        if (screen is ActiveScreen.Settings) ActiveScreen.About else null
-    }
+    suspend fun openSettingsScreen() =
+        navigate { screen ->
+            when (screen) {
+                is ActiveScreen.Reader, is ActiveScreen.Highlights -> ActiveScreen.Settings
+                else -> null
+            }
+        }
 
-    suspend fun closeAboutScreen() = navigate { screen ->
-        if (screen is ActiveScreen.About) ActiveScreen.Settings else null
-    }
+    suspend fun openAboutScreen() =
+        navigate { screen ->
+            if (screen is ActiveScreen.Settings) ActiveScreen.About else null
+        }
+
+    suspend fun closeAboutScreen() =
+        navigate { screen ->
+            if (screen is ActiveScreen.About) ActiveScreen.Settings else null
+        }
 
     fun setDarkTheme(enabled: Boolean) {
         val mode = if (enabled) ThemeMode.Dark else ThemeMode.Light
@@ -146,11 +163,12 @@ class AppStateController(
         serialized {
             val ready = currentReady() ?: return@serialized
             if (ready.reader.verses.none { it.number == verseNumber }) return@serialized
-            val reference = VerseReference(
-                bookId = ready.reader.book.id,
-                chapter = ready.reader.chapterNumber,
-                verse = verseNumber,
-            )
+            val reference =
+                VerseReference(
+                    bookId = ready.reader.book.id,
+                    chapter = ready.reader.chapterNumber,
+                    verse = verseNumber,
+                )
             val references = ready.highlightedReferences
             val updated = if (reference in references) references - reference else references + reference
             applyHighlights(ready, updated)
@@ -202,7 +220,10 @@ class AppStateController(
         }
     }
 
-    private suspend fun applyHighlights(ready: AppState.Ready, updated: Set<VerseReference>) {
+    private suspend fun applyHighlights(
+        ready: AppState.Ready,
+        updated: Set<VerseReference>,
+    ) {
         val rows = buildHighlightRows(ready.books, updated)
         localStorage.saveHighlights(updated)
         _state.value = ready.copy(highlights = rows)
@@ -210,11 +231,9 @@ class AppStateController(
 
     private fun currentReady(): AppState.Ready? = _state.value as? AppState.Ready
 
-    private fun currentReaderReady(): AppState.Ready? =
-        currentReady()?.takeIf { it.activeScreen is ActiveScreen.Reader }
+    private fun currentReaderReady(): AppState.Ready? = currentReady()?.takeIf { it.activeScreen is ActiveScreen.Reader }
 
-    private fun currentPicker(): PickerState.Open? =
-        ((currentReady()?.activeScreen as? ActiveScreen.Reader)?.picker as? PickerState.Open)
+    private fun currentPicker(): PickerState.Open? = ((currentReady()?.activeScreen as? ActiveScreen.Reader)?.picker as? PickerState.Open)
 
     private suspend fun loadPickerSelection(
         book: Book,
@@ -227,44 +246,49 @@ class AppStateController(
 
     private suspend fun loadBible() {
         _state.value = AppState.Loading
-        val ready = try {
-            withContext(Dispatchers.IO) { loadPreparedBible() }
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: Exception) {
-            _state.value = AppState.Error
-            return
-        }
+        val ready =
+            try {
+                withContext(Dispatchers.IO) { loadPreparedBible() }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                _state.value = AppState.Error
+                return
+            }
         _state.value = ready
     }
 
     private suspend fun loadPreparedBible(): AppState.Ready {
         val loadedBooks = bibleTextSource.books()
         val knownBookIds = loadedBooks.mapTo(mutableSetOf()) { it.id }
-        val storedReferences = localStorage.loadHighlights()
-            .filter { it.bookId in knownBookIds }
-            .distinct()
+        val storedReferences =
+            localStorage
+                .loadHighlights()
+                .filter { it.bookId in knownBookIds }
+                .distinct()
         val verseTexts = bibleTextSource.verses(storedReferences)
         val validReferences = storedReferences.filterTo(mutableSetOf()) { it in verseTexts }
         val savedPosition = localStorage.loadReadingPosition()
-        val savedBook = savedPosition?.let { position ->
-            loadedBooks.find { it.id == position.bookId }
-        }
+        val savedBook =
+            savedPosition?.let { position ->
+                loadedBooks.find { it.id == position.bookId }
+            }
         val book = savedBook ?: loadedBooks.first()
         val chapterNumbers = bibleTextSource.chapters(book.id)
         if (chapterNumbers.isEmpty()) error("Book ${book.id} has no chapters")
-        val savedChapter = savedPosition
-            ?.takeIf { savedBook != null }
-            ?.chapter
-            ?.takeIf { it in chapterNumbers }
+        val savedChapter =
+            savedPosition
+                ?.takeIf { savedBook != null }
+                ?.chapter
+                ?.takeIf { it in chapterNumbers }
         val chapterNumber = savedChapter ?: chapterNumbers.first()
         val verses = bibleTextSource.verses(book.id, chapterNumber)
-        val anchor = savedPosition
-            ?.takeIf { position ->
-                savedChapter != null && verses.any { verse -> verse.number == position.verseAnchor }
-            }
-            ?.verseAnchor
-            ?: 1
+        val anchor =
+            savedPosition
+                ?.takeIf { position ->
+                    savedChapter != null && verses.any { verse -> verse.number == position.verseAnchor }
+                }?.verseAnchor
+                ?: 1
         val rows = buildHighlightRows(loadedBooks, validReferences)
         return buildReadyState(
             books = loadedBooks,
@@ -292,11 +316,12 @@ class AppStateController(
     ): List<HighlightRow> {
         val bookOrder = books.withIndex().associate { (index, book) -> book.id to index }
         val bookNames = books.associate { it.id to it.name }
-        val ordered = references.sortedWith(
-            compareBy<VerseReference> { bookOrder[it.bookId] ?: Int.MAX_VALUE }
-                .thenBy { it.chapter }
-                .thenBy { it.verse },
-        )
+        val ordered =
+            references.sortedWith(
+                compareBy<VerseReference> { bookOrder[it.bookId] ?: Int.MAX_VALUE }
+                    .thenBy { it.chapter }
+                    .thenBy { it.verse },
+            )
         val verseTexts = bibleTextSource.verses(ordered)
         return ordered.mapNotNull { reference ->
             val bookName = bookNames[reference.bookId] ?: return@mapNotNull null
@@ -320,38 +345,43 @@ class AppStateController(
         val chapterIndex = chapterNumbers.indexOf(chapterNumber)
         return AppState.Ready(
             books = books,
-            reader = ReaderState(
-                book = book,
-                chapterNumber = chapterNumber,
-                chapterNumbers = chapterNumbers,
-                verses = verses,
-                verseAnchor = anchor,
-                scrollRequestId = scrollRequestId,
-                canGoPreviousChapter = bookIndex > 0 || chapterIndex > 0,
-                canGoNextChapter = bookIndex < books.lastIndex || chapterIndex < chapterNumbers.lastIndex,
-            ),
+            reader =
+                ReaderState(
+                    book = book,
+                    chapterNumber = chapterNumber,
+                    chapterNumbers = chapterNumbers,
+                    verses = verses,
+                    verseAnchor = anchor,
+                    scrollRequestId = scrollRequestId,
+                    canGoPreviousChapter = bookIndex > 0 || chapterIndex > 0,
+                    canGoNextChapter = bookIndex < books.lastIndex || chapterIndex < chapterNumbers.lastIndex,
+                ),
             highlights = highlightRows,
             activeScreen = activeScreen,
         )
     }
 
-    private suspend fun openChapter(destination: ChapterDestination, anchor: Int) {
+    private suspend fun openChapter(
+        destination: ChapterDestination,
+        anchor: Int,
+    ) {
         val ready = currentReady() ?: return
         val verses = bibleTextSource.verses(destination.book.id, destination.chapterNumber)
         if (verses.none { it.number == anchor }) return
         val chapterNumbers = bibleTextSource.chapters(destination.book.id)
         if (chapterNumbers.isEmpty()) return
-        _state.value = buildReadyState(
-            books = ready.books,
-            book = destination.book,
-            chapterNumber = destination.chapterNumber,
-            chapterNumbers = chapterNumbers,
-            verses = verses,
-            anchor = anchor,
-            highlightRows = ready.highlights,
-            activeScreen = ActiveScreen.Reader(),
-            scrollRequestId = ready.reader.scrollRequestId + 1,
-        )
+        _state.value =
+            buildReadyState(
+                books = ready.books,
+                book = destination.book,
+                chapterNumber = destination.chapterNumber,
+                chapterNumbers = chapterNumbers,
+                verses = verses,
+                anchor = anchor,
+                highlightRows = ready.highlights,
+                activeScreen = ActiveScreen.Reader(),
+                scrollRequestId = ready.reader.scrollRequestId + 1,
+            )
         localStorage.saveReadingPosition(
             ReadingPosition(destination.book.id, destination.chapterNumber, anchor),
         )
@@ -389,5 +419,8 @@ class AppStateController(
         actionMutex.withLock { block() }
     }
 
-    private data class ChapterDestination(val book: Book, val chapterNumber: Int)
+    private data class ChapterDestination(
+        val book: Book,
+        val chapterNumber: Int,
+    )
 }

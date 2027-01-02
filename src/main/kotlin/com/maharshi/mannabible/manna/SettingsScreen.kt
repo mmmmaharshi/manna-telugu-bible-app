@@ -24,17 +24,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import kotlin.math.roundToInt
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.DarkMode
 import io.github.hlcaptain.symbols.material.rounded.vectors.Info
 import io.github.hlcaptain.symbols.material.rounded.vectors.LightMode
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -64,37 +64,40 @@ fun SettingsScreen(
         bottomBar = bottomBar,
     ) { innerPadding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 20.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             SectionHeading("పఠన రూపం")
             MannaCard {
                 ListItem(
-                    modifier = Modifier.toggleable(
-                        value = darkTheme,
-                        role = Role.Switch,
-                        onValueChange = { enabled ->
-                            haptic.performHapticFeedback(
-                                if (enabled) {
-                                    HapticFeedbackType.ToggleOn
-                                } else {
-                                    HapticFeedbackType.ToggleOff
-                                },
-                            )
-                            onDarkThemeChange(enabled)
-                        },
-                    ),
+                    modifier =
+                        Modifier.toggleable(
+                            value = darkTheme,
+                            role = Role.Switch,
+                            onValueChange = { enabled ->
+                                haptic.performHapticFeedback(
+                                    if (enabled) {
+                                        HapticFeedbackType.ToggleOn
+                                    } else {
+                                        HapticFeedbackType.ToggleOff
+                                    },
+                                )
+                                onDarkThemeChange(enabled)
+                            },
+                        ),
                     leadingContent = {
                         Icon(
-                            imageVector = if (darkTheme) {
-                                Icons.Rounded.Filled.DarkMode
-                            } else {
-                                Icons.Rounded.LightMode
-                            },
+                            imageVector =
+                                if (darkTheme) {
+                                    Icons.Rounded.Filled.DarkMode
+                                } else {
+                                    Icons.Rounded.LightMode
+                                },
                             contentDescription = null,
                         )
                     },
@@ -114,9 +117,10 @@ fun SettingsScreen(
             }
             MannaCard {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -137,11 +141,12 @@ fun SettingsScreen(
                         text = "వచన పాఠ్యానికి మాత్రమే వర్తిస్తుంది",
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    val sliderState = rememberSliderState(
-                        value = verseFontSize,
-                        steps = VERSE_FONT_SIZE_STEPS,
-                        trackRange = MIN_VERSE_FONT_SIZE..MAX_VERSE_FONT_SIZE,
-                    )
+                    val sliderState =
+                        rememberSliderState(
+                            value = verseFontSize,
+                            steps = VERSE_FONT_SIZE_STEPS,
+                            trackRange = MIN_VERSE_FONT_SIZE..MAX_VERSE_FONT_SIZE,
+                        )
                     Slider(
                         state = sliderState,
                         onValueChange = { value ->
@@ -149,10 +154,11 @@ fun SettingsScreen(
                             sliderState.value = normalized
                             onVerseFontSizeChange(normalized)
                         },
-                        modifier = Modifier.semantics {
-                            contentDescription = "వచనాల పాఠ్య పరిమాణం"
-                            stateDescription = "${verseFontSize.roundToInt()} sp"
-                        },
+                        modifier =
+                            Modifier.semantics {
+                                contentDescription = "వచనాల పాఠ్య పరిమాణం"
+                                stateDescription = "${verseFontSize.roundToInt()} sp"
+                            },
                     )
                 }
             }

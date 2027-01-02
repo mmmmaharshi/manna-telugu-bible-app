@@ -46,9 +46,7 @@ private data class AboutLink(
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun AboutScreen(
-    onBack: () -> Unit,
-) {
+fun AboutScreen(onBack: () -> Unit) {
     val haptic = LocalHapticFeedback.current
     val uriHandler = LocalUriHandler.current
     val snackbarHostState = remember { SnackbarHostState() }
@@ -62,28 +60,30 @@ fun AboutScreen(
             }
         }
     }
-    val developerLinks = listOf(
-        AboutLink(
-            icon = Icons.Rounded.Person,
-            title = "Manohar Maharshi",
-            subtitle = "GitHub: @mmmmaharshi",
-            url = DEVELOPER_URL,
-        ),
-    )
-    val sourceLinks = listOf(
-        AboutLink(
-            icon = Icons.Rounded.Code,
-            title = "godlytalias/Bible-Database",
-            subtitle = "తెలుగు బైబిల్ డేటా మూలం · GPLv3",
-            url = BIBLE_DATABASE_URL,
-        ),
-        AboutLink(
-            icon = Icons.Rounded.Link,
-            title = "Wordproject",
-            subtitle = "మూల అనువాద మూలం · wordproject.org",
-            url = WORDPROJECT_URL,
-        ),
-    )
+    val developerLinks =
+        listOf(
+            AboutLink(
+                icon = Icons.Rounded.Person,
+                title = "Manohar Maharshi",
+                subtitle = "GitHub: @mmmmaharshi",
+                url = DEVELOPER_URL,
+            ),
+        )
+    val sourceLinks =
+        listOf(
+            AboutLink(
+                icon = Icons.Rounded.Code,
+                title = "godlytalias/Bible-Database",
+                subtitle = "తెలుగు బైబిల్ డేటా మూలం · GPLv3",
+                url = BIBLE_DATABASE_URL,
+            ),
+            AboutLink(
+                icon = Icons.Rounded.Link,
+                title = "Wordproject",
+                subtitle = "మూల అనువాద మూలం · wordproject.org",
+                url = WORDPROJECT_URL,
+            ),
+        )
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -101,11 +101,12 @@ fun AboutScreen(
         },
     ) { innerPadding ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 20.dp),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             SectionHeading("డెవలపర్")
@@ -117,7 +118,10 @@ fun AboutScreen(
             SectionHeading("లైసెన్స్")
             MannaCard {
                 Text(
-                    text = "ఈ యాప్‌లోని తెలుగు బైబిల్ డేటా godlytalias/Bible-Database నుండి తీసుకోబడింది. దీని మూలం Wordproject మరియు ఇది GNU General Public License v3 కింద విడుదల చేయబడింది. © 2015 Godly T.Alias.",
+                    text =
+                        "ఈ యాప్‌లోని తెలుగు బైబిల్ డేటా godlytalias/Bible-Database నుండి తీసుకోబడింది. " +
+                            "దీని మూలం Wordproject మరియు ఇది GNU General Public License v3 కింద విడుదల చేయబడింది. " +
+                            "© 2015 Godly T.Alias.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(16.dp),
