@@ -286,7 +286,12 @@ private fun VerseRow(
                         .fillMaxWidth()
                         .semantics {
                             contentDescription = "${verse.number} ${verse.text}"
-                            stateDescription = if (highlighted) "హైలెట్ చేయబడింది" else "హైలెట్ చేయబడలేదు"
+                            stateDescription =
+                                if (highlighted) {
+                                    "హైలెట్ చేయబడింది"
+                                } else {
+                                    "హైలెట్ చేయబడలేదు"
+                                }
                         }.pointerInput(Unit) {
                             awaitEachGesture {
                                 val down =
@@ -338,7 +343,15 @@ private fun VerseRow(
                 onDismissRequest = { menu = menu.dismiss() },
             ) {
                 DropdownMenuItem(
-                    text = { Text(if (highlighted) "హైలెట్ తొలగించండి" else "హైలెట్ చేయండి") },
+                    text = {
+                        Text(
+                            if (highlighted) {
+                                "హైలెట్ తొలగించండి"
+                            } else {
+                                "హైలెట్ చేయండి"
+                            },
+                        )
+                    },
                     leadingIcon = {
                         Icon(
                             imageVector =

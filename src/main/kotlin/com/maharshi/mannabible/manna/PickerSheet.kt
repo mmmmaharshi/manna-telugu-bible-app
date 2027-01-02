@@ -146,7 +146,12 @@ internal fun resolvePickerColumns(
                 )
         }
     // The filter hides the browsed book, so keep the reader's current chapter visible.
-    val shown = if (isBookVisible(browsing.book.id)) browsing else readerColumns
+    val shown =
+        if (isBookVisible(browsing.book.id)) {
+            browsing
+        } else {
+            readerColumns
+        }
     val selectedVerse =
         reader.verseAnchor.takeIf {
             shown.book.id == reader.book.id && shown.chapter == reader.chapterNumber
@@ -427,7 +432,11 @@ private fun NumberRow(
                 .fillMaxWidth()
                 .heightIn(min = PickerRowHeight)
                 .background(
-                    if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+                    if (selected) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        Color.Transparent
+                    },
                 ).selectable(
                     selected = selected,
                     onClick = {

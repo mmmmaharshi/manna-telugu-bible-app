@@ -810,7 +810,11 @@ class AppStateControllerTest {
     private suspend fun startedController(
         source: FakeBibleTextSource = sampleSource(),
         storage: FakeLocalStorage = FakeLocalStorage(),
-    ): AppStateController = AppStateController(source, storage).also { it.start() }
+    ): AppStateController {
+        val controller = AppStateController(source, storage)
+        controller.start()
+        return controller
+    }
 
     private fun AppStateController.ready(): AppState.Ready = state.value as AppState.Ready
 }

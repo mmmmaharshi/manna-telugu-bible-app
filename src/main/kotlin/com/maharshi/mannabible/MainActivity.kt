@@ -94,7 +94,12 @@ private fun ReadyContent(
         when (screen) {
             is ActiveScreen.About -> controller::closeAboutScreen
             is ActiveScreen.Highlights, is ActiveScreen.Settings -> controller::openReaderScreen
-            is ActiveScreen.Reader -> if (screen.picker is PickerState.Open) controller::closePicker else null
+            is ActiveScreen.Reader ->
+                if (screen.picker is PickerState.Open) {
+                    controller::closePicker
+                } else {
+                    null
+                }
         }
     BackHandler(enabled = backAction != null) {
         backAction?.let { action -> scope.launch { action() } }

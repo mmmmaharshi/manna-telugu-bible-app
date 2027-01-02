@@ -85,12 +85,14 @@ interface BibleDao {
     suspend fun versesForReferences(query: SupportSQLiteQuery): List<BibleVerseReferenceRow>
 
     suspend fun versesForReferences(references: List<VerseReference>): List<BibleVerseReferenceRow> {
-        if (references.isEmpty()) return emptyList()
+        if (references.isEmpty()) {
+            return emptyList()
+        }
         val placeholders = references.joinToString(",") { "(?,?,?)" }
         val args =
             references
                 .flatMap { reference ->
-                    listOf<Any>(reference.bookId, reference.chapter, reference.verse)
+                    listOf(reference.bookId, reference.chapter, reference.verse)
                 }.toTypedArray()
         return versesForReferences(
             SimpleSQLiteQuery(

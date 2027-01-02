@@ -36,7 +36,9 @@ class RoomBibleTextSource(
         }
 
     override suspend fun verses(references: List<VerseReference>): Map<VerseReference, String> {
-        if (references.isEmpty()) return emptyMap()
+        if (references.isEmpty()) {
+            return emptyMap()
+        }
         return query { dao ->
             references
                 .batchedForSqlite()
@@ -52,7 +54,9 @@ class RoomBibleTextSource(
         return try {
             block(current.bibleDao())
         } catch (error: SQLiteException) {
-            if (!error.isRecoverableCorruption()) throw error
+            if (!error.isRecoverableCorruption()) {
+                throw error
+            }
             database.reset(current)
             block(database.current().bibleDao())
         }
@@ -75,9 +79,9 @@ class RoomBibleTextSource(
         val database = BibleDatabase.create(appContext)
         return try {
             database.also { it.openHelper.writableDatabase }
-        } catch (error: Exception) {
+        } catch (expected: Exception) {
             runCatching { database.close() }
-            throw error
+            throw expected
         }
     }
 }

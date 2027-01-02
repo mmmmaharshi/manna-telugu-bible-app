@@ -36,7 +36,14 @@ class SharedPreferencesLocalStorage(
             .apply()
     }
 
-    override fun loadVerseFontSize(): Float = LocalStorageCodec.decodeVerseFontSize(preferences.all[KEY_VERSE_FONT_SIZE])
+    override fun loadVerseFontSize(): Float {
+        val raw = preferences.all[KEY_VERSE_FONT_SIZE]
+        return when (raw) {
+            is Number -> LocalStorageCodec.decodeVerseFontSize(raw)
+            is String -> LocalStorageCodec.decodeVerseFontSize(raw)
+            else -> LocalStorageCodec.decodeVerseFontSize(null)
+        }
+    }
 
     override fun saveVerseFontSize(size: Float) {
         preferences

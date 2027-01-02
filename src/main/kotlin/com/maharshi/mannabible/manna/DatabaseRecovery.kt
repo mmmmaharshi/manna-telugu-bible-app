@@ -1,6 +1,6 @@
 package com.maharshi.mannabible.manna
 
-internal class DatabaseRecovery<T : Any>(
+internal class DatabaseRecovery<T>(
     private val open: () -> T,
     private val close: (T) -> Unit,
     private val delete: () -> Unit,
@@ -32,7 +32,9 @@ internal class DatabaseRecovery<T : Any>(
     fun reset(broken: T) {
         synchronized(lock) {
             val opened = state as? State.Open<T> ?: return
-            if (opened.connection !== broken) return
+            if (opened.connection !== broken) {
+                return
+            }
             state = State.Unopened
             try {
                 close(broken)

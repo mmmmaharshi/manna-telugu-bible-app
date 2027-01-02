@@ -79,7 +79,12 @@ internal fun TextStyle.teluguVerse(fontSizeSp: Float): TextStyle =
     )
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
-internal fun mannaColorScheme(darkTheme: Boolean): ColorScheme = if (darkTheme) darkColorScheme() else expressiveLightColorScheme()
+internal fun mannaColorScheme(darkTheme: Boolean): ColorScheme =
+    if (darkTheme) {
+        darkColorScheme()
+    } else {
+        expressiveLightColorScheme()
+    }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal fun mannaWindowBackground(darkTheme: Boolean): Int = mannaColorScheme(darkTheme).surface.toArgb()

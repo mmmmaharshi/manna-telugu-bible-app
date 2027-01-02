@@ -78,7 +78,11 @@ fun HighlightsScreen(
     }
     val subtitle =
         "మీరు గుర్తించిన వచనాలు" +
-            if (highlights.isEmpty()) "" else ": ${highlights.size}"
+            if (highlights.isEmpty()) {
+                ""
+            } else {
+                ": ${highlights.size}"
+            }
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {

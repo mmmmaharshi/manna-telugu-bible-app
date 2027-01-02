@@ -1,27 +1,54 @@
 package com.maharshi.mannabible.manna
 
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.lang.reflect.Method
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 class MannaTypographyTest {
     @Test
     fun allTypographyStylesUseTeluguFontAndMetrics() {
         val styles =
-            Typography::class.java.declaredMethods
-                .filter { method: Method ->
-                    method.name.startsWith("get") &&
-                        method.parameterCount == 0 &&
-                        method.returnType == TextStyle::class.java
-                }.map { method -> method.invoke(MannaTypography) as TextStyle }
+            listOf(
+                MannaTypography.displayLarge,
+                MannaTypography.displayMedium,
+                MannaTypography.displaySmall,
+                MannaTypography.headlineLarge,
+                MannaTypography.headlineMedium,
+                MannaTypography.headlineSmall,
+                MannaTypography.titleLarge,
+                MannaTypography.titleMedium,
+                MannaTypography.titleSmall,
+                MannaTypography.bodyLarge,
+                MannaTypography.bodyMedium,
+                MannaTypography.bodySmall,
+                MannaTypography.labelLarge,
+                MannaTypography.labelMedium,
+                MannaTypography.labelSmall,
+                MannaTypography.displayLargeEmphasized,
+                MannaTypography.displayMediumEmphasized,
+                MannaTypography.displaySmallEmphasized,
+                MannaTypography.headlineLargeEmphasized,
+                MannaTypography.headlineMediumEmphasized,
+                MannaTypography.headlineSmallEmphasized,
+                MannaTypography.titleLargeEmphasized,
+                MannaTypography.titleMediumEmphasized,
+                MannaTypography.titleSmallEmphasized,
+                MannaTypography.bodyLargeEmphasized,
+                MannaTypography.bodyMediumEmphasized,
+                MannaTypography.bodySmallEmphasized,
+                MannaTypography.labelLargeEmphasized,
+                MannaTypography.labelMediumEmphasized,
+                MannaTypography.labelSmallEmphasized,
+            )
 
-        assertTrue(styles.isNotEmpty())
+        assertTypographyStyles(styles)
+    }
+
+    private fun assertTypographyStyles(styles: List<TextStyle>) {
         styles.forEach { style ->
             assertEquals(TeluguFontFamily, style.fontFamily)
             assertEquals(0.sp, style.letterSpacing)

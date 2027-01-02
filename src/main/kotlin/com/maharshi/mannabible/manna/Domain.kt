@@ -40,7 +40,9 @@ const val OLD_TESTAMENT_LAST_BOOK_ID = 39
 val VERSE_FONT_SIZE_STEPS = ((MAX_VERSE_FONT_SIZE - MIN_VERSE_FONT_SIZE) / VERSE_FONT_STEP).toInt() - 1
 
 fun normalizeVerseFontSize(size: Float): Float {
-    if (!size.isFinite()) return DEFAULT_VERSE_FONT_SIZE
+    if (!size.isFinite()) {
+        return DEFAULT_VERSE_FONT_SIZE
+    }
     val clamped = size.coerceIn(MIN_VERSE_FONT_SIZE, MAX_VERSE_FONT_SIZE)
     val steps = ((clamped - MIN_VERSE_FONT_SIZE) / VERSE_FONT_STEP).roundToInt()
     return (MIN_VERSE_FONT_SIZE + steps * VERSE_FONT_STEP)

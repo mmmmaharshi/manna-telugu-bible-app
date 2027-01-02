@@ -68,7 +68,12 @@ fun MannaBottomBar(
                 },
                 icon = {
                     Icon(
-                        imageVector = if (tab.selected) tab.selectedIcon else tab.icon,
+                        imageVector =
+                            if (tab.selected) {
+                                tab.selectedIcon
+                            } else {
+                                tab.icon
+                            },
                         contentDescription = null,
                     )
                 },
