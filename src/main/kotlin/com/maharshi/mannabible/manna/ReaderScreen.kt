@@ -2,8 +2,11 @@ package com.maharshi.mannabible.manna
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -26,15 +29,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,43 +50,37 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import com.maharshi.mannabible.telugu
-import com.maharshi.mannabible.teluguTitle
-import com.maharshi.mannabible.teluguVerse
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronLeft
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronRight
 import io.github.hlcaptain.symbols.material.rounded.vectors.ContentCopy
 import io.github.hlcaptain.symbols.material.rounded.vectors.ExpandMore
+import io.github.hlcaptain.symbols.material.rounded.vectors.Flare
 import io.github.hlcaptain.symbols.material.rounded.vectors.InkEraser
-import io.github.hlcaptain.symbols.material.rounded.vectors.InkMarker
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ReaderScreen(
     reader: ReaderState,
+    highlightedReferences: Set<VerseReference>,
     onOpenPicker: () -> Unit,
     onPreviousChapter: () -> Unit,
     onNextChapter: () -> Unit,
     bottomBar: @Composable () -> Unit,
     onToggleHighlight: (Int) -> Unit,
-    onAnchorChanged: (Int) -> Unit,
+    onAnchorChanged: suspend (Int) -> Unit,
     verseFontSize: Float,
 ) {
     val listState = rememberLazyListState()
@@ -97,44 +93,29 @@ fun ReaderScreen(
     LaunchedEffect(reader.scrollRequestId) {
         val anchorIndex = reader.verses.indexOfFirst { it.number == reader.verseAnchor }.coerceAtLeast(0)
         listState.scrollToItem(anchorIndex)
+        var sync: ReaderScrollSync = ReaderScrollSync.AwaitingProgrammaticScroll
         snapshotFlow { listState.firstVisibleItemIndex }
             .distinctUntilChanged()
-            .drop(1)
             .collect { index ->
-                verseNumberAtListIndex(reader.verses, index)?.let(onAnchorChanged)
+                val emission = sync.onScrollEmission()
+                sync = emission.next
+                if (emission.reportAnchor) {
+                    reader.verses.getOrNull(index)?.number?.let { onAnchorChanged(it) }
+                }
             }
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = reader.book.name,
-                        style = MaterialTheme.typography.titleLargeEmphasized.teluguTitle(),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                },
-                subtitle = {
-                    Text(
-                        text = "${reader.chapterNumber}వ అధ్యాయం",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                },
+            MannaTopAppBar(
+                title = reader.book.name,
+                subtitle = "${reader.chapterNumber}వ అధ్యాయం",
                 actions = {
-                    IconButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                            onOpenPicker()
-                        },
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.ExpandMore,
-                            contentDescription = "పుస్తకాలు మరియు అధ్యాయాలను ఎంచుకోవడానికి తెరవండి",
-                        )
-                    }
+                    MannaTopAppBarButton(
+                        icon = Icons.Rounded.ExpandMore,
+                        contentDescription = "పుస్తకాలు మరియు అధ్యాయాలను ఎంచుకోవడానికి తెరవండి",
+                        onClick = onOpenPicker,
+                    )
                 },
             )
         },
@@ -151,12 +132,12 @@ fun ReaderScreen(
                     canGoNextChapter,
                     swipeThreshold,
                 ) {
-                    var totalDrag = 0f
+                    val swipeTracker = ChapterSwipeTracker()
                     detectHorizontalDragGestures(
-                        onDragStart = { totalDrag = 0f },
-                        onHorizontalDrag = { _, dragAmount -> totalDrag += dragAmount },
+                        onDragStart = { swipeTracker.start() },
+                        onHorizontalDrag = { _, dragAmount -> swipeTracker.drag(dragAmount) },
                         onDragEnd = {
-                            when (chapterSwipe(totalDrag, swipeThreshold)) {
+                            when (swipeTracker.end(swipeThreshold)) {
                                 ChapterSwipe.Previous -> if (canGoPreviousChapter) {
                                     haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
                                     currentOnPreviousChapter.value()
@@ -167,9 +148,8 @@ fun ReaderScreen(
                                 }
                                 null -> Unit
                             }
-                            totalDrag = 0f
                         },
-                        onDragCancel = { totalDrag = 0f },
+                        onDragCancel = { swipeTracker.cancel() },
                     )
                 },
         ) {
@@ -194,7 +174,7 @@ fun ReaderScreen(
                         verse = verse,
                         bookName = reader.book.name,
                         chapterNumber = reader.chapterNumber,
-                        highlighted = reference in reader.highlightedReferences,
+                        highlighted = reference in highlightedReferences,
                         onToggleHighlight = { onToggleHighlight(verse.number) },
                         verseFontSize = verseFontSize,
                     )
@@ -231,17 +211,6 @@ fun ReaderScreen(
     }
 }
 
-internal enum class ChapterSwipe { Previous, Next }
-
-internal fun chapterSwipe(dragX: Float, threshold: Float): ChapterSwipe? = when {
-    dragX < -threshold -> ChapterSwipe.Next
-    dragX > threshold -> ChapterSwipe.Previous
-    else -> null
-}
-
-internal fun verseShareText(bookName: String, chapter: Int, verse: Verse): String =
-    "$bookName $chapter:${verse.number}\n${verse.text}"
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChapterFab(
@@ -251,7 +220,7 @@ private fun ChapterFab(
 ) {
     val haptic = LocalHapticFeedback.current
     TooltipBox(
-        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = {
             PlainTooltip {
                 Text(label)
@@ -273,7 +242,7 @@ private fun ChapterFab(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun VerseRow(
     verse: Verse,
@@ -288,8 +257,8 @@ private fun VerseRow(
     } else {
         MaterialTheme.colorScheme.surfaceContainerLowest
     }
-    var menuExpanded by remember { mutableStateOf(false) }
-    var pressOffset by remember { mutableStateOf(DpOffset(16.dp, 16.dp)) }
+    var menu by remember { mutableStateOf<VerseMenuState>(VerseMenuState.Closed()) }
+    val density = LocalDensity.current
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     Box {
@@ -303,33 +272,35 @@ private fun VerseRow(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .semantics(mergeDescendants = true) {
+                    .semantics {
                         contentDescription = "${verse.number} ${verse.text}"
                         stateDescription = if (highlighted) "హైలెట్ చేయబడింది" else "హైలెట్ చేయబడలేదు"
-                        onClick(label = "వచన ఎంపికలను తెరవండి") {
-                            menuExpanded = true
-                            true
-                        }
-                        onLongClick(label = "వచన ఎంపికలను తెరవండి") {
-                            menuExpanded = true
-                            true
-                        }
                     }
                     .pointerInput(Unit) {
-                        detectTapGestures(
-                            onLongPress = { offset ->
-                                pressOffset = DpOffset(offset.x.toDp(), offset.y.toDp())
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                menuExpanded = true
-                            },
-                        )
+                        awaitEachGesture {
+                            val down = awaitFirstDown(
+                                requireUnconsumed = false,
+                                pass = PointerEventPass.Initial,
+                            )
+                            menu = menu.press(
+                                with(density) {
+                                    DpOffset(down.position.x.toDp(), down.position.y.toDp())
+                                },
+                            )
+                        }
                     }
+                    .combinedClickable(
+                        onClick = { menu = menu.open() },
+                        onClickLabel = "వచన ఎంపికలను తెరవండి",
+                        onLongClick = { menu = menu.open() },
+                        onLongClickLabel = "వచన ఎంపికలను తెరవండి",
+                    )
                     .padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
                     text = verse.number.toString(),
-                    style = MaterialTheme.typography.labelLarge.telugu(),
+                    style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier
                         .widthIn(min = 24.dp)
                         .alignByBaseline(),
@@ -345,12 +316,12 @@ private fun VerseRow(
         }
         Box(
             modifier = Modifier
-                .offset(x = pressOffset.x, y = pressOffset.y)
+                .offset(x = menu.anchor.x, y = menu.anchor.y)
                 .size(1.dp),
         ) {
             DropdownMenu(
-                expanded = menuExpanded,
-                onDismissRequest = { menuExpanded = false },
+                expanded = menu is VerseMenuState.Open,
+                onDismissRequest = { menu = menu.dismiss() },
             ) {
                 DropdownMenuItem(
                     text = { Text(if (highlighted) "హైలెట్ తొలగించండి" else "హైలెట్ చేయండి") },
@@ -359,13 +330,13 @@ private fun VerseRow(
                             imageVector = if (highlighted) {
                                 Icons.Rounded.InkEraser
                             } else {
-                                Icons.Rounded.InkMarker
+                                Icons.Rounded.Flare
                             },
                             contentDescription = null,
                         )
                     },
                     onClick = {
-                        menuExpanded = false
+                        menu = menu.dismiss()
                         haptic.performHapticFeedback(
                             if (highlighted) {
                                 HapticFeedbackType.ToggleOff
@@ -385,12 +356,12 @@ private fun VerseRow(
                         )
                     },
                     onClick = {
-                        menuExpanded = false
+                        menu = menu.dismiss()
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                         context.getSystemService(ClipboardManager::class.java)
                             ?.setPrimaryClip(
                                 ClipData.newPlainText(
-                                    "$bookName $chapterNumber:${verse.number}",
+                                    referenceLabel(bookName, chapterNumber, verse.number),
                                     verseShareText(bookName, chapterNumber, verse),
                                 ),
                             )

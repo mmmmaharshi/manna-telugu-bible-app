@@ -1,6 +1,10 @@
 package com.maharshi.mannabible.manna
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -103,7 +107,7 @@ class AppStateControllerTest {
     }
 
     @Test
-    fun `picker opens selects book and chapter and closes`() = runBlocking {
+    fun `picker opens browses chapter and closes`() = runBlocking {
         val controller = startedController()
 
         controller.openPicker()
@@ -111,11 +115,12 @@ class AppStateControllerTest {
 
         controller.selectBook(1)
         assertEquals(
-            ActiveScreen.Reader(PickerState.Chapters(testBooks()[0], listOf(1, 2))),
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[0], listOf(1, 2), 1, listOf(1, 2))),
             controller.ready().activeScreen,
         )
 
-        controller.selectChapter(2)
+        controller.browseChapter(1, 2)
+        controller.selectVerse(1, 2, 1)
         val ready = controller.ready()
         assertEquals(1, ready.reader.book.id)
         assertEquals(2, ready.reader.chapterNumber)
@@ -124,7 +129,91 @@ class AppStateControllerTest {
 
         controller.openPicker()
         controller.closePicker()
-        assertEquals(ActiveScreen.Reader(), controller.ready().activeScreen)
+        assertEquals(ActiveScreen.Reader(PickerState.Closed), controller.ready().activeScreen)
+    }
+
+    @Test
+    fun `three column picker browses without moving reader until verse is chosen`() = runBlocking {
+        val storage = FakeLocalStorage()
+        val controller = startedController(storage = storage)
+        controller.openPicker()
+
+        controller.selectBook(66)
+        assertEquals(
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[2], listOf(21, 22), 21, listOf(1))),
+            controller.ready().activeScreen,
+        )
+        controller.browseChapter(66, 22)
+        assertEquals(
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[2], listOf(21, 22), 22, listOf(1, 2))),
+            controller.ready().activeScreen,
+        )
+        assertEquals(1, controller.ready().reader.book.id)
+        assertEquals(1, controller.ready().reader.chapterNumber)
+        assertEquals(null, storage.readingPosition)
+
+        controller.selectVerse(66, 22, 2)
+        val ready = controller.ready()
+        assertEquals(ActiveScreen.Reader(), ready.activeScreen)
+        assertEquals(66, ready.reader.book.id)
+        assertEquals(22, ready.reader.chapterNumber)
+        assertEquals(2, ready.reader.verseAnchor)
+        assertEquals(listOf(1, 2), ready.reader.verses.map { it.number })
+        assertEquals(ReadingPosition(66, 22, 2), storage.readingPosition)
+    }
+
+    @Test
+    fun `picker book selection keeps the reader chapter only for the current book`() = runBlocking {
+        val storage = FakeLocalStorage().apply {
+            readingPosition = ReadingPosition(1, 2, 1)
+        }
+        val controller = startedController(storage = storage)
+        controller.openPicker()
+
+        controller.selectBook(1)
+        assertEquals(
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[0], listOf(1, 2), 2, listOf(1))),
+            controller.ready().activeScreen,
+        )
+
+        controller.selectBook(2)
+        assertEquals(
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[1], listOf(1), 1, listOf(1))),
+            controller.ready().activeScreen,
+        )
+    }
+
+    @Test
+    fun `invalid picker chapter and verse choices are ignored`() = runBlocking {
+        val controller = startedController()
+        controller.openPicker()
+        controller.selectBook(66)
+        val expected = ActiveScreen.Reader(
+            PickerState.Chapters(testBooks()[2], listOf(21, 22), 21, listOf(1)),
+        )
+
+        controller.browseChapter(66, 99)
+        controller.selectVerse(66, 22, 99)
+        controller.selectVerse(999, 1, 1)
+
+        assertEquals(expected, controller.ready().activeScreen)
+        assertEquals(1, controller.ready().reader.book.id)
+        assertEquals(1, controller.ready().reader.chapterNumber)
+    }
+
+    @Test
+    fun `closing and reopening picker resets browsing selection`() = runBlocking {
+        val controller = startedController()
+        controller.openPicker()
+        controller.selectBook(66)
+        controller.browseChapter(66, 22)
+        controller.closePicker()
+
+        controller.openPicker()
+
+        assertEquals(ActiveScreen.Reader(PickerState.Books), controller.ready().activeScreen)
+        assertEquals(1, controller.ready().reader.book.id)
+        assertEquals(1, controller.ready().reader.chapterNumber)
     }
 
     @Test
@@ -143,7 +232,8 @@ class AppStateControllerTest {
         controller.updateVerseAnchor(2)
         controller.openPicker()
         controller.selectBook(1)
-        controller.selectChapter(1)
+        controller.browseChapter(1, 1)
+        controller.selectVerse(1, 1, 1)
 
         val reader = controller.ready().reader
         assertEquals(1, reader.verseAnchor)
@@ -157,11 +247,11 @@ class AppStateControllerTest {
         val genesisOneTwo = VerseReference(1, 1, 2)
         val genesisOneOne = VerseReference(1, 1, 1)
 
-        assertTrue(controller.ready().reader.highlightedReferences.isEmpty())
+        assertTrue(controller.ready().highlightedReferences.isEmpty())
 
         controller.toggleHighlight(2)
         val afterToggleOn = controller.ready()
-        assertEquals(setOf(genesisOneTwo), afterToggleOn.reader.highlightedReferences)
+        assertEquals(setOf(genesisOneTwo), afterToggleOn.highlightedReferences)
         assertEquals(listOf(genesisOneTwo), afterToggleOn.highlights.map { it.reference })
         val row = afterToggleOn.highlights.single()
         assertEquals("ఆదికాండము", row.bookName)
@@ -169,26 +259,24 @@ class AppStateControllerTest {
         assertEquals("ఆదికాండము 1:2 వచనం", row.text)
 
         controller.toggleHighlight(1)
-        assertEquals(setOf(genesisOneOne, genesisOneTwo), controller.ready().reader.highlightedReferences)
+        assertEquals(setOf(genesisOneOne, genesisOneTwo), controller.ready().highlightedReferences)
 
         val relaunched = startedController(storage = storage)
         assertEquals(
             setOf(genesisOneOne, genesisOneTwo),
-            relaunched.ready().reader.highlightedReferences,
+            relaunched.ready().highlightedReferences,
         )
 
         relaunched.toggleHighlight(1)
-        assertFalse(genesisOneOne in relaunched.ready().reader.highlightedReferences)
+        assertFalse(genesisOneOne in relaunched.ready().highlightedReferences)
         assertEquals(listOf(genesisOneTwo), relaunched.ready().highlights.map { it.reference })
-        assertEquals(listOf(genesisOneTwo), storage.highlights.map { it.reference })
+        assertEquals(setOf(genesisOneTwo), storage.highlights)
     }
 
     @Test
     fun `highlights screen opens empty and closing keeps reader state`() = runBlocking {
         val controller = startedController()
-        controller.openPicker()
-        controller.selectBook(66)
-        controller.selectChapter(22)
+        controller.openChapterAt(66, 22)
         controller.updateVerseAnchor(2)
 
         controller.openHighlightsScreen()
@@ -212,13 +300,9 @@ class AppStateControllerTest {
         val controller = startedController()
 
         controller.toggleHighlight(2)
-        controller.openPicker()
-        controller.selectBook(66)
-        controller.selectChapter(22)
+        controller.openChapterAt(66, 22)
         controller.toggleHighlight(1)
-        controller.openPicker()
-        controller.selectBook(2)
-        controller.selectChapter(1)
+        controller.openChapterAt(2, 1)
         controller.toggleHighlight(1)
 
         controller.openHighlightsScreen()
@@ -261,9 +345,9 @@ class AppStateControllerTest {
 
             val ready = controller.ready()
             assertEquals(ActiveScreen.Highlights, ready.activeScreen)
-            assertEquals(setOf(genesisOneTwo), ready.reader.highlightedReferences)
+            assertEquals(setOf(genesisOneTwo), ready.highlightedReferences)
             assertEquals(listOf(genesisOneTwo), ready.highlights.map { it.reference })
-            assertEquals(listOf(genesisOneTwo), storage.highlights.map { it.reference })
+            assertEquals(setOf(genesisOneTwo), storage.highlights)
         }
 
     @Test
@@ -276,21 +360,17 @@ class AppStateControllerTest {
 
         controller.restoreHighlight(genesisOneOne)
 
-        assertEquals(setOf(genesisOneOne), controller.ready().reader.highlightedReferences)
-        assertEquals(listOf(genesisOneOne), storage.highlights.map { it.reference })
+        assertEquals(setOf(genesisOneOne), controller.ready().highlightedReferences)
+        assertEquals(setOf(genesisOneOne), storage.highlights)
     }
 
     @Test
     fun `jumping from a listed highlight opens its chapter at the verse anchor`() = runBlocking {
         val storage = FakeLocalStorage()
         val controller = startedController(storage = storage)
-        controller.openPicker()
-        controller.selectBook(66)
-        controller.selectChapter(22)
+        controller.openChapterAt(66, 22)
         controller.toggleHighlight(2)
-        controller.openPicker()
-        controller.selectBook(1)
-        controller.selectChapter(1)
+        controller.openChapterAt(1, 1)
         controller.openHighlightsScreen()
         val row = controller.ready().highlights.single()
 
@@ -328,8 +408,8 @@ class AppStateControllerTest {
         val storage = FakeLocalStorage().apply {
             readingPosition = ReadingPosition(999, 1, 1)
             highlights = setOf(
-                Highlight(VerseReference(999, 1, 1)),
-                Highlight(VerseReference(1, 1, 1)),
+                VerseReference(999, 1, 1),
+                VerseReference(1, 1, 1),
             )
         }
 
@@ -345,9 +425,7 @@ class AppStateControllerTest {
     @Test
     fun `settings tab opens and returns to reader keeping state`() = runBlocking {
         val controller = startedController()
-        controller.openPicker()
-        controller.selectBook(66)
-        controller.selectChapter(22)
+        controller.openChapterAt(66, 22)
         controller.updateVerseAnchor(2)
         controller.toggleHighlight(1)
 
@@ -360,7 +438,19 @@ class AppStateControllerTest {
         assertEquals(66, ready.reader.book.id)
         assertEquals(22, ready.reader.chapterNumber)
         assertEquals(2, ready.reader.verseAnchor)
-        assertEquals(setOf(VerseReference(66, 22, 1)), ready.reader.highlightedReferences)
+        assertEquals(setOf(VerseReference(66, 22, 1)), ready.highlightedReferences)
+    }
+
+    @Test
+    fun `about opens from settings and closes back to settings`() = runBlocking {
+        val controller = startedController()
+        controller.openSettingsScreen()
+
+        controller.openAboutScreen()
+        assertEquals(ActiveScreen.About, controller.ready().activeScreen)
+
+        controller.closeAboutScreen()
+        assertEquals(ActiveScreen.Settings, controller.ready().activeScreen)
     }
 
     @Test
@@ -455,21 +545,23 @@ class AppStateControllerTest {
         assertEquals(ActiveScreen.Reader(), controller.ready().activeScreen)
 
         controller.openPicker()
-        controller.selectChapter(2)
+        controller.browseChapter(1, 99)
         assertEquals(ActiveScreen.Reader(PickerState.Books), controller.ready().activeScreen)
 
         controller.openHighlightsScreen()
         controller.openPicker()
         controller.closePicker()
         controller.selectBook(66)
-        controller.selectChapter(1)
+        controller.browseChapter(1, 1)
+        controller.selectVerse(1, 1, 1)
         assertEquals(ActiveScreen.Highlights, controller.ready().activeScreen)
 
         controller.openSettingsScreen()
         controller.openPicker()
         controller.closePicker()
         controller.selectBook(66)
-        controller.selectChapter(1)
+        controller.browseChapter(1, 1)
+        controller.selectVerse(1, 1, 1)
         assertEquals(ActiveScreen.Settings, controller.ready().activeScreen)
     }
 
@@ -479,7 +571,7 @@ class AppStateControllerTest {
         controller.openPicker()
         controller.selectBook(1)
         assertEquals(
-            ActiveScreen.Reader(PickerState.Chapters(testBooks()[0], listOf(1, 2))),
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[0], listOf(1, 2), 1, listOf(1, 2))),
             controller.ready().activeScreen,
         )
 
@@ -500,7 +592,7 @@ class AppStateControllerTest {
         controller.selectBook(66)
 
         assertEquals(
-            ActiveScreen.Reader(PickerState.Chapters(testBooks()[2], listOf(21, 22))),
+            ActiveScreen.Reader(PickerState.Chapters(testBooks()[2], listOf(21, 22), 21, listOf(1))),
             controller.ready().activeScreen,
         )
     }
@@ -515,6 +607,73 @@ class AppStateControllerTest {
         assertEquals(ActiveScreen.Reader(), controller.ready().activeScreen)
     }
 
+    @Test
+    fun `concurrent chapter actions are serialized so no tap is lost`() = runBlocking {
+        val source = sampleSource()
+        source.onVerses = { yield() }
+        val controller = startedController(source)
+
+        val first = launch { controller.nextChapter() }
+        val second = launch { controller.nextChapter() }
+        first.join()
+        second.join()
+
+        val reader = controller.ready().reader
+        assertEquals(2, reader.book.id)
+        assertEquals(1, reader.chapterNumber)
+    }
+
+    @Test
+    fun `cancelled chapter action leaves no partial state and later actions work`() = runBlocking {
+        val source = sampleSource()
+        val controller = startedController(source)
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        source.onVerses = {
+            entered.complete(Unit)
+            release.await()
+        }
+
+        val job = launch { controller.nextChapter() }
+        entered.await()
+        job.cancelAndJoin()
+        release.complete(Unit)
+
+        assertEquals(1, controller.ready().reader.book.id)
+        assertEquals(1, controller.ready().reader.chapterNumber)
+        source.onVerses = null
+        controller.nextChapter()
+        assertEquals(1, controller.ready().reader.book.id)
+        assertEquals(2, controller.ready().reader.chapterNumber)
+    }
+
+    @Test
+    fun `restore failure moves to error and retry loads cleanly`() = runBlocking {
+        val source = sampleSource()
+        source.failNextChapters = IllegalStateException("cannot read chapters")
+        val controller = AppStateController(source, FakeLocalStorage())
+
+        controller.start()
+
+        assertEquals(AppState.Error, controller.state.value)
+        controller.retry()
+        assertEquals("ఆదికాండము", controller.ready().reader.book.name)
+    }
+
+    @Test
+    fun `highlights survive chapter navigation`() = runBlocking {
+        val controller = startedController()
+        controller.toggleHighlight(2)
+
+        controller.nextChapter()
+
+        val ready = controller.ready()
+        assertEquals(1, ready.reader.book.id)
+        assertEquals(2, ready.reader.chapterNumber)
+        assertEquals(setOf(VerseReference(1, 1, 2)), ready.highlightedReferences)
+        assertEquals(listOf(VerseReference(1, 1, 2)), ready.highlights.map { it.reference })
+    }
+
     private suspend fun startedController(
         source: FakeBibleTextSource = sampleSource(),
         storage: FakeLocalStorage = FakeLocalStorage(),
@@ -523,15 +682,22 @@ class AppStateControllerTest {
     private fun AppStateController.ready(): AppState.Ready = state.value as AppState.Ready
 }
 
+private suspend fun AppStateController.openChapterAt(bookId: Int, chapter: Int) {
+    openPicker()
+    selectBook(bookId)
+    browseChapter(bookId, chapter)
+    selectVerse(bookId, chapter, 1)
+}
+
 class FakeLocalStorage : LocalStorage {
-    var highlights: Set<Highlight> = emptySet()
+    var highlights: Set<VerseReference> = emptySet()
     var readingPosition: ReadingPosition? = null
     var themeMode: ThemeMode = ThemeMode.Light
     var verseFontSize: Float = DEFAULT_VERSE_FONT_SIZE
 
-    override fun loadHighlights(): Set<Highlight> = highlights
+    override fun loadHighlights(): Set<VerseReference> = highlights
 
-    override fun saveHighlights(highlights: Set<Highlight>) {
+    override fun saveHighlights(highlights: Set<VerseReference>) {
         this.highlights = highlights
     }
 
@@ -556,13 +722,15 @@ class FakeLocalStorage : LocalStorage {
 
 class FakeBibleTextSource(
     private val books: List<Book> = testBooks(),
-    private val chaptersByBook: Map<Int, List<Chapter>> = testChapters(),
+    private val chaptersByBook: Map<Int, List<Int>> = testChapters(),
     private val versesByChapter: Map<Pair<Int, Int>, List<Verse>> = testVerses(),
 ) : BibleTextSource {
     var failNextBooks: Exception? = null
+    var failNextChapters: Exception? = null
     var onBooks: (() -> Unit)? = null
+    var onVerses: (suspend () -> Unit)? = null
 
-    override fun books(): List<Book> {
+    override suspend fun books(): List<Book> {
         onBooks?.invoke()
         failNextBooks?.let { error ->
             failNextBooks = null
@@ -571,13 +739,28 @@ class FakeBibleTextSource(
         return books
     }
 
-    override fun chapters(bookId: Int): List<Chapter> = chaptersByBook[bookId].orEmpty()
+    override suspend fun chapters(bookId: Int): List<Int> {
+        failNextChapters?.let { error ->
+            failNextChapters = null
+            throw error
+        }
+        return chaptersByBook[bookId].orEmpty()
+    }
 
-    override fun verses(bookId: Int, chapter: Int): List<Verse> =
-        versesByChapter[bookId to chapter].orEmpty()
+    override suspend fun verses(bookId: Int, chapter: Int): List<Verse> {
+        onVerses?.invoke()
+        return versesByChapter[bookId to chapter].orEmpty()
+    }
 
-    override fun verse(reference: VerseReference): Verse? =
-        verses(reference.bookId, reference.chapter).find { it.number == reference.verse }
+    override suspend fun verse(reference: VerseReference): Verse? =
+        versesByChapter[reference.bookId to reference.chapter]
+            .orEmpty()
+            .find { it.number == reference.verse }
+
+    override suspend fun verses(references: List<VerseReference>): Map<VerseReference, String> =
+        references.mapNotNull { reference ->
+            verse(reference)?.let { verse -> reference to verse.text }
+        }.toMap()
 }
 
 fun sampleSource() = FakeBibleTextSource()
@@ -589,9 +772,9 @@ fun testBooks() = listOf(
 )
 
 fun testChapters() = mapOf(
-    1 to listOf(Chapter(1, 1), Chapter(1, 2)),
-    2 to listOf(Chapter(2, 1)),
-    66 to listOf(Chapter(66, 21), Chapter(66, 22)),
+    1 to listOf(1, 2),
+    2 to listOf(1),
+    66 to listOf(21, 22),
 )
 
 fun testVerses() = mapOf(

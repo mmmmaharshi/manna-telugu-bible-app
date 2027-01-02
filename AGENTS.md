@@ -1,6 +1,9 @@
 # Project instructions
 
 - UI must fully follow Material 3 Expressive. Use `MaterialExpressiveTheme` and Material 3 Expressive components, color schemes, shapes, typography, and motion defaults.
+- Before implementing or modifying any feature, research the relevant Material 3 / Material 3 Expressive guidance from official Google/Material sources, follow it, and report which guidance was followed in the final summary.
+- Use the free `context7` MCP server to find current documentation before writing code: call `resolve-library-id` to pick the library, then `query-docs` for the exact APIs. Never rely on memorized API signatures; if Context7 is unavailable, say so instead of guessing.
+- For SQL schema, migration, or query changes, follow the Database Deslop rules at https://dbdeslop.com/ and report which rules were applied.
 - Do not add custom styles: no hand-picked colors, custom shapes, custom typography, or hand-rolled component styling. Use Material 3 tokens and component defaults unless the user explicitly asks otherwise.
 
 ## Agent skills
@@ -11,7 +14,9 @@
 
 ## Working rules
 
+- Never push commits or branches, or open, update, or merge pull requests without explicit user consent.
 - Use `ast-grep` for syntax and structure searches; use text search only when the user asks for plain text.
 - Follow [coding-standards](.agents/skills/coding-standards/SKILL.md) on every code change.
+- Before every commit, run a coding-standards audit against `.agents/skills/coding-standards/SKILL.md` and fix any findings.
 - Use the `cyclomatic-complexity` skill on every code change.
 - Apply the `plain-language` skill to every reply.

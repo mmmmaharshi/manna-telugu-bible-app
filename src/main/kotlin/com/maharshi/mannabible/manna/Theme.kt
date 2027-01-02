@@ -1,5 +1,6 @@
-package com.maharshi.mannabible
+package com.maharshi.mannabible.manna
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
@@ -7,28 +8,25 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.expressiveLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import com.maharshi.mannabible.R
 
 internal val TeluguFontFamily = FontFamily(Font(R.font.ramaneeya_win))
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 private val BaseTypography = Typography(fontFamily = TeluguFontFamily)
 
-private fun TextStyle.teluguDefault(): TextStyle {
-    val size = fontSize.value
-    val generousLineHeight = when (size) {
-        16f -> 31.sp
-        22f -> 36.sp
-        else -> maxOf(lineHeight.value, size * 1.6f).sp
-    }
+private fun TextStyle.teluguDefault(tunedLineHeightSp: Float? = null): TextStyle {
+    val generousLineHeight = tunedLineHeightSp
+        ?: maxOf(lineHeight.value, fontSize.value * 1.6f)
     return copy(
         fontFamily = TeluguFontFamily,
         letterSpacing = 0.sp,
-        lineHeight = generousLineHeight,
+        lineHeight = generousLineHeight.sp,
     )
 }
 
@@ -39,11 +37,11 @@ internal val MannaTypography = Typography(
     displaySmall = BaseTypography.displaySmall.teluguDefault(),
     headlineLarge = BaseTypography.headlineLarge.teluguDefault(),
     headlineMedium = BaseTypography.headlineMedium.teluguDefault(),
-    headlineSmall = BaseTypography.headlineSmall.teluguDefault(),
-    titleLarge = BaseTypography.titleLarge.teluguDefault(),
-    titleMedium = BaseTypography.titleMedium.teluguDefault(),
+    headlineSmall = BaseTypography.headlineSmall.teluguDefault(36f),
+    titleLarge = BaseTypography.titleLarge.teluguDefault(36f),
+    titleMedium = BaseTypography.titleMedium.teluguDefault(31f),
     titleSmall = BaseTypography.titleSmall.teluguDefault(),
-    bodyLarge = BaseTypography.bodyLarge.teluguDefault(),
+    bodyLarge = BaseTypography.bodyLarge.teluguDefault(31f),
     bodyMedium = BaseTypography.bodyMedium.teluguDefault(),
     bodySmall = BaseTypography.bodySmall.teluguDefault(),
     labelLarge = BaseTypography.labelLarge.teluguDefault(),
@@ -54,11 +52,11 @@ internal val MannaTypography = Typography(
     displaySmallEmphasized = BaseTypography.displaySmallEmphasized.teluguDefault(),
     headlineLargeEmphasized = BaseTypography.headlineLargeEmphasized.teluguDefault(),
     headlineMediumEmphasized = BaseTypography.headlineMediumEmphasized.teluguDefault(),
-    headlineSmallEmphasized = BaseTypography.headlineSmallEmphasized.teluguDefault(),
-    titleLargeEmphasized = BaseTypography.titleLargeEmphasized.teluguDefault(),
-    titleMediumEmphasized = BaseTypography.titleMediumEmphasized.teluguDefault(),
+    headlineSmallEmphasized = BaseTypography.headlineSmallEmphasized.teluguDefault(36f),
+    titleLargeEmphasized = BaseTypography.titleLargeEmphasized.teluguDefault(36f),
+    titleMediumEmphasized = BaseTypography.titleMediumEmphasized.teluguDefault(31f),
     titleSmallEmphasized = BaseTypography.titleSmallEmphasized.teluguDefault(),
-    bodyLargeEmphasized = BaseTypography.bodyLargeEmphasized.teluguDefault(),
+    bodyLargeEmphasized = BaseTypography.bodyLargeEmphasized.teluguDefault(31f),
     bodyMediumEmphasized = BaseTypography.bodyMediumEmphasized.teluguDefault(),
     bodySmallEmphasized = BaseTypography.bodySmallEmphasized.teluguDefault(),
     labelLargeEmphasized = BaseTypography.labelLargeEmphasized.teluguDefault(),
@@ -66,19 +64,23 @@ internal val MannaTypography = Typography(
     labelSmallEmphasized = BaseTypography.labelSmallEmphasized.teluguDefault(),
 )
 
-internal fun TextStyle.telugu(lineHeight: TextUnit = this.lineHeight): TextStyle = copy(
+internal fun TextStyle.teluguVerse(fontSizeSp: Float): TextStyle = copy(
     fontFamily = TeluguFontFamily,
     letterSpacing = 0.sp,
-    lineHeight = lineHeight,
+    lineHeight = (
+        fontSizeSp * MannaTypography.bodyLarge.lineHeight.value /
+            MannaTypography.bodyLarge.fontSize.value
+        ).sp,
+    fontSize = fontSizeSp.sp,
 )
 
-internal fun TextStyle.teluguBody(): TextStyle = telugu(lineHeight = 31.sp).copy(fontSize = 16.sp)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal fun mannaColorScheme(darkTheme: Boolean): ColorScheme =
+    if (darkTheme) darkColorScheme() else expressiveLightColorScheme()
 
-internal fun TextStyle.teluguVerse(fontSizeSp: Float): TextStyle = telugu(
-    lineHeight = (fontSizeSp * 31f / 16f).sp,
-).copy(fontSize = fontSizeSp.sp)
-
-internal fun TextStyle.teluguTitle(): TextStyle = telugu(lineHeight = 36.sp)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+internal fun mannaWindowBackground(darkTheme: Boolean): Int =
+    mannaColorScheme(darkTheme).surface.toArgb()
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -86,13 +88,8 @@ fun MannaTheme(
     darkTheme: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = if (darkTheme) {
-        darkColorScheme()
-    } else {
-        expressiveLightColorScheme()
-    }
     MaterialExpressiveTheme(
-        colorScheme = colorScheme,
+        colorScheme = mannaColorScheme(darkTheme),
         motionScheme = MotionScheme.expressive(),
         typography = MannaTypography,
         content = content,

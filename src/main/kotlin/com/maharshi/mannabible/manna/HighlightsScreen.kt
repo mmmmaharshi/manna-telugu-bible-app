@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -32,7 +30,6 @@ import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -46,14 +43,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import com.maharshi.mannabible.telugu
-import com.maharshi.mannabible.teluguBody
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
+import io.github.hlcaptain.symbols.material.rounded.vectors.Flare
 import io.github.hlcaptain.symbols.material.rounded.vectors.InkEraser
-import io.github.hlcaptain.symbols.material.rounded.vectors.InkMarker
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -81,27 +75,14 @@ fun HighlightsScreen(
             }
         }
     }
+    val subtitle = "మీరు గుర్తించిన వచనాలు" +
+        if (highlights.isEmpty()) "" else ": ${highlights.size}"
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "హైలెట్లు",
-                        style = MaterialTheme.typography.titleLargeEmphasized,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                },
-                subtitle = {
-                    Text(
-                        text = if (highlights.isEmpty()) {
-                            "మీరు గుర్తించిన వచనాలు"
-                        } else {
-                            "మీరు గుర్తించిన వచనాలు: ${highlights.size}"
-                        },
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                },
+            MannaTopAppBar(
+                title = "హైలెట్లు",
+                subtitle = subtitle,
             )
         },
         bottomBar = bottomBar,
@@ -160,26 +141,12 @@ fun HighlightsScreen(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun EmptyHighlights(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+    MannaStatusPanel(
+        shape = MaterialShapes.Cookie9Sided.toShape(),
+        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+        icon = Icons.Rounded.Filled.Flare,
+        modifier = modifier,
     ) {
-        Surface(
-            shape = MaterialShapes.Cookie9Sided.toShape(),
-            color = MaterialTheme.colorScheme.secondaryContainer,
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.Filled.InkMarker,
-                contentDescription = null,
-                modifier = Modifier
-                    .padding(28.dp)
-                    .size(56.dp),
-            )
-        }
         Spacer(Modifier.height(24.dp))
         Text(
             text = "ఇంకా హైలెట్లు లేవు",
@@ -237,14 +204,14 @@ private fun HighlightItem(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Filled.InkMarker,
+                            imageVector = Icons.Rounded.Filled.Flare,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.size(20.dp),
                         )
                         Text(
                             text = row.referenceLabel,
-                            style = MaterialTheme.typography.titleMedium.telugu(lineHeight = 28.sp),
+                            style = MaterialTheme.typography.titleMedium,
                         )
                     }
                 }
@@ -259,7 +226,7 @@ private fun HighlightItem(
             }
             Text(
                 text = row.text,
-                style = MaterialTheme.typography.bodyLarge.teluguBody(),
+                style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

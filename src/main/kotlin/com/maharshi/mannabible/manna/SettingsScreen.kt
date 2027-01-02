@@ -16,19 +16,15 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.Role
@@ -37,6 +33,7 @@ import kotlin.math.roundToInt
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.DarkMode
+import io.github.hlcaptain.symbols.material.rounded.vectors.Info
 import io.github.hlcaptain.symbols.material.rounded.vectors.LightMode
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -46,23 +43,20 @@ fun SettingsScreen(
     onDarkThemeChange: (Boolean) -> Unit,
     verseFontSize: Float,
     onVerseFontSizeChange: (Float) -> Unit,
+    onOpenAbout: () -> Unit,
     bottomBar: @Composable () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "సెట్టింగులు",
-                        style = MaterialTheme.typography.titleLargeEmphasized,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                },
-                subtitle = {
-                    Text(
-                        text = "రూపం మరియు పఠనం",
-                        style = MaterialTheme.typography.labelLarge,
+            MannaTopAppBar(
+                title = "సెట్టింగులు",
+                subtitle = "రూపం మరియు పఠనం",
+                actions = {
+                    MannaTopAppBarButton(
+                        icon = Icons.Rounded.Info,
+                        contentDescription = "గురించి",
+                        onClick = onOpenAbout,
                     )
                 },
             )
@@ -77,11 +71,8 @@ fun SettingsScreen(
                 .padding(horizontal = 16.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            SettingsHeading("పఠన రూపం")
-            Surface(
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-            ) {
+            SectionHeading("పఠన రూపం")
+            MannaCard {
                 ListItem(
                     modifier = Modifier.toggleable(
                         value = darkTheme,
@@ -121,10 +112,7 @@ fun SettingsScreen(
                     },
                 )
             }
-            Surface(
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-            ) {
+            MannaCard {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -151,17 +139,15 @@ fun SettingsScreen(
                     )
                     val sliderState = rememberSliderState(
                         value = verseFontSize,
-                        steps = 7,
+                        steps = VERSE_FONT_SIZE_STEPS,
                         trackRange = MIN_VERSE_FONT_SIZE..MAX_VERSE_FONT_SIZE,
                     )
-                    LaunchedEffect(verseFontSize) {
-                        sliderState.value = verseFontSize
-                    }
                     Slider(
                         state = sliderState,
                         onValueChange = { value ->
-                            sliderState.value = value
-                            onVerseFontSizeChange(value)
+                            val normalized = normalizeVerseFontSize(value)
+                            sliderState.value = normalized
+                            onVerseFontSizeChange(normalized)
                         },
                         modifier = Modifier.semantics {
                             contentDescription = "వచనాల పాఠ్య పరిమాణం"
@@ -172,17 +158,4 @@ fun SettingsScreen(
             }
         }
     }
-}
-
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun SettingsHeading(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleMediumEmphasized,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .padding(horizontal = 4.dp)
-            .semantics { heading() },
-    )
 }

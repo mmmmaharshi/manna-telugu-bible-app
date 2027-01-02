@@ -1,11 +1,13 @@
 package com.maharshi.mannabible.manna
 
 interface BibleTextSource {
-    fun books(): List<Book>
+    suspend fun books(): List<Book>
 
-    fun chapters(bookId: Int): List<Chapter>
+    suspend fun chapters(bookId: Int): List<Int>
 
-    fun verses(bookId: Int, chapter: Int): List<Verse>
+    suspend fun verses(bookId: Int, chapter: Int): List<Verse>
 
-    fun verse(reference: VerseReference): Verse?
+    suspend fun verse(reference: VerseReference): Verse?
+
+    suspend fun verses(references: List<VerseReference>): Map<VerseReference, String>
 }
