@@ -1,8 +1,11 @@
 build:
   maxIssues: 0
 
+config:
+  validation: true
+  warningsAsErrors: true
+
 complexity:
-  active: true
   CognitiveComplexMethod:
     active: true
     threshold: 30
@@ -25,19 +28,115 @@ complexity:
   TooManyFunctions:
     active: false
 
-comments:
-  active: false
-exceptions:
-  active: false
-naming:
-  active: false
-performance:
-  active: false
-potential-bugs:
-  active: false
-style:
-  active: false
+coroutines:
+  active: true
+  GlobalCoroutineUsage:
+    active: true
+  InjectDispatcher:
+    active: true
+  RedundantSuspendModifier:
+    active: true
+  SleepInsteadOfDelay:
+    active: true
+  SuspendFunSwallowedCancellation:
+    active: true
+  SuspendFunWithCoroutineScopeReceiver:
+    active: true
+  SuspendFunWithFlowReturnType:
+    active: true
 
-config:
-  validation: true
-  warningsAsErrors: false
+exceptions:
+  active: true
+  NotImplementedDeclaration:
+    active: true
+  ObjectExtendsThrowable:
+    active: true
+  ThrowingExceptionInMain:
+    active: true
+
+naming:
+  active: true
+  FunctionNaming:
+    active: false
+
+potential-bugs:
+  active: true
+  CastNullableToNonNullableType:
+    active: true
+  CastToNullableType:
+    active: true
+  Deprecation:
+    active: true
+  DontDowncastCollectionTypes:
+    active: true
+  ElseCaseInsteadOfExhaustiveWhen:
+    active: true
+  ExitOutsideMain:
+    active: true
+  LateinitUsage:
+    active: true
+  MissingPackageDeclaration:
+    active: true
+  NullCheckOnMutableProperty:
+    active: true
+  NullableToStringCall:
+    active: true
+  PropertyUsedBeforeDeclaration:
+    active: true
+  UnconditionalJumpStatementInLoop:
+    active: true
+  UnnecessaryNotNullCheck:
+    active: true
+  # Detekt 1.23.8 reports false positives after guard returns; Kotlin warnings-as-errors catches real cases.
+  UnreachableCode:
+    active: false
+
+style:
+  active: true
+  BracesOnIfStatements:
+    active: true
+    singleLine: 'always'
+    multiLine: 'always'
+  ForbiddenAnnotation:
+    active: true
+    annotations:
+      - value: 'kotlin.Suppress'
+        reason: 'Fix the finding instead of suppressing it.'
+      - value: 'java.lang.SuppressWarnings'
+        reason: 'Fix the finding instead of suppressing it.'
+      - value: 'org.junit.Ignore'
+        reason: 'Do not leave ignored tests in the suite.'
+      - value: 'kotlin.test.Ignore'
+        reason: 'Do not leave ignored tests in the suite.'
+  ForbiddenComment:
+    active: true
+    comments:
+      - value: '@nocommit'
+        reason: 'Remove @nocommit markers before committing.'
+  ForbiddenImport:
+    active: true
+    forbiddenPatterns: '^(java\.lang\.reflect|kotlin\.reflect|javax\.script)\..*'
+  MagicNumber:
+    active: false
+  MandatoryBracesLoops:
+    active: true
+  MaxLineLength:
+    active: false
+  ReturnCount:
+    active: false
+  UnderscoresInNumericLiterals:
+    active: true
+    acceptableLength: 4
+    allowNonStandardGrouping: false
+
+cloudflare:
+  NoAnyType:
+    active: true
+  NoDuplicateImports:
+    active: true
+  NoEmptyInterface:
+    active: true
+  NoFilterMapPipeline:
+    active: true
+  NoReflection:
+    active: true

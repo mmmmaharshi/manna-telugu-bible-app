@@ -38,4 +38,4 @@ jobs:
       - name: Test device smoke helper
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: Run Android checks
-        run: ./gradlew --no-daemon ktlintCheck detekt lintDebug assembleDebug testDebugUnitTest
+        run: ./gradlew --no-daemon ktlintCheck :detekt-rules:ktlintCheck detekt lintDebug assembleDebug testDebugUnitTest :detekt-rules:test

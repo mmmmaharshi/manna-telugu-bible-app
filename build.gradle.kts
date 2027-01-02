@@ -1,3 +1,4 @@
+import io.gitlab.arturbosch.detekt.Detekt
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -36,6 +37,7 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
+        allWarningsAsErrors.set(true)
     }
 }
 
@@ -47,6 +49,11 @@ detekt {
     buildUponDefaultConfig = true
     config.setFrom(files("detekt.yml"))
     source.setFrom(files("src/main/kotlin", "src/test/kotlin"))
+}
+
+tasks.withType<Detekt>().configureEach {
+    jvmTarget = "17"
+    classpath.setFrom(configurations.getByName("debugCompileClasspath"))
 }
 
 dependencies {
@@ -63,4 +70,5 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.9.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.xerial:sqlite-jdbc:3.49.1.0")
+    detektPlugins(project(":detekt-rules"))
 }
