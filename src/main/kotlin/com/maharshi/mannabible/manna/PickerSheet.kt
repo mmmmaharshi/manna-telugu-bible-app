@@ -63,10 +63,11 @@ fun PickerSheet(
     onSelectVerse: (Int, Int, Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberBottomSheetState(
-        initialValue = SheetValue.Hidden,
-        enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-    )
+    val sheetState =
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        )
     var testament by rememberSaveable { mutableStateOf(TestamentFilter.All) }
     var phase by remember { mutableStateOf<PickerSheetPhase>(PickerSheetPhase.AcceptingSelection) }
     val scope = rememberCoroutineScope()
@@ -102,10 +103,11 @@ internal sealed interface PickerSheetPhase {
 
     data object Closing : PickerSheetPhase
 
-    fun beginClose(): PickerSheetPhase? = when (this) {
-        AcceptingSelection -> Closing
-        Closing -> null
-    }
+    fun beginClose(): PickerSheetPhase? =
+        when (this) {
+            AcceptingSelection -> Closing
+            Closing -> null
+        }
 }
 
 private val PickerRowHeight = 56.dp
@@ -123,41 +125,54 @@ internal fun resolvePickerColumns(
     reader: ReaderState,
     isBookVisible: (Int) -> Boolean,
 ): PickerColumns {
-    val readerColumns = PickerColumns(
-        book = reader.book,
-        chapters = reader.chapterNumbers,
-        chapter = reader.chapterNumber,
-        verses = reader.verses.map { it.number },
-        selectedVerse = null,
-    )
-    val browsing = when (picker) {
-        PickerState.Books -> readerColumns
-        is PickerState.Chapters -> PickerColumns(
-            book = picker.book,
-            chapters = picker.chapterNumbers,
-            chapter = picker.selectedChapter,
-            verses = picker.verseNumbers,
+    val readerColumns =
+        PickerColumns(
+            book = reader.book,
+            chapters = reader.chapterNumbers,
+            chapter = reader.chapterNumber,
+            verses = reader.verses.map { it.number },
             selectedVerse = null,
         )
-    }
+    val browsing =
+        when (picker) {
+            PickerState.Books -> readerColumns
+            is PickerState.Chapters ->
+                PickerColumns(
+                    book = picker.book,
+                    chapters = picker.chapterNumbers,
+                    chapter = picker.selectedChapter,
+                    verses = picker.verseNumbers,
+                    selectedVerse = null,
+                )
+        }
     // The filter hides the browsed book, so keep the reader's current chapter visible.
-    val shown = if (isBookVisible(browsing.book.id)) browsing else readerColumns
-    val selectedVerse = reader.verseAnchor.takeIf {
-        shown.book.id == reader.book.id && shown.chapter == reader.chapterNumber
-    }
+    val shown =
+        if (isBookVisible(browsing.book.id)) {
+            browsing
+        } else {
+            readerColumns
+        }
+    val selectedVerse =
+        reader.verseAnchor.takeIf {
+            shown.book.id == reader.book.id && shown.chapter == reader.chapterNumber
+        }
     return shown.copy(selectedVerse = selectedVerse)
 }
 
-private enum class TestamentFilter(val label: String) {
+private enum class TestamentFilter(
+    val label: String,
+) {
     All("అన్నీ"),
     Old("పాత నిబంధన"),
-    New("కొత్త నిబంధన");
+    New("కొత్త నిబంధన"),
+    ;
 
-    fun includes(bookId: Int): Boolean = when (this) {
-        All -> true
-        Old -> bookId <= OLD_TESTAMENT_LAST_BOOK_ID
-        New -> bookId > OLD_TESTAMENT_LAST_BOOK_ID
-    }
+    fun includes(bookId: Int): Boolean =
+        when (this) {
+            All -> true
+            Old -> bookId <= OLD_TESTAMENT_LAST_BOOK_ID
+            New -> bookId > OLD_TESTAMENT_LAST_BOOK_ID
+        }
 }
 
 private fun resolveVisibleColumns(
@@ -167,9 +182,10 @@ private fun resolveVisibleColumns(
     testament: TestamentFilter,
 ): Pair<List<Book>, PickerColumns> {
     val visibleBooks = books.filter { testament.includes(it.id) }
-    val shown = resolvePickerColumns(picker, reader) { id ->
-        visibleBooks.any { it.id == id }
-    }
+    val shown =
+        resolvePickerColumns(picker, reader) { id ->
+            visibleBooks.any { it.id == id }
+        }
     return visibleBooks to shown
 }
 
@@ -186,9 +202,10 @@ private fun ThreeColumnPicker(
     onSelectVerse: (Int, Int, Int) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val (visibleEntries, shown) = remember(books, picker, reader, testament) {
-        resolveVisibleColumns(picker, reader, books, testament)
-    }
+    val (visibleEntries, shown) =
+        remember(books, picker, reader, testament) {
+            resolveVisibleColumns(picker, reader, books, testament)
+        }
     val initialBookIndex = visibleEntries.indexOfFirst { it.id == shown.book.id }.coerceAtLeast(0)
     val initialChapterIndex = shown.chapters.indexOf(shown.chapter).coerceAtLeast(0)
     val initialVerse = shown.selectedVerse ?: shown.verses.firstOrNull() ?: 1
@@ -198,9 +215,10 @@ private fun ThreeColumnPicker(
     val verseListState = rememberLazyListState(initialFirstVisibleItemIndex = initialVerseIndex)
 
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .fillMaxHeight(),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(),
     ) {
         PickerHeader(
             heading = "బైబిల్ సూచిక",
@@ -218,9 +236,10 @@ private fun ThreeColumnPicker(
         )
         HorizontalDivider()
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
         ) {
             PickerColumn(
                 weight = 0.62f,
@@ -232,11 +251,12 @@ private fun ThreeColumnPicker(
                         book = book,
                         selected = book.id == shown.book.id,
                         onClick = {
-                            val chapterIndex = if (book.id == reader.book.id) {
-                                reader.chapterNumbers.indexOf(reader.chapterNumber).coerceAtLeast(0)
-                            } else {
-                                0
-                            }
+                            val chapterIndex =
+                                if (book.id == reader.book.id) {
+                                    reader.chapterNumbers.indexOf(reader.chapterNumber).coerceAtLeast(0)
+                                } else {
+                                    0
+                                }
                             onSelectBook(book.id)
                             scope.launch {
                                 chapterListState.scrollToItem(chapterIndex)
@@ -289,16 +309,18 @@ private fun RowScope.PickerColumn(
     content: LazyListScope.() -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .weight(weight)
-            .fillMaxHeight(),
+        modifier =
+            Modifier
+                .weight(weight)
+                .fillMaxHeight(),
     ) {
         ColumnHeader(title)
         LazyColumn(
             state = state,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
             contentPadding = PaddingValues(vertical = 4.dp),
             content = content,
         )
@@ -312,10 +334,11 @@ private fun TestamentFilterRow(
 ) {
     val haptic = LocalHapticFeedback.current
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         TestamentFilter.entries.forEach { filter ->
@@ -342,35 +365,39 @@ private fun BookRow(
 ) {
     val haptic = LocalHapticFeedback.current
     val entryStyle = MaterialTheme.typography.bodyLarge
-    val contentColor = if (selected) {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    val leadingColor = if (selected) {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    ListItem(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = PickerRowHeight)
-            .selectable(
-                selected = selected,
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                    onClick()
-                },
-            ),
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-        colors = if (selected) {
-            ListItemDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            )
+    val contentColor =
+        if (selected) {
+            MaterialTheme.colorScheme.onSecondaryContainer
         } else {
-            ListItemDefaults.colors()
-        },
+            MaterialTheme.colorScheme.onSurface
+        }
+    val leadingColor =
+        if (selected) {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    ListItem(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = PickerRowHeight)
+                .selectable(
+                    selected = selected,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
+                        onClick()
+                    },
+                ),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+        colors =
+            if (selected) {
+                ListItemDefaults.colors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                )
+            } else {
+                ListItemDefaults.colors()
+            },
         leadingContent = {
             Text(
                 text = book.id.toString(),
@@ -400,29 +427,34 @@ private fun NumberRow(
 ) {
     val haptic = LocalHapticFeedback.current
     Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = PickerRowHeight)
-            .background(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
-            )
-            .selectable(
-                selected = selected,
-                onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                    onClick()
-                },
-            ),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = PickerRowHeight)
+                .background(
+                    if (selected) {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    } else {
+                        Color.Transparent
+                    },
+                ).selectable(
+                    selected = selected,
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                        onClick()
+                    },
+                ),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = number.toString(),
             style = MaterialTheme.typography.bodyLarge,
-            color = if (selected) {
-                MaterialTheme.colorScheme.onSecondaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurface
-            },
+            color =
+                if (selected) {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
         )
     }
 }
@@ -434,10 +466,11 @@ private fun ColumnHeader(label: String) {
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 4.dp, vertical = 8.dp)
-            .semantics { heading() },
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 8.dp)
+                .semantics { heading() },
     )
 }
 
@@ -448,9 +481,10 @@ private fun PickerHeader(
     subtitle: String,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 8.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 8.dp),
     ) {
         Text(
             text = heading,

@@ -95,10 +95,11 @@ internal fun MannaStatusPanel(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(32.dp),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -106,9 +107,10 @@ internal fun MannaStatusPanel(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                modifier = Modifier
-                    .padding(28.dp)
-                    .size(56.dp),
+                modifier =
+                    Modifier
+                        .padding(28.dp)
+                        .size(56.dp),
             )
         }
         content()
@@ -122,8 +124,9 @@ internal fun SectionHeading(text: String) {
         text = text,
         style = MaterialTheme.typography.titleMediumEmphasized,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .padding(horizontal = 4.dp)
-            .semantics { heading() },
+        modifier =
+            Modifier
+                .padding(horizontal = 4.dp)
+                .semantics { heading() },
     )
 }

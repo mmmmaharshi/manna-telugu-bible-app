@@ -45,10 +45,11 @@ fun LoadingScreen() {
             Text(
                 text = "బైబిల్ లోడ్ అవుతోంది…",
                 style = MaterialTheme.typography.titleMediumEmphasized,
-                modifier = Modifier.semantics {
-                    heading()
-                    liveRegion = LiveRegionMode.Polite
-                },
+                modifier =
+                    Modifier.semantics {
+                        heading()
+                        liveRegion = LiveRegionMode.Polite
+                    },
             )
         }
     }
@@ -56,9 +57,7 @@ fun LoadingScreen() {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ErrorScreen(
-    onRetry: () -> Unit,
-) {
+fun ErrorScreen(onRetry: () -> Unit) {
     val haptic = LocalHapticFeedback.current
     Scaffold { innerPadding ->
         MannaStatusPanel(

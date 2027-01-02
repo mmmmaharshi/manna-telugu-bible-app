@@ -5,17 +5,18 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LocalStorageCodecTest {
-
     @Test
     fun `highlights survive encode and decode`() {
-        val highlights = setOf(
-            VerseReference(1, 1, 1),
-            VerseReference(66, 22, 21),
-        )
+        val highlights =
+            setOf(
+                VerseReference(1, 1, 1),
+                VerseReference(66, 22, 21),
+            )
 
-        val decoded = LocalStorageCodec.decodeHighlights(
-            LocalStorageCodec.encodeHighlights(highlights),
-        )
+        val decoded =
+            LocalStorageCodec.decodeHighlights(
+                LocalStorageCodec.encodeHighlights(highlights),
+            )
 
         assertEquals(highlights, decoded)
     }
@@ -24,9 +25,10 @@ class LocalStorageCodecTest {
     fun `reading position survives encode and decode`() {
         val position = ReadingPosition(43, 3, 16)
 
-        val decoded = LocalStorageCodec.decodeReadingPosition(
-            LocalStorageCodec.encodeReadingPosition(position),
-        )
+        val decoded =
+            LocalStorageCodec.decodeReadingPosition(
+                LocalStorageCodec.encodeReadingPosition(position),
+            )
 
         assertEquals(position, decoded)
     }

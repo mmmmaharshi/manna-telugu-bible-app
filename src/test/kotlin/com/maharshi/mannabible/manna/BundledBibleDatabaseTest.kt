@@ -28,16 +28,23 @@ class BundledBibleDatabaseTest {
 
     @Test
     fun `database version and schema match the Room schema contract`() {
-        val schemaFiles = File("schemas/com.maharshi.mannabible.manna.BibleDatabase")
-            .listFiles { file -> file.extension == "json" }
-            .orEmpty()
+        val schemaFiles =
+            File("schemas/com.maharshi.mannabible.manna.BibleDatabase")
+                .listFiles { file -> file.extension == "json" }
+                .orEmpty()
         val latestSchema = schemaFiles.maxByOrNull { file -> file.nameWithoutExtension.toInt() }
         assertTrue("Expected a Room schema JSON", latestSchema != null)
         val schema = latestSchema!!.readText()
-        val schemaVersion = Regex(""""version"\s*:\s*(\d+)""")
-            .find(schema)?.groupValues?.get(1)
-        val schemaHash = Regex(""""identityHash"\s*:\s*"([^"]+)"""")
-            .find(schema)?.groupValues?.get(1)
+        val schemaVersion =
+            Regex(""""version"\s*:\s*(\d+)""")
+                .find(schema)
+                ?.groupValues
+                ?.get(1)
+        val schemaHash =
+            Regex(""""identityHash"\s*:\s*"([^"]+)"""")
+                .find(schema)
+                ?.groupValues
+                ?.get(1)
         assertEquals(BundledBibleDatabase.DATABASE_VERSION.toString(), schemaVersion)
         assertEquals(
             latestSchema.nameWithoutExtension,
@@ -49,28 +56,32 @@ class BundledBibleDatabaseTest {
                 assertTrue(result.next())
                 assertEquals(BundledBibleDatabase.DATABASE_VERSION, result.getInt(1))
             }
-            statement.executeQuery(
-                "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name",
-            ).use { result ->
-                val tables = buildList {
-                    while (result.next()) add(result.getString(1))
+            statement
+                .executeQuery(
+                    "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name",
+                ).use { result ->
+                    val tables =
+                        buildList {
+                            while (result.next()) add(result.getString(1))
+                        }
+                    assertEquals(listOf("books", "room_master_table", "verses"), tables)
                 }
-                assertEquals(listOf("books", "room_master_table", "verses"), tables)
-            }
-            statement.executeQuery(
-                "SELECT identity_hash FROM room_master_table WHERE id = 42",
-            ).use { result ->
-                assertTrue(result.next())
-                assertEquals(schemaHash, result.getString(1))
-            }
+            statement
+                .executeQuery(
+                    "SELECT identity_hash FROM room_master_table WHERE id = 42",
+                ).use { result ->
+                    assertTrue(result.next())
+                    assertEquals(schemaHash, result.getString(1))
+                }
         }
     }
 
     @Test
     fun `schema enforces foreign key and check constraints and passes integrity checks`() {
-        val tableSql = query(
-            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name IN ('books', 'verses')",
-        ) { row -> row.getString(1) }.joinToString("\n")
+        val tableSql =
+            query(
+                "SELECT sql FROM sqlite_master WHERE type = 'table' AND name IN ('books', 'verses')",
+            ) { row -> row.getString(1) }.joinToString("\n")
         assertTrue(tableSql.contains("FOREIGN KEY(book_id) REFERENCES books(id)"))
         assertTrue(tableSql.contains("ON DELETE RESTRICT"))
         assertTrue(tableSql.contains("CHECK (id BETWEEN 1 AND 66)"))
@@ -110,27 +121,33 @@ class BundledBibleDatabaseTest {
         }
     }
 
-    private fun assertRejected(db: Connection, sql: String) {
-        val failed = try {
-            db.createStatement().use { it.executeUpdate(sql) }
-            false
-        } catch (_: SQLException) {
-            true
-        }
+    private fun assertRejected(
+        db: Connection,
+        sql: String,
+    ) {
+        val failed =
+            try {
+                db.createStatement().use { it.executeUpdate(sql) }
+                false
+            } catch (_: SQLException) {
+                true
+            }
         assertTrue("Expected SQL to be rejected: $sql", failed)
     }
 
     @Test
     fun `bundled database contains the whole Bible in canonical order`() {
-        val books = query("SELECT id, name FROM books ORDER BY id") { row ->
-            Book(row.getInt(1), row.getString(2))
-        }
+        val books =
+            query("SELECT id, name FROM books ORDER BY id") { row ->
+                Book(row.getInt(1), row.getString(2))
+            }
         assertEquals(66, books.size)
         assertEquals((1..66).toList(), books.map { it.id })
 
-        val chapters = query("SELECT COUNT(DISTINCT book_id || ':' || chapter) FROM verses") { row ->
-            row.getInt(1)
-        }.single()
+        val chapters =
+            query("SELECT COUNT(DISTINCT book_id || ':' || chapter) FROM verses") { row ->
+                row.getInt(1)
+            }.single()
         assertEquals(1_189, chapters)
         val verses = query("SELECT COUNT(*) FROM verses") { row -> row.getInt(1) }.single()
         assertEquals(31_102, verses)
@@ -157,27 +174,31 @@ class BundledBibleDatabaseTest {
 
     @Test
     fun `chapters and verses are one based and include known references`() {
-        val genesisChapters = query(
-            "SELECT DISTINCT chapter FROM verses WHERE book_id = 1 ORDER BY chapter",
-        ) { row -> row.getInt(1) }
+        val genesisChapters =
+            query(
+                "SELECT DISTINCT chapter FROM verses WHERE book_id = 1 ORDER BY chapter",
+            ) { row -> row.getInt(1) }
         assertEquals((1..50).toList(), genesisChapters)
 
-        val revelationChapters = query(
-            "SELECT DISTINCT chapter FROM verses WHERE book_id = 66 ORDER BY chapter",
-        ) { row -> row.getInt(1) }
+        val revelationChapters =
+            query(
+                "SELECT DISTINCT chapter FROM verses WHERE book_id = 66 ORDER BY chapter",
+            ) { row -> row.getInt(1) }
         assertEquals((1..22).toList(), revelationChapters)
 
-        val genesisOneOne = query(
-            "SELECT verse, text FROM verses WHERE book_id = 1 AND chapter = 1 AND verse = 1",
-        ) { row -> Verse(row.getInt(1), row.getString(2)) }
+        val genesisOneOne =
+            query(
+                "SELECT verse, text FROM verses WHERE book_id = 1 AND chapter = 1 AND verse = 1",
+            ) { row -> Verse(row.getInt(1), row.getString(2)) }
         assertEquals(
             listOf(Verse(1, "ఆదియందు దేవుడు భూమ్యాకాశములను సృజించెను.")),
             genesisOneOne,
         )
 
-        val johnThreeSixteen = query(
-            "SELECT text FROM verses WHERE book_id = 43 AND chapter = 3 AND verse = 16",
-        ) { row -> row.getString(1) }.single()
+        val johnThreeSixteen =
+            query(
+                "SELECT text FROM verses WHERE book_id = 43 AND chapter = 3 AND verse = 16",
+            ) { row -> row.getString(1) }.single()
         assertEquals(
             "దేవుడు లోకమును ఎంతో ప్రేమించెను. కాగా ఆయన తన అద్వితీయకుమారునిగా3 " +
                 "పుట్టిన వానియందు విశ్వాసముంచు ప్రతివాడును నశింపక నిత్యజీవము " +
@@ -188,14 +209,16 @@ class BundledBibleDatabaseTest {
 
     @Test
     fun `every verse has text and the repaired 2 Chronicles verse is present`() {
-        val blankCount = query("SELECT COUNT(*) FROM verses WHERE TRIM(text) = ''") { row ->
-            row.getInt(1)
-        }.single()
+        val blankCount =
+            query("SELECT COUNT(*) FROM verses WHERE TRIM(text) = ''") { row ->
+                row.getInt(1)
+            }.single()
         assertEquals(0, blankCount)
 
-        val verse27 = query(
-            "SELECT text FROM verses WHERE book_id = 14 AND chapter = 35 AND verse = 27",
-        ) { row -> row.getString(1) }
+        val verse27 =
+            query(
+                "SELECT text FROM verses WHERE book_id = 14 AND chapter = 35 AND verse = 27",
+            ) { row -> row.getString(1) }
         assertEquals(
             listOf(
                 "అతడు చేసిన సమస్త క్రియలను గూర్చియు ఇశ్రాయేలు యూదారాజుల గ్రంథమందు " +
@@ -205,7 +228,10 @@ class BundledBibleDatabaseTest {
         )
     }
 
-    private fun <T> query(sql: String, map: (ResultSet) -> T): List<T> =
+    private fun <T> query(
+        sql: String,
+        map: (ResultSet) -> T,
+    ): List<T> =
         connection.createStatement().use { statement ->
             statement.executeQuery(sql).use { result ->
                 buildList {

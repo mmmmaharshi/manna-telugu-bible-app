@@ -32,29 +32,30 @@ fun MannaBottomBar(
     onSelectSettings: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    val tabs = listOf(
-        BottomBarTab(
-            label = "చదవండి",
-            icon = Icons.Rounded.MenuBook,
-            selectedIcon = Icons.Rounded.Filled.MenuBook,
-            selected = activeScreen is ActiveScreen.Reader,
-            onClick = onSelectRead,
-        ),
-        BottomBarTab(
-            label = "హైలెట్లు",
-            icon = Icons.Rounded.Flare,
-            selectedIcon = Icons.Rounded.Filled.Flare,
-            selected = activeScreen is ActiveScreen.Highlights,
-            onClick = onSelectHighlights,
-        ),
-        BottomBarTab(
-            label = "సెట్టింగులు",
-            icon = Icons.Rounded.Settings,
-            selectedIcon = Icons.Rounded.Filled.Settings,
-            selected = activeScreen is ActiveScreen.Settings,
-            onClick = onSelectSettings,
-        ),
-    )
+    val tabs =
+        listOf(
+            BottomBarTab(
+                label = "చదవండి",
+                icon = Icons.Rounded.MenuBook,
+                selectedIcon = Icons.Rounded.Filled.MenuBook,
+                selected = activeScreen is ActiveScreen.Reader,
+                onClick = onSelectRead,
+            ),
+            BottomBarTab(
+                label = "హైలెట్లు",
+                icon = Icons.Rounded.Flare,
+                selectedIcon = Icons.Rounded.Filled.Flare,
+                selected = activeScreen is ActiveScreen.Highlights,
+                onClick = onSelectHighlights,
+            ),
+            BottomBarTab(
+                label = "సెట్టింగులు",
+                icon = Icons.Rounded.Settings,
+                selectedIcon = Icons.Rounded.Filled.Settings,
+                selected = activeScreen is ActiveScreen.Settings,
+                onClick = onSelectSettings,
+            ),
+        )
     ShortNavigationBar {
         tabs.forEach { tab ->
             ShortNavigationBarItem(
@@ -67,7 +68,12 @@ fun MannaBottomBar(
                 },
                 icon = {
                     Icon(
-                        imageVector = if (tab.selected) tab.selectedIcon else tab.icon,
+                        imageVector =
+                            if (tab.selected) {
+                                tab.selectedIcon
+                            } else {
+                                tab.icon
+                            },
                         contentDescription = null,
                     )
                 },

@@ -45,8 +45,7 @@ private const val BIND_PARAMETERS_PER_VERSE_REFERENCE = 3
 internal const val VERSE_REFERENCE_BATCH_SIZE =
     SQLITE_MAX_BIND_PARAMETERS / BIND_PARAMETERS_PER_VERSE_REFERENCE
 
-internal fun List<VerseReference>.batchedForSqlite(): List<List<VerseReference>> =
-    chunked(VERSE_REFERENCE_BATCH_SIZE)
+internal fun List<VerseReference>.batchedForSqlite(): List<List<VerseReference>> = chunked(VERSE_REFERENCE_BATCH_SIZE)
 
 data class BibleVerseReferenceRow(
     @ColumnInfo(name = "book_id") val bookId: Int,
@@ -67,23 +66,34 @@ interface BibleDao {
         "SELECT verse AS number, text FROM verses " +
             "WHERE book_id = :bookId AND chapter = :chapter ORDER BY verse",
     )
-    suspend fun verses(bookId: Int, chapter: Int): List<Verse>
+    suspend fun verses(
+        bookId: Int,
+        chapter: Int,
+    ): List<Verse>
 
     @Query(
         "SELECT verse AS number, text FROM verses " +
             "WHERE book_id = :bookId AND chapter = :chapter AND verse = :verse",
     )
-    suspend fun verse(bookId: Int, chapter: Int, verse: Int): Verse?
+    suspend fun verse(
+        bookId: Int,
+        chapter: Int,
+        verse: Int,
+    ): Verse?
 
     @RawQuery
     suspend fun versesForReferences(query: SupportSQLiteQuery): List<BibleVerseReferenceRow>
 
     suspend fun versesForReferences(references: List<VerseReference>): List<BibleVerseReferenceRow> {
-        if (references.isEmpty()) return emptyList()
+        if (references.isEmpty()) {
+            return emptyList()
+        }
         val placeholders = references.joinToString(",") { "(?,?,?)" }
-        val args = references.flatMap { reference ->
-            listOf<Any>(reference.bookId, reference.chapter, reference.verse)
-        }.toTypedArray()
+        val args =
+            references
+                .flatMap { reference ->
+                    listOf(reference.bookId, reference.chapter, reference.verse)
+                }.toTypedArray()
         return versesForReferences(
             SimpleSQLiteQuery(
                 "SELECT book_id, chapter, verse, text FROM verses " +
@@ -103,12 +113,12 @@ abstract class BibleDatabase : RoomDatabase() {
 
     companion object {
         fun create(context: Context): BibleDatabase =
-            Room.databaseBuilder(
-                context.applicationContext,
-                BibleDatabase::class.java,
-                BundledBibleDatabase.DATABASE_NAME,
-            )
-                .createFromAsset(BundledBibleDatabase.ASSET_PATH)
+            Room
+                .databaseBuilder(
+                    context.applicationContext,
+                    BibleDatabase::class.java,
+                    BundledBibleDatabase.DATABASE_NAME,
+                ).createFromAsset(BundledBibleDatabase.ASSET_PATH)
                 .build()
     }
 }

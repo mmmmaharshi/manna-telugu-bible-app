@@ -34,8 +34,8 @@ import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
@@ -65,9 +65,9 @@ import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronLeft
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronRight
 import io.github.hlcaptain.symbols.material.rounded.vectors.ContentCopy
-import io.github.hlcaptain.symbols.material.rounded.vectors.ExpandMore
 import io.github.hlcaptain.symbols.material.rounded.vectors.Flare
 import io.github.hlcaptain.symbols.material.rounded.vectors.InkEraser
+import io.github.hlcaptain.symbols.material.rounded.vectors.Toc
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -100,7 +100,10 @@ fun ReaderScreen(
                 val emission = sync.onScrollEmission()
                 sync = emission.next
                 if (emission.reportAnchor) {
-                    reader.verses.getOrNull(index)?.number?.let { onAnchorChanged(it) }
+                    reader.verses
+                        .getOrNull(index)
+                        ?.number
+                        ?.let { onAnchorChanged(it) }
                 }
             }
     }
@@ -112,7 +115,7 @@ fun ReaderScreen(
                 subtitle = "${reader.chapterNumber}వ అధ్యాయం",
                 actions = {
                     MannaTopAppBarButton(
-                        icon = Icons.Rounded.ExpandMore,
+                        icon = Icons.Rounded.Toc,
                         contentDescription = "పుస్తకాలు మరియు అధ్యాయాలను ఎంచుకోవడానికి తెరవండి",
                         onClick = onOpenPicker,
                     )
@@ -122,50 +125,55 @@ fun ReaderScreen(
         bottomBar = bottomBar,
     ) { innerPadding ->
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .pointerInput(
-                    reader.book.id,
-                    reader.chapterNumber,
-                    canGoPreviousChapter,
-                    canGoNextChapter,
-                    swipeThreshold,
-                ) {
-                    val swipeTracker = ChapterSwipeTracker()
-                    detectHorizontalDragGestures(
-                        onDragStart = { swipeTracker.start() },
-                        onHorizontalDrag = { _, dragAmount -> swipeTracker.drag(dragAmount) },
-                        onDragEnd = {
-                            when (swipeTracker.end(swipeThreshold)) {
-                                ChapterSwipe.Previous -> if (canGoPreviousChapter) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                    currentOnPreviousChapter.value()
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .pointerInput(
+                        reader.book.id,
+                        reader.chapterNumber,
+                        canGoPreviousChapter,
+                        canGoNextChapter,
+                        swipeThreshold,
+                    ) {
+                        val swipeTracker = ChapterSwipeTracker()
+                        detectHorizontalDragGestures(
+                            onDragStart = { swipeTracker.start() },
+                            onHorizontalDrag = { _, dragAmount -> swipeTracker.drag(dragAmount) },
+                            onDragEnd = {
+                                when (swipeTracker.end(swipeThreshold)) {
+                                    ChapterSwipe.Previous ->
+                                        if (canGoPreviousChapter) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                                            currentOnPreviousChapter.value()
+                                        }
+                                    ChapterSwipe.Next ->
+                                        if (canGoNextChapter) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                                            currentOnNextChapter.value()
+                                        }
+                                    null -> Unit
                                 }
-                                ChapterSwipe.Next -> if (canGoNextChapter) {
-                                    haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                    currentOnNextChapter.value()
-                                }
-                                null -> Unit
-                            }
-                        },
-                        onDragCancel = { swipeTracker.cancel() },
-                    )
-                },
+                            },
+                            onDragCancel = { swipeTracker.cancel() },
+                        )
+                    },
         ) {
             LazyColumn(
                 state = listState,
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .widthIn(max = 560.dp)
-                    .fillMaxWidth()
-                    .align(Alignment.TopCenter),
-                contentPadding = PaddingValues(
-                    start = 16.dp,
-                    top = 12.dp,
-                    end = 16.dp,
-                    bottom = 112.dp,
-                ),
+                modifier =
+                    Modifier
+                        .fillMaxHeight()
+                        .widthIn(max = 560.dp)
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter),
+                contentPadding =
+                    PaddingValues(
+                        start = 16.dp,
+                        top = 12.dp,
+                        end = 16.dp,
+                        bottom = 112.dp,
+                    ),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(reader.verses, key = { it.number }) { verse ->
@@ -181,10 +189,11 @@ fun ReaderScreen(
                 }
             }
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
-                    .padding(horizontal = 16.dp, vertical = 20.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.BottomCenter)
+                        .padding(horizontal = 16.dp, vertical = 20.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -252,86 +261,105 @@ private fun VerseRow(
     onToggleHighlight: () -> Unit,
     verseFontSize: Float,
 ) {
-    val containerColor = if (highlighted) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLowest
-    }
+    val containerColor =
+        if (highlighted) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLowest
+        }
     var menu by remember { mutableStateOf<VerseMenuState>(VerseMenuState.Closed()) }
     val density = LocalDensity.current
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     Box {
         Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp),
             color = containerColor,
             shape = MaterialTheme.shapes.medium,
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics {
-                        contentDescription = "${verse.number} ${verse.text}"
-                        stateDescription = if (highlighted) "హైలెట్ చేయబడింది" else "హైలెట్ చేయబడలేదు"
-                    }
-                    .pointerInput(Unit) {
-                        awaitEachGesture {
-                            val down = awaitFirstDown(
-                                requireUnconsumed = false,
-                                pass = PointerEventPass.Initial,
-                            )
-                            menu = menu.press(
-                                with(density) {
-                                    DpOffset(down.position.x.toDp(), down.position.y.toDp())
-                                },
-                            )
-                        }
-                    }
-                    .combinedClickable(
-                        onClick = { menu = menu.open() },
-                        onClickLabel = "వచన ఎంపికలను తెరవండి",
-                        onLongClick = { menu = menu.open() },
-                        onLongClickLabel = "వచన ఎంపికలను తెరవండి",
-                    )
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .semantics {
+                            contentDescription = "${verse.number} ${verse.text}"
+                            stateDescription =
+                                if (highlighted) {
+                                    "హైలెట్ చేయబడింది"
+                                } else {
+                                    "హైలెట్ చేయబడలేదు"
+                                }
+                        }.pointerInput(Unit) {
+                            awaitEachGesture {
+                                val down =
+                                    awaitFirstDown(
+                                        requireUnconsumed = false,
+                                        pass = PointerEventPass.Initial,
+                                    )
+                                menu =
+                                    menu.press(
+                                        with(density) {
+                                            DpOffset(down.position.x.toDp(), down.position.y.toDp())
+                                        },
+                                    )
+                            }
+                        }.combinedClickable(
+                            onClick = { menu = menu.open() },
+                            onClickLabel = "వచన ఎంపికలను తెరవండి",
+                            onLongClick = { menu = menu.open() },
+                            onLongClickLabel = "వచన ఎంపికలను తెరవండి",
+                        ).padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
                     text = verse.number.toString(),
                     style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier
-                        .widthIn(min = 24.dp)
-                        .alignByBaseline(),
+                    modifier =
+                        Modifier
+                            .widthIn(min = 24.dp)
+                            .alignByBaseline(),
                 )
                 Text(
                     text = verse.text,
                     style = MaterialTheme.typography.bodyLarge.teluguVerse(verseFontSize),
-                    modifier = Modifier
-                        .weight(1f)
-                        .alignByBaseline(),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .alignByBaseline(),
                 )
             }
         }
         Box(
-            modifier = Modifier
-                .offset(x = menu.anchor.x, y = menu.anchor.y)
-                .size(1.dp),
+            modifier =
+                Modifier
+                    .offset(x = menu.anchor.x, y = menu.anchor.y)
+                    .size(1.dp),
         ) {
             DropdownMenu(
                 expanded = menu is VerseMenuState.Open,
                 onDismissRequest = { menu = menu.dismiss() },
             ) {
                 DropdownMenuItem(
-                    text = { Text(if (highlighted) "హైలెట్ తొలగించండి" else "హైలెట్ చేయండి") },
+                    text = {
+                        Text(
+                            if (highlighted) {
+                                "హైలెట్ తొలగించండి"
+                            } else {
+                                "హైలెట్ చేయండి"
+                            },
+                        )
+                    },
                     leadingIcon = {
                         Icon(
-                            imageVector = if (highlighted) {
-                                Icons.Rounded.InkEraser
-                            } else {
-                                Icons.Rounded.Flare
-                            },
+                            imageVector =
+                                if (highlighted) {
+                                    Icons.Rounded.InkEraser
+                                } else {
+                                    Icons.Rounded.Flare
+                                },
                             contentDescription = null,
                         )
                     },
@@ -358,7 +386,8 @@ private fun VerseRow(
                     onClick = {
                         menu = menu.dismiss()
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                        context.getSystemService(ClipboardManager::class.java)
+                        context
+                            .getSystemService(ClipboardManager::class.java)
                             ?.setPrimaryClip(
                                 ClipData.newPlainText(
                                     referenceLabel(bookName, chapterNumber, verse.number),
