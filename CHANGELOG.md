@@ -1,5 +1,11 @@
 # manna-telugu-bible
 
+## 1.0.2
+
+### Patch Changes
+
+- e784116: Use Room with a prepackaged SQLite Bible database.
+
 ## 1.0.1
 
 ### Patch Changes
