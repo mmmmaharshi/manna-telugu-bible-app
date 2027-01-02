@@ -18,6 +18,7 @@
 - **Font guidance:** `docs/research/readable-font-settings.md`.
 - **Device checks:** use `python3 scripts/device_smoke.py`; see `docs/agents/device-testing.md`.
 - **Automated checks:** `.github/workflows/ci.yml` is the source of truth; run its verification steps before committing.
+- **Build memory:** run `./gradlew --stop` after long local build sessions to release daemon memory.
 
 ## Working rules
 
