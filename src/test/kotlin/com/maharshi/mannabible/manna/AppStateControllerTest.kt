@@ -129,7 +129,7 @@ class AppStateControllerTest {
 
         controller.openPicker()
         controller.closePicker()
-        assertEquals(ActiveScreen.Reader(), controller.ready().activeScreen)
+        assertEquals(ActiveScreen.Reader(PickerState.Closed), controller.ready().activeScreen)
     }
 
     @Test

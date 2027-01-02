@@ -25,6 +25,7 @@ import com.maharshi.mannabible.manna.LoadingScreen
 import com.maharshi.mannabible.manna.MannaTheme
 import com.maharshi.mannabible.manna.MannaBottomBar
 import com.maharshi.mannabible.manna.PickerSheet
+import com.maharshi.mannabible.manna.PickerState
 import com.maharshi.mannabible.manna.ReaderScreen
 import com.maharshi.mannabible.manna.SettingsScreen
 import com.maharshi.mannabible.manna.ThemeMode
@@ -90,7 +91,7 @@ private fun ReadyContent(
     val backAction: (suspend () -> Unit)? = when (screen) {
         is ActiveScreen.About -> controller::closeAboutScreen
         is ActiveScreen.Highlights, is ActiveScreen.Settings -> controller::openReaderScreen
-        is ActiveScreen.Reader -> if (screen.picker != null) controller::closePicker else null
+        is ActiveScreen.Reader -> if (screen.picker is PickerState.Open) controller::closePicker else null
     }
     BackHandler(enabled = backAction != null) {
         backAction?.let { action -> scope.launch { action() } }
@@ -118,7 +119,8 @@ private fun ReadyContent(
                 onAnchorChanged = controller::updateVerseAnchor,
                 verseFontSize = verseFontSize,
             )
-            screen.picker?.let { picker ->
+            val picker = screen.picker
+            if (picker is PickerState.Open) {
                 PickerSheet(
                     picker = picker,
                     books = ready.books,

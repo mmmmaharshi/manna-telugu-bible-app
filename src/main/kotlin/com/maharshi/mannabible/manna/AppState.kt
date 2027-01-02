@@ -37,7 +37,7 @@ data class HighlightRow(
 }
 
 sealed interface ActiveScreen {
-    data class Reader(val picker: PickerState? = null) : ActiveScreen
+    data class Reader(val picker: PickerState = PickerState.Closed) : ActiveScreen
 
     data object Highlights : ActiveScreen
 
@@ -47,12 +47,16 @@ sealed interface ActiveScreen {
 }
 
 sealed interface PickerState {
-    data object Books : PickerState
+    data object Closed : PickerState
+
+    sealed interface Open : PickerState
+
+    data object Books : Open
 
     data class Chapters(
         val book: Book,
         val chapterNumbers: List<Int>,
         val selectedChapter: Int,
         val verseNumbers: List<Int>,
-    ) : PickerState
+    ) : Open
 }

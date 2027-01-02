@@ -56,16 +56,21 @@ class RoomBibleTextSource(
         if (databaseFile.exists() && !isUsableCopiedDatabase(databaseFile)) {
             appContext.deleteDatabase(BundledBibleDatabase.DATABASE_NAME)
         }
-        var attempted: BibleDatabase? = null
         return try {
-            BibleDatabase.create(appContext).also { database ->
-                attempted = database
-                database.openHelper.writableDatabase
-            }
+            openFreshDatabase()
         } catch (_: Exception) {
-            runCatching { attempted?.close() }
             appContext.deleteDatabase(BundledBibleDatabase.DATABASE_NAME)
-            BibleDatabase.create(appContext).also { it.openHelper.writableDatabase }
+            openFreshDatabase()
+        }
+    }
+
+    private fun openFreshDatabase(): BibleDatabase {
+        val database = BibleDatabase.create(appContext)
+        return try {
+            database.also { it.openHelper.writableDatabase }
+        } catch (error: Exception) {
+            runCatching { database.close() }
+            throw error
         }
     }
 }

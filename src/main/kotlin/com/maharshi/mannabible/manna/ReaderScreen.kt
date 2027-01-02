@@ -69,7 +69,6 @@ import io.github.hlcaptain.symbols.material.rounded.vectors.ExpandMore
 import io.github.hlcaptain.symbols.material.rounded.vectors.Flare
 import io.github.hlcaptain.symbols.material.rounded.vectors.InkEraser
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -94,11 +93,15 @@ fun ReaderScreen(
     LaunchedEffect(reader.scrollRequestId) {
         val anchorIndex = reader.verses.indexOfFirst { it.number == reader.verseAnchor }.coerceAtLeast(0)
         listState.scrollToItem(anchorIndex)
+        var sync: ReaderScrollSync = ReaderScrollSync.AwaitingProgrammaticScroll
         snapshotFlow { listState.firstVisibleItemIndex }
             .distinctUntilChanged()
-            .drop(1)
             .collect { index ->
-                reader.verses.getOrNull(index)?.number?.let { onAnchorChanged(it) }
+                val emission = sync.onScrollEmission()
+                sync = emission.next
+                if (emission.reportAnchor) {
+                    reader.verses.getOrNull(index)?.number?.let { onAnchorChanged(it) }
+                }
             }
     }
 
@@ -129,12 +132,12 @@ fun ReaderScreen(
                     canGoNextChapter,
                     swipeThreshold,
                 ) {
-                    var totalDrag = 0f
+                    val swipeTracker = ChapterSwipeTracker()
                     detectHorizontalDragGestures(
-                        onDragStart = { totalDrag = 0f },
-                        onHorizontalDrag = { _, dragAmount -> totalDrag += dragAmount },
+                        onDragStart = { swipeTracker.start() },
+                        onHorizontalDrag = { _, dragAmount -> swipeTracker.drag(dragAmount) },
                         onDragEnd = {
-                            when (chapterSwipe(totalDrag, swipeThreshold)) {
+                            when (swipeTracker.end(swipeThreshold)) {
                                 ChapterSwipe.Previous -> if (canGoPreviousChapter) {
                                     haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
                                     currentOnPreviousChapter.value()
@@ -145,9 +148,8 @@ fun ReaderScreen(
                                 }
                                 null -> Unit
                             }
-                            totalDrag = 0f
                         },
-                        onDragCancel = { totalDrag = 0f },
+                        onDragCancel = { swipeTracker.cancel() },
                     )
                 },
         ) {
@@ -209,17 +211,6 @@ fun ReaderScreen(
     }
 }
 
-internal enum class ChapterSwipe { Previous, Next }
-
-internal fun chapterSwipe(dragX: Float, threshold: Float): ChapterSwipe? = when {
-    dragX < -threshold -> ChapterSwipe.Next
-    dragX > threshold -> ChapterSwipe.Previous
-    else -> null
-}
-
-internal fun verseShareText(bookName: String, chapter: Int, verse: Verse): String =
-    "${referenceLabel(bookName, chapter, verse.number)}\n${verse.text}"
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChapterFab(
@@ -266,8 +257,7 @@ private fun VerseRow(
     } else {
         MaterialTheme.colorScheme.surfaceContainerLowest
     }
-    var menuExpanded by remember { mutableStateOf(false) }
-    var pressOffset by remember { mutableStateOf(DpOffset(16.dp, 16.dp)) }
+    var menu by remember { mutableStateOf<VerseMenuState>(VerseMenuState.Closed()) }
     val density = LocalDensity.current
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
@@ -292,15 +282,17 @@ private fun VerseRow(
                                 requireUnconsumed = false,
                                 pass = PointerEventPass.Initial,
                             )
-                            pressOffset = with(density) {
-                                DpOffset(down.position.x.toDp(), down.position.y.toDp())
-                            }
+                            menu = menu.press(
+                                with(density) {
+                                    DpOffset(down.position.x.toDp(), down.position.y.toDp())
+                                },
+                            )
                         }
                     }
                     .combinedClickable(
-                        onClick = { menuExpanded = true },
+                        onClick = { menu = menu.open() },
                         onClickLabel = "వచన ఎంపికలను తెరవండి",
-                        onLongClick = { menuExpanded = true },
+                        onLongClick = { menu = menu.open() },
                         onLongClickLabel = "వచన ఎంపికలను తెరవండి",
                     )
                     .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -324,12 +316,12 @@ private fun VerseRow(
         }
         Box(
             modifier = Modifier
-                .offset(x = pressOffset.x, y = pressOffset.y)
+                .offset(x = menu.anchor.x, y = menu.anchor.y)
                 .size(1.dp),
         ) {
             DropdownMenu(
-                expanded = menuExpanded,
-                onDismissRequest = { menuExpanded = false },
+                expanded = menu is VerseMenuState.Open,
+                onDismissRequest = { menu = menu.dismiss() },
             ) {
                 DropdownMenuItem(
                     text = { Text(if (highlighted) "హైలెట్ తొలగించండి" else "హైలెట్ చేయండి") },
@@ -344,7 +336,7 @@ private fun VerseRow(
                         )
                     },
                     onClick = {
-                        menuExpanded = false
+                        menu = menu.dismiss()
                         haptic.performHapticFeedback(
                             if (highlighted) {
                                 HapticFeedbackType.ToggleOff
@@ -364,7 +356,7 @@ private fun VerseRow(
                         )
                     },
                     onClick = {
-                        menuExpanded = false
+                        menu = menu.dismiss()
                         haptic.performHapticFeedback(HapticFeedbackType.Confirm)
                         context.getSystemService(ClipboardManager::class.java)
                             ?.setPrimaryClip(

@@ -57,7 +57,7 @@ class AppStateController(
     }
 
     suspend fun closePicker() = navigate { screen ->
-        (screen as? ActiveScreen.Reader)?.copy(picker = null)
+        (screen as? ActiveScreen.Reader)?.copy(picker = PickerState.Closed)
     }
 
     suspend fun selectBook(bookId: Int) {
@@ -213,8 +213,8 @@ class AppStateController(
     private fun currentReaderReady(): AppState.Ready? =
         currentReady()?.takeIf { it.activeScreen is ActiveScreen.Reader }
 
-    private fun currentPicker(): PickerState? =
-        (currentReady()?.activeScreen as? ActiveScreen.Reader)?.picker
+    private fun currentPicker(): PickerState.Open? =
+        ((currentReady()?.activeScreen as? ActiveScreen.Reader)?.picker as? PickerState.Open)
 
     private suspend fun loadPickerSelection(
         book: Book,

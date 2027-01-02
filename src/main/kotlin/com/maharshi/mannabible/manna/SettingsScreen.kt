@@ -20,7 +20,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -143,14 +142,12 @@ fun SettingsScreen(
                         steps = VERSE_FONT_SIZE_STEPS,
                         trackRange = MIN_VERSE_FONT_SIZE..MAX_VERSE_FONT_SIZE,
                     )
-                    LaunchedEffect(verseFontSize) {
-                        sliderState.value = verseFontSize
-                    }
                     Slider(
                         state = sliderState,
                         onValueChange = { value ->
-                            sliderState.value = value
-                            onVerseFontSizeChange(value)
+                            val normalized = normalizeVerseFontSize(value)
+                            sliderState.value = normalized
+                            onVerseFontSizeChange(normalized)
                         },
                         modifier = Modifier.semantics {
                             contentDescription = "వచనాల పాఠ్య పరిమాణం"

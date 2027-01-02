@@ -55,7 +55,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PickerSheet(
-    picker: PickerState,
+    picker: PickerState.Open,
     books: List<Book>,
     reader: ReaderState,
     onSelectBook: (Int) -> Unit,
@@ -68,7 +68,7 @@ fun PickerSheet(
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
     )
     var testament by rememberSaveable { mutableStateOf(TestamentFilter.All) }
-    var closing by remember { mutableStateOf(false) }
+    var phase by remember { mutableStateOf<PickerSheetPhase>(PickerSheetPhase.AcceptingSelection) }
     val scope = rememberCoroutineScope()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -84,8 +84,9 @@ fun PickerSheet(
             onSelectBook = onSelectBook,
             onBrowseChapter = onBrowseChapter,
             onSelectVerse = { bookId, chapter, verse ->
-                if (!closing) {
-                    closing = true
+                val nextPhase = phase.beginClose()
+                if (nextPhase != null) {
+                    phase = nextPhase
                     scope.launch {
                         sheetState.hide()
                         onSelectVerse(bookId, chapter, verse)
@@ -93,6 +94,17 @@ fun PickerSheet(
                 }
             },
         )
+    }
+}
+
+internal sealed interface PickerSheetPhase {
+    data object AcceptingSelection : PickerSheetPhase
+
+    data object Closing : PickerSheetPhase
+
+    fun beginClose(): PickerSheetPhase? = when (this) {
+        AcceptingSelection -> Closing
+        Closing -> null
     }
 }
 
@@ -107,7 +119,7 @@ internal data class PickerColumns(
 )
 
 internal fun resolvePickerColumns(
-    picker: PickerState,
+    picker: PickerState.Open,
     reader: ReaderState,
     isBookVisible: (Int) -> Boolean,
 ): PickerColumns {
@@ -149,7 +161,7 @@ private enum class TestamentFilter(val label: String) {
 }
 
 private fun resolveVisibleColumns(
-    picker: PickerState,
+    picker: PickerState.Open,
     reader: ReaderState,
     books: List<Book>,
     testament: TestamentFilter,
@@ -164,7 +176,7 @@ private fun resolveVisibleColumns(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ThreeColumnPicker(
-    picker: PickerState,
+    picker: PickerState.Open,
     books: List<Book>,
     reader: ReaderState,
     testament: TestamentFilter,
