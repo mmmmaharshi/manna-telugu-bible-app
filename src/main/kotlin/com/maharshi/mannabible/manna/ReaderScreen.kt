@@ -65,9 +65,9 @@ import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronLeft
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronRight
 import io.github.hlcaptain.symbols.material.rounded.vectors.ContentCopy
-import io.github.hlcaptain.symbols.material.rounded.vectors.ExpandMore
 import io.github.hlcaptain.symbols.material.rounded.vectors.Flare
 import io.github.hlcaptain.symbols.material.rounded.vectors.InkEraser
+import io.github.hlcaptain.symbols.material.rounded.vectors.Toc
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -115,7 +115,7 @@ fun ReaderScreen(
                 subtitle = "${reader.chapterNumber}వ అధ్యాయం",
                 actions = {
                     MannaTopAppBarButton(
-                        icon = Icons.Rounded.ExpandMore,
+                        icon = Icons.Rounded.Toc,
                         contentDescription = "పుస్తకాలు మరియు అధ్యాయాలను ఎంచుకోవడానికి తెరవండి",
                         onClick = onOpenPicker,
                     )
