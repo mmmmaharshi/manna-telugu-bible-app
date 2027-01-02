@@ -12,11 +12,15 @@
 - **Triage labels:** default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
 - **Domain docs:** single-context layout (`GLOSSARY.md` and `docs/adr/` at the repo root). See `docs/agents/domain.md`.
 
+## Project docs and checks
+
+- **Product spec:** `.scratch/telugu-bible-reader/spec.md`. Update it in the same change as behavior changes.
+- **Font guidance:** `docs/research/readable-font-settings.md`.
+- **Device checks:** use `python3 scripts/device_smoke.py`; see `docs/agents/device-testing.md`.
+- **Automated checks:** `.github/workflows/ci.yml` is the source of truth; run its verification steps before committing.
+
 ## Working rules
 
 - Never push commits or branches, or open, update, or merge pull requests without explicit user consent.
-- Use `ast-grep` for syntax and structure searches; use text search only when the user asks for plain text.
-- Follow [coding-standards](.agents/skills/coding-standards/SKILL.md) on every code change.
-- Before every commit, run a coding-standards audit against `.agents/skills/coding-standards/SKILL.md` and fix any findings.
-- Use the `cyclomatic-complexity` skill on every code change.
-- Apply the `plain-language` skill to every reply.
+- Use `ast-grep` for structural code queries; use `read`/`grep` for plain text.
+- Follow [coding-standards](.agents/skills/coding-standards/SKILL.md) when changing code.
