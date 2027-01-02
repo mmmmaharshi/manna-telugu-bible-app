@@ -5,6 +5,7 @@ import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DatabaseRecoveryTest {
@@ -54,7 +55,7 @@ class DatabaseRecoveryTest {
                 }
             }
             start.countDown()
-            assertEquals(true, done.await(5, TimeUnit.SECONDS))
+            assertTrue(done.await(5, TimeUnit.SECONDS))
         } finally {
             executor.shutdownNow()
         }

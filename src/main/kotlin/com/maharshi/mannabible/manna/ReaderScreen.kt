@@ -29,15 +29,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,15 +56,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import com.maharshi.mannabible.telugu
-import com.maharshi.mannabible.teluguTitle
-import com.maharshi.mannabible.teluguVerse
 import io.github.hlcaptain.symbols.material.Filled
 import io.github.hlcaptain.symbols.material.Icons
 import io.github.hlcaptain.symbols.material.rounded.vectors.ChevronLeft
@@ -81,6 +75,7 @@ import kotlinx.coroutines.flow.drop
 @Composable
 fun ReaderScreen(
     reader: ReaderState,
+    highlightedReferences: Set<VerseReference>,
     onOpenPicker: () -> Unit,
     onPreviousChapter: () -> Unit,
     onNextChapter: () -> Unit,
@@ -103,40 +98,21 @@ fun ReaderScreen(
             .distinctUntilChanged()
             .drop(1)
             .collect { index ->
-                verseNumberAtListIndex(reader.verses, index)?.let { onAnchorChanged(it) }
+                reader.verses.getOrNull(index)?.number?.let { onAnchorChanged(it) }
             }
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = reader.book.name,
-                        style = MaterialTheme.typography.titleLargeEmphasized.teluguTitle(),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                },
-                subtitle = {
-                    Text(
-                        text = "${reader.chapterNumber}వ అధ్యాయం",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                },
+            MannaTopAppBar(
+                title = reader.book.name,
+                subtitle = "${reader.chapterNumber}వ అధ్యాయం",
                 actions = {
-                    IconButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                            onOpenPicker()
-                        },
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.ExpandMore,
-                            contentDescription = "పుస్తకాలు మరియు అధ్యాయాలను ఎంచుకోవడానికి తెరవండి",
-                        )
-                    }
+                    MannaTopAppBarButton(
+                        icon = Icons.Rounded.ExpandMore,
+                        contentDescription = "పుస్తకాలు మరియు అధ్యాయాలను ఎంచుకోవడానికి తెరవండి",
+                        onClick = onOpenPicker,
+                    )
                 },
             )
         },
@@ -196,7 +172,7 @@ fun ReaderScreen(
                         verse = verse,
                         bookName = reader.book.name,
                         chapterNumber = reader.chapterNumber,
-                        highlighted = reference in reader.highlightedReferences,
+                        highlighted = reference in highlightedReferences,
                         onToggleHighlight = { onToggleHighlight(verse.number) },
                         verseFontSize = verseFontSize,
                     )
@@ -242,7 +218,7 @@ internal fun chapterSwipe(dragX: Float, threshold: Float): ChapterSwipe? = when 
 }
 
 internal fun verseShareText(bookName: String, chapter: Int, verse: Verse): String =
-    "$bookName $chapter:${verse.number}\n${verse.text}"
+    "${referenceLabel(bookName, chapter, verse.number)}\n${verse.text}"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -253,7 +229,7 @@ private fun ChapterFab(
 ) {
     val haptic = LocalHapticFeedback.current
     TooltipBox(
-        positionProvider = TooltipDefaults.rememberPlainTooltipPositionProvider(),
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = {
             PlainTooltip {
                 Text(label)
@@ -332,7 +308,7 @@ private fun VerseRow(
             ) {
                 Text(
                     text = verse.number.toString(),
-                    style = MaterialTheme.typography.labelLarge.telugu(),
+                    style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier
                         .widthIn(min = 24.dp)
                         .alignByBaseline(),
@@ -393,7 +369,7 @@ private fun VerseRow(
                         context.getSystemService(ClipboardManager::class.java)
                             ?.setPrimaryClip(
                                 ClipData.newPlainText(
-                                    "$bookName $chapterNumber:${verse.number}",
+                                    referenceLabel(bookName, chapterNumber, verse.number),
                                     verseShareText(bookName, chapterNumber, verse),
                                 ),
                             )

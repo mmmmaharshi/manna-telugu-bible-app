@@ -17,21 +17,16 @@ class RoomBibleTextSource(
         delete = { appContext.deleteDatabase(BundledBibleDatabase.DATABASE_NAME) },
     )
 
-    override suspend fun books(): List<Book> = query { dao ->
-        dao.books().map { Book(it.id, it.name) }
-    }
+    override suspend fun books(): List<Book> = query { dao -> dao.books() }
 
-    override suspend fun chapters(bookId: Int): List<Chapter> = query { dao ->
-        dao.chapters(bookId).map { Chapter(bookId, it.chapter) }
-    }
+    override suspend fun chapters(bookId: Int): List<Int> = query { dao -> dao.chapters(bookId) }
 
     override suspend fun verses(bookId: Int, chapter: Int): List<Verse> = query { dao ->
-        dao.verses(bookId, chapter).map { Verse(it.verse, it.text) }
+        dao.verses(bookId, chapter)
     }
 
     override suspend fun verse(reference: VerseReference): Verse? = query { dao ->
         dao.verse(reference.bookId, reference.chapter, reference.verse)
-            ?.let { Verse(it.verse, it.text) }
     }
 
     override suspend fun verses(references: List<VerseReference>): Map<VerseReference, String> {

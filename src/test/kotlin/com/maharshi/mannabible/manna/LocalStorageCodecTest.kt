@@ -9,8 +9,8 @@ class LocalStorageCodecTest {
     @Test
     fun `highlights survive encode and decode`() {
         val highlights = setOf(
-            Highlight(VerseReference(1, 1, 1)),
-            Highlight(VerseReference(66, 22, 21)),
+            VerseReference(1, 1, 1),
+            VerseReference(66, 22, 21),
         )
 
         val decoded = LocalStorageCodec.decodeHighlights(
@@ -33,9 +33,9 @@ class LocalStorageCodecTest {
 
     @Test
     fun `empty storage decodes to no highlights and no reading position`() {
-        assertEquals(emptySet<Highlight>(), LocalStorageCodec.decodeHighlights(null))
-        assertEquals(emptySet<Highlight>(), LocalStorageCodec.decodeHighlights(""))
-        assertEquals(emptySet<Highlight>(), LocalStorageCodec.decodeHighlights("   "))
+        assertEquals(emptySet<VerseReference>(), LocalStorageCodec.decodeHighlights(null))
+        assertEquals(emptySet<VerseReference>(), LocalStorageCodec.decodeHighlights(""))
+        assertEquals(emptySet<VerseReference>(), LocalStorageCodec.decodeHighlights("   "))
         assertNull(LocalStorageCodec.decodeReadingPosition(null))
         assertNull(LocalStorageCodec.decodeReadingPosition(""))
         assertNull(LocalStorageCodec.decodeReadingPosition("   "))
@@ -45,15 +45,15 @@ class LocalStorageCodecTest {
     fun `empty highlights round trip stays empty`() {
         val encoded = LocalStorageCodec.encodeHighlights(emptySet())
 
-        assertEquals(emptySet<Highlight>(), LocalStorageCodec.decodeHighlights(encoded))
+        assertEquals(emptySet<VerseReference>(), LocalStorageCodec.decodeHighlights(encoded))
     }
 
     @Test
     fun `corrupt highlights fall back to no highlights`() {
-        assertEquals(emptySet<Highlight>(), LocalStorageCodec.decodeHighlights("not a highlight"))
-        assertEquals(emptySet<Highlight>(), LocalStorageCodec.decodeHighlights("1"))
-        assertEquals(emptySet<Highlight>(), LocalStorageCodec.decodeHighlights(",,,"))
-        assertEquals(emptySet<Highlight>(), LocalStorageCodec.decodeHighlights("1,0,1"))
+        assertEquals(emptySet<VerseReference>(), LocalStorageCodec.decodeHighlights("not a highlight"))
+        assertEquals(emptySet<VerseReference>(), LocalStorageCodec.decodeHighlights("1"))
+        assertEquals(emptySet<VerseReference>(), LocalStorageCodec.decodeHighlights(",,,"))
+        assertEquals(emptySet<VerseReference>(), LocalStorageCodec.decodeHighlights("1,0,1"))
     }
 
     @Test

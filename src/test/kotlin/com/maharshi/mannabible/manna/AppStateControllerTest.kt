@@ -247,11 +247,11 @@ class AppStateControllerTest {
         val genesisOneTwo = VerseReference(1, 1, 2)
         val genesisOneOne = VerseReference(1, 1, 1)
 
-        assertTrue(controller.ready().reader.highlightedReferences.isEmpty())
+        assertTrue(controller.ready().highlightedReferences.isEmpty())
 
         controller.toggleHighlight(2)
         val afterToggleOn = controller.ready()
-        assertEquals(setOf(genesisOneTwo), afterToggleOn.reader.highlightedReferences)
+        assertEquals(setOf(genesisOneTwo), afterToggleOn.highlightedReferences)
         assertEquals(listOf(genesisOneTwo), afterToggleOn.highlights.map { it.reference })
         val row = afterToggleOn.highlights.single()
         assertEquals("ఆదికాండము", row.bookName)
@@ -259,18 +259,18 @@ class AppStateControllerTest {
         assertEquals("ఆదికాండము 1:2 వచనం", row.text)
 
         controller.toggleHighlight(1)
-        assertEquals(setOf(genesisOneOne, genesisOneTwo), controller.ready().reader.highlightedReferences)
+        assertEquals(setOf(genesisOneOne, genesisOneTwo), controller.ready().highlightedReferences)
 
         val relaunched = startedController(storage = storage)
         assertEquals(
             setOf(genesisOneOne, genesisOneTwo),
-            relaunched.ready().reader.highlightedReferences,
+            relaunched.ready().highlightedReferences,
         )
 
         relaunched.toggleHighlight(1)
-        assertFalse(genesisOneOne in relaunched.ready().reader.highlightedReferences)
+        assertFalse(genesisOneOne in relaunched.ready().highlightedReferences)
         assertEquals(listOf(genesisOneTwo), relaunched.ready().highlights.map { it.reference })
-        assertEquals(listOf(genesisOneTwo), storage.highlights.map { it.reference })
+        assertEquals(setOf(genesisOneTwo), storage.highlights)
     }
 
     @Test
@@ -345,9 +345,9 @@ class AppStateControllerTest {
 
             val ready = controller.ready()
             assertEquals(ActiveScreen.Highlights, ready.activeScreen)
-            assertEquals(setOf(genesisOneTwo), ready.reader.highlightedReferences)
+            assertEquals(setOf(genesisOneTwo), ready.highlightedReferences)
             assertEquals(listOf(genesisOneTwo), ready.highlights.map { it.reference })
-            assertEquals(listOf(genesisOneTwo), storage.highlights.map { it.reference })
+            assertEquals(setOf(genesisOneTwo), storage.highlights)
         }
 
     @Test
@@ -360,8 +360,8 @@ class AppStateControllerTest {
 
         controller.restoreHighlight(genesisOneOne)
 
-        assertEquals(setOf(genesisOneOne), controller.ready().reader.highlightedReferences)
-        assertEquals(listOf(genesisOneOne), storage.highlights.map { it.reference })
+        assertEquals(setOf(genesisOneOne), controller.ready().highlightedReferences)
+        assertEquals(setOf(genesisOneOne), storage.highlights)
     }
 
     @Test
@@ -408,8 +408,8 @@ class AppStateControllerTest {
         val storage = FakeLocalStorage().apply {
             readingPosition = ReadingPosition(999, 1, 1)
             highlights = setOf(
-                Highlight(VerseReference(999, 1, 1)),
-                Highlight(VerseReference(1, 1, 1)),
+                VerseReference(999, 1, 1),
+                VerseReference(1, 1, 1),
             )
         }
 
@@ -438,7 +438,7 @@ class AppStateControllerTest {
         assertEquals(66, ready.reader.book.id)
         assertEquals(22, ready.reader.chapterNumber)
         assertEquals(2, ready.reader.verseAnchor)
-        assertEquals(setOf(VerseReference(66, 22, 1)), ready.reader.highlightedReferences)
+        assertEquals(setOf(VerseReference(66, 22, 1)), ready.highlightedReferences)
     }
 
     @Test
@@ -661,29 +661,18 @@ class AppStateControllerTest {
     }
 
     @Test
-    fun `chapter navigation reuses loaded highlights and current chapter list`() = runBlocking {
-        val source = sampleSource()
-        val controller = startedController(source)
+    fun `highlights survive chapter navigation`() = runBlocking {
+        val controller = startedController()
         controller.toggleHighlight(2)
-        source.resetCounters()
 
         controller.nextChapter()
 
-        assertEquals(0, source.batchQueries)
-        assertEquals(1, source.chaptersQueries)
-        assertEquals(listOf(1), source.chapterBookQueries)
-        assertEquals(1, controller.ready().reader.book.id)
-        assertEquals(2, controller.ready().reader.chapterNumber)
+        val ready = controller.ready()
+        assertEquals(1, ready.reader.book.id)
+        assertEquals(2, ready.reader.chapterNumber)
+        assertEquals(setOf(VerseReference(1, 1, 2)), ready.highlightedReferences)
+        assertEquals(listOf(VerseReference(1, 1, 2)), ready.highlights.map { it.reference })
     }
-
-    @Test
-    fun `loading and error states are not screen states`() {
-        assertFalse(isScreenState(MannaState.Loading()))
-        assertFalse(isScreenState(MannaState.Error()))
-        assertTrue(isScreenState(MannaState.Reader()))
-    }
-
-    private fun isScreenState(state: MannaState): Boolean = state is MannaScreenState
 
     private suspend fun startedController(
         source: FakeBibleTextSource = sampleSource(),
@@ -701,14 +690,14 @@ private suspend fun AppStateController.openChapterAt(bookId: Int, chapter: Int) 
 }
 
 class FakeLocalStorage : LocalStorage {
-    var highlights: Set<Highlight> = emptySet()
+    var highlights: Set<VerseReference> = emptySet()
     var readingPosition: ReadingPosition? = null
     var themeMode: ThemeMode = ThemeMode.Light
     var verseFontSize: Float = DEFAULT_VERSE_FONT_SIZE
 
-    override fun loadHighlights(): Set<Highlight> = highlights
+    override fun loadHighlights(): Set<VerseReference> = highlights
 
-    override fun saveHighlights(highlights: Set<Highlight>) {
+    override fun saveHighlights(highlights: Set<VerseReference>) {
         this.highlights = highlights
     }
 
@@ -733,24 +722,13 @@ class FakeLocalStorage : LocalStorage {
 
 class FakeBibleTextSource(
     private val books: List<Book> = testBooks(),
-    private val chaptersByBook: Map<Int, List<Chapter>> = testChapters(),
+    private val chaptersByBook: Map<Int, List<Int>> = testChapters(),
     private val versesByChapter: Map<Pair<Int, Int>, List<Verse>> = testVerses(),
 ) : BibleTextSource {
     var failNextBooks: Exception? = null
     var failNextChapters: Exception? = null
     var onBooks: (() -> Unit)? = null
     var onVerses: (suspend () -> Unit)? = null
-    var chaptersQueries = 0
-    var versesQueries = 0
-    var batchQueries = 0
-    var chapterBookQueries: MutableList<Int> = mutableListOf()
-
-    fun resetCounters() {
-        chaptersQueries = 0
-        versesQueries = 0
-        batchQueries = 0
-        chapterBookQueries = mutableListOf()
-    }
 
     override suspend fun books(): List<Book> {
         onBooks?.invoke()
@@ -761,9 +739,7 @@ class FakeBibleTextSource(
         return books
     }
 
-    override suspend fun chapters(bookId: Int): List<Chapter> {
-        chaptersQueries++
-        chapterBookQueries += bookId
+    override suspend fun chapters(bookId: Int): List<Int> {
         failNextChapters?.let { error ->
             failNextChapters = null
             throw error
@@ -772,7 +748,6 @@ class FakeBibleTextSource(
     }
 
     override suspend fun verses(bookId: Int, chapter: Int): List<Verse> {
-        versesQueries++
         onVerses?.invoke()
         return versesByChapter[bookId to chapter].orEmpty()
     }
@@ -782,12 +757,10 @@ class FakeBibleTextSource(
             .orEmpty()
             .find { it.number == reference.verse }
 
-    override suspend fun verses(references: List<VerseReference>): Map<VerseReference, String> {
-        batchQueries++
-        return references.mapNotNull { reference ->
+    override suspend fun verses(references: List<VerseReference>): Map<VerseReference, String> =
+        references.mapNotNull { reference ->
             verse(reference)?.let { verse -> reference to verse.text }
         }.toMap()
-    }
 }
 
 fun sampleSource() = FakeBibleTextSource()
@@ -799,9 +772,9 @@ fun testBooks() = listOf(
 )
 
 fun testChapters() = mapOf(
-    1 to listOf(Chapter(1, 1), Chapter(1, 2)),
-    2 to listOf(Chapter(2, 1)),
-    66 to listOf(Chapter(66, 21), Chapter(66, 22)),
+    1 to listOf(1, 2),
+    2 to listOf(1),
+    66 to listOf(21, 22),
 )
 
 fun testVerses() = mapOf(

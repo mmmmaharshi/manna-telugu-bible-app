@@ -1,15 +1,9 @@
 package com.maharshi.mannabible.manna
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -17,11 +11,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -41,38 +33,23 @@ import io.github.hlcaptain.symbols.material.rounded.vectors.Refresh
 @Composable
 fun LoadingScreen() {
     Scaffold { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.Center,
+        MannaStatusPanel(
+            shape = MaterialShapes.Cookie9Sided.toShape(),
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+            icon = Icons.Rounded.Filled.MenuBook,
+            modifier = Modifier.padding(innerPadding),
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(24.dp),
-            ) {
-                Surface(
-                    shape = MaterialShapes.Cookie9Sided.toShape(),
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Filled.MenuBook,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .padding(28.dp)
-                            .size(56.dp),
-                    )
-                }
-                ContainedLoadingIndicator()
-                Text(
-                    text = "బైబిల్ లోడ్ అవుతోంది…",
-                    style = MaterialTheme.typography.titleMediumEmphasized,
-                    modifier = Modifier.semantics {
-                        heading()
-                        liveRegion = LiveRegionMode.Polite
-                    },
-                )
-            }
+            Spacer(Modifier.height(24.dp))
+            ContainedLoadingIndicator()
+            Spacer(Modifier.height(24.dp))
+            Text(
+                text = "బైబిల్ లోడ్ అవుతోంది…",
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                modifier = Modifier.semantics {
+                    heading()
+                    liveRegion = LiveRegionMode.Polite
+                },
+            )
         }
     }
 }
@@ -84,41 +61,27 @@ fun ErrorScreen(
 ) {
     val haptic = LocalHapticFeedback.current
     Scaffold { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        MannaStatusPanel(
+            shape = MaterialShapes.Cookie6Sided.toShape(),
+            containerColor = MaterialTheme.colorScheme.errorContainer,
+            icon = Icons.Rounded.ErrorOutline,
+            modifier = Modifier.padding(innerPadding),
         ) {
-            Surface(
-                shape = MaterialShapes.Cookie6Sided.toShape(),
-                color = MaterialTheme.colorScheme.errorContainer,
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.ErrorOutline,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .padding(28.dp)
-                        .size(56.dp),
-                )
-            }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(24.dp))
             Text(
                 text = "బైబిల్‌ను లోడ్ చేయడం సాధ్యపడలేదు.",
                 style = MaterialTheme.typography.headlineSmallEmphasized,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() },
             )
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = "మళ్లీ ప్రయత్నించడానికి బటన్‌ను నొక్కండి.",
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(16.dp))
             Button(
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.Confirm)

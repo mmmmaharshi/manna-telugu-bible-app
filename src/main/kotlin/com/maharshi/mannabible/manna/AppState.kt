@@ -10,7 +10,10 @@ sealed interface AppState {
         val reader: ReaderState,
         val highlights: List<HighlightRow>,
         val activeScreen: ActiveScreen,
-    ) : AppState
+    ) : AppState {
+        val highlightedReferences: Set<VerseReference>
+            get() = highlights.mapTo(mutableSetOf()) { it.reference }
+    }
 }
 
 data class ReaderState(
@@ -20,7 +23,6 @@ data class ReaderState(
     val verses: List<Verse>,
     val verseAnchor: Int,
     val scrollRequestId: Long,
-    val highlightedReferences: Set<VerseReference>,
     val canGoPreviousChapter: Boolean,
     val canGoNextChapter: Boolean,
 )
@@ -31,7 +33,7 @@ data class HighlightRow(
     val text: String,
 ) {
     val referenceLabel: String
-        get() = "$bookName ${reference.chapter}:${reference.verse}"
+        get() = referenceLabel(bookName, reference.chapter, reference.verse)
 }
 
 sealed interface ActiveScreen {

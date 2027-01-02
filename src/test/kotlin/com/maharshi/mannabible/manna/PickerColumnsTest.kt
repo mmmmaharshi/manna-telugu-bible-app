@@ -49,7 +49,6 @@ class PickerColumnsTest {
             verses = verses.map { Verse(it, "text") },
             verseAnchor = 2,
             scrollRequestId = 0L,
-            highlightedReferences = emptySet(),
             canGoPreviousChapter = true,
             canGoNextChapter = true,
         )

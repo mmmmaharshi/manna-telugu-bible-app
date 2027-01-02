@@ -12,15 +12,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.Role
@@ -54,32 +50,15 @@ fun SettingsScreen(
     val haptic = LocalHapticFeedback.current
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = "సెట్టింగులు",
-                        style = MaterialTheme.typography.titleLargeEmphasized,
-                        modifier = Modifier.semantics { heading() },
-                    )
-                },
-                subtitle = {
-                    Text(
-                        text = "రూపం మరియు పఠనం",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
-                },
+            MannaTopAppBar(
+                title = "సెట్టింగులు",
+                subtitle = "రూపం మరియు పఠనం",
                 actions = {
-                    IconButton(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.SegmentTick)
-                            onOpenAbout()
-                        },
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Info,
-                            contentDescription = "గురించి",
-                        )
-                    }
+                    MannaTopAppBarButton(
+                        icon = Icons.Rounded.Info,
+                        contentDescription = "గురించి",
+                        onClick = onOpenAbout,
+                    )
                 },
             )
         },
@@ -94,10 +73,7 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             SectionHeading("పఠన రూపం")
-            Surface(
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-            ) {
+            MannaCard {
                 ListItem(
                     modifier = Modifier.toggleable(
                         value = darkTheme,
@@ -137,10 +113,7 @@ fun SettingsScreen(
                     },
                 )
             }
-            Surface(
-                shape = MaterialTheme.shapes.extraLarge,
-                color = MaterialTheme.colorScheme.surfaceContainer,
-            ) {
+            MannaCard {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -167,7 +140,7 @@ fun SettingsScreen(
                     )
                     val sliderState = rememberSliderState(
                         value = verseFontSize,
-                        steps = 7,
+                        steps = VERSE_FONT_SIZE_STEPS,
                         trackRange = MIN_VERSE_FONT_SIZE..MAX_VERSE_FONT_SIZE,
                     )
                     LaunchedEffect(verseFontSize) {

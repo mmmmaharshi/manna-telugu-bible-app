@@ -13,7 +13,16 @@ class VerseReferenceBatchesTest {
 
         assertTrue(batches.all { batch -> batch.size * 3 <= SQLITE_MAX_BIND_PARAMETERS })
         assertTrue(batches.dropLast(1).all { batch -> batch.size == VERSE_REFERENCE_BATCH_SIZE })
-        assertEquals(references.size % VERSE_REFERENCE_BATCH_SIZE, batches.last().size)
+        assertEquals(
+            references.size - VERSE_REFERENCE_BATCH_SIZE * (batches.size - 1),
+            batches.last().size,
+        )
         assertEquals(references, batches.flatten())
+
+        val exact = (1..(VERSE_REFERENCE_BATCH_SIZE * 3)).map { VerseReference(1, 1, it) }
+        val exactBatches = exact.batchedForSqlite()
+        assertEquals(3, exactBatches.size)
+        assertTrue(exactBatches.all { batch -> batch.size == VERSE_REFERENCE_BATCH_SIZE })
+        assertEquals(exact, exactBatches.flatten())
     }
 }

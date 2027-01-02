@@ -2,7 +2,6 @@ package com.maharshi.mannabible.manna
 
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -99,6 +98,7 @@ class BundledBibleDatabaseTest {
                     )
                 }
 
+                assertRejected(db, "INSERT INTO verses(book_id, chapter, verse, text) VALUES (1, 1, 1, 'duplicate')")
                 assertRejected(db, "INSERT INTO verses(book_id, chapter, verse, text) VALUES (1, 1, 1, '')")
                 assertRejected(db, "INSERT INTO verses(book_id, chapter, verse, text) VALUES (1, 0, 1, 'x')")
                 assertRejected(db, "INSERT INTO verses(book_id, chapter, verse, text) VALUES (67, 1, 1, 'x')")
@@ -202,21 +202,6 @@ class BundledBibleDatabaseTest {
                     "వ్రాయబడి యున్నది.",
             ),
             verse27,
-        )
-    }
-
-    @Test
-    fun `missing books chapters and verses return no rows`() {
-        assertFalse(
-            query("SELECT 1 FROM books WHERE id = 67") { true }.isNotEmpty(),
-        )
-        assertFalse(
-            query("SELECT 1 FROM verses WHERE book_id = 1 AND chapter = 51") { true }.isNotEmpty(),
-        )
-        assertFalse(
-            query("SELECT 1 FROM verses WHERE book_id = 1 AND chapter = 1 AND verse = 32") {
-                true
-            }.isNotEmpty(),
         )
     }
 

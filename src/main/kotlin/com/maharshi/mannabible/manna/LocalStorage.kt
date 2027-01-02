@@ -1,9 +1,9 @@
 package com.maharshi.mannabible.manna
 
 interface LocalStorage {
-    fun loadHighlights(): Set<Highlight>
+    fun loadHighlights(): Set<VerseReference>
 
-    fun saveHighlights(highlights: Set<Highlight>)
+    fun saveHighlights(highlights: Set<VerseReference>)
 
     fun loadReadingPosition(): ReadingPosition?
 

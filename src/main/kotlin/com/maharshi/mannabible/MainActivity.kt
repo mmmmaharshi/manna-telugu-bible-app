@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
@@ -14,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.maharshi.mannabible.manna.AboutScreen
 import com.maharshi.mannabible.manna.ActiveScreen
 import com.maharshi.mannabible.manna.AppState
@@ -22,38 +22,31 @@ import com.maharshi.mannabible.manna.AppStateController
 import com.maharshi.mannabible.manna.ErrorScreen
 import com.maharshi.mannabible.manna.HighlightsScreen
 import com.maharshi.mannabible.manna.LoadingScreen
+import com.maharshi.mannabible.manna.MannaTheme
 import com.maharshi.mannabible.manna.MannaBottomBar
 import com.maharshi.mannabible.manna.PickerSheet
 import com.maharshi.mannabible.manna.ReaderScreen
 import com.maharshi.mannabible.manna.SettingsScreen
-import com.maharshi.mannabible.manna.SharedPreferencesLocalStorage
 import com.maharshi.mannabible.manna.ThemeMode
+import com.maharshi.mannabible.manna.mannaWindowBackground
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+    private val viewModel: MannaViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val themeMode = SharedPreferencesLocalStorage(applicationContext).loadThemeMode()
-        window.setBackgroundDrawable(
-            ColorDrawable(
-                if (themeMode == ThemeMode.Dark) DARK_WINDOW_BACKGROUND else LIGHT_WINDOW_BACKGROUND,
-            ),
-        )
+        val darkTheme = viewModel.controller.themeMode.value == ThemeMode.Dark
+        window.setBackgroundDrawable(ColorDrawable(mannaWindowBackground(darkTheme)))
         enableEdgeToEdge()
         setContent {
-            MannaApp()
+            MannaApp(viewModel)
         }
-    }
-
-    private companion object {
-        const val LIGHT_WINDOW_BACKGROUND = 0xFFFEF7FF.toInt()
-        const val DARK_WINDOW_BACKGROUND = 0xFF141218.toInt()
     }
 }
 
 @Composable
-fun MannaApp() {
-    val viewModel: MannaViewModel = viewModel()
+fun MannaApp(viewModel: MannaViewModel) {
     val controller = viewModel.controller
     val state by controller.state.collectAsState()
     val themeMode by controller.themeMode.collectAsState()
@@ -94,14 +87,13 @@ private fun ReadyContent(
 ) {
     val scope = rememberCoroutineScope()
     val screen = ready.activeScreen
-    BackHandler(enabled = screen != ActiveScreen.Reader()) {
-        scope.launch {
-            when (screen) {
-                is ActiveScreen.About -> controller.closeAboutScreen()
-                is ActiveScreen.Highlights, ActiveScreen.Settings -> controller.openReaderScreen()
-                is ActiveScreen.Reader -> controller.closePicker()
-            }
-        }
+    val backAction: (suspend () -> Unit)? = when (screen) {
+        is ActiveScreen.About -> controller::closeAboutScreen
+        is ActiveScreen.Highlights, is ActiveScreen.Settings -> controller::openReaderScreen
+        is ActiveScreen.Reader -> if (screen.picker != null) controller::closePicker else null
+    }
+    BackHandler(enabled = backAction != null) {
+        backAction?.let { action -> scope.launch { action() } }
     }
 
     val bottomBar: @Composable () -> Unit = {
@@ -117,6 +109,7 @@ private fun ReadyContent(
         is ActiveScreen.Reader -> {
             ReaderScreen(
                 reader = ready.reader,
+                highlightedReferences = ready.highlightedReferences,
                 onOpenPicker = { scope.launch { controller.openPicker() } },
                 onPreviousChapter = { scope.launch { controller.previousChapter() } },
                 onNextChapter = { scope.launch { controller.nextChapter() } },

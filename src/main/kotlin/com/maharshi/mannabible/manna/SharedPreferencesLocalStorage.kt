@@ -6,10 +6,10 @@ class SharedPreferencesLocalStorage(context: Context) : LocalStorage {
     private val preferences =
         context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
-    override fun loadHighlights(): Set<Highlight> =
+    override fun loadHighlights(): Set<VerseReference> =
         LocalStorageCodec.decodeHighlights(preferences.getString(KEY_HIGHLIGHTS, null))
 
-    override fun saveHighlights(highlights: Set<Highlight>) {
+    override fun saveHighlights(highlights: Set<VerseReference>) {
         preferences.edit()
             .putString(KEY_HIGHLIGHTS, LocalStorageCodec.encodeHighlights(highlights))
             .apply()

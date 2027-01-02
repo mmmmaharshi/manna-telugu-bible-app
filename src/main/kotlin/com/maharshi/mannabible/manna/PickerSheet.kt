@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
@@ -22,7 +25,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -48,8 +50,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.maharshi.mannabible.teluguTitle
-import com.maharshi.mannabible.teluguVerse
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -96,10 +96,7 @@ fun PickerSheet(
     }
 }
 
-private data class PickerEntry(val id: Int, val label: String)
-
 private val PickerRowHeight = 56.dp
-private const val PICKER_ROW_FONT_SIZE = 16f
 
 internal data class PickerColumns(
     val book: Book,
@@ -146,9 +143,22 @@ private enum class TestamentFilter(val label: String) {
 
     fun includes(bookId: Int): Boolean = when (this) {
         All -> true
-        Old -> bookId <= 39
-        New -> bookId >= 40
+        Old -> bookId <= OLD_TESTAMENT_LAST_BOOK_ID
+        New -> bookId > OLD_TESTAMENT_LAST_BOOK_ID
     }
+}
+
+private fun resolveVisibleColumns(
+    picker: PickerState,
+    reader: ReaderState,
+    books: List<Book>,
+    testament: TestamentFilter,
+): Pair<List<Book>, PickerColumns> {
+    val visibleBooks = books.filter { testament.includes(it.id) }
+    val shown = resolvePickerColumns(picker, reader) { id ->
+        visibleBooks.any { it.id == id }
+    }
+    return visibleBooks to shown
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -164,12 +174,8 @@ private fun ThreeColumnPicker(
     onSelectVerse: (Int, Int, Int) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
-    val entries = remember(books) { books.map { PickerEntry(it.id, it.name) } }
-    val visibleEntries = remember(entries, testament) {
-        entries.filter { testament.includes(it.id) }
-    }
-    val shown = resolvePickerColumns(picker, reader) { id ->
-        visibleEntries.any { it.id == id }
+    val (visibleEntries, shown) = remember(books, picker, reader, testament) {
+        resolveVisibleColumns(picker, reader, books, testament)
     }
     val initialBookIndex = visibleEntries.indexOfFirst { it.id == shown.book.id }.coerceAtLeast(0)
     val initialChapterIndex = shown.chapters.indexOf(shown.chapter).coerceAtLeast(0)
@@ -192,10 +198,8 @@ private fun ThreeColumnPicker(
             testament = testament,
             onTestamentChange = { filter ->
                 onTestamentChange(filter)
-                val newVisibleEntries = entries.filter { filter.includes(it.id) }
-                val newShown = resolvePickerColumns(picker, reader) { id ->
-                    newVisibleEntries.any { it.id == id }
-                }
+                val (newVisibleEntries, newShown) =
+                    resolveVisibleColumns(picker, reader, books, filter)
                 val selectedIndex = newVisibleEntries.indexOfFirst { it.id == newShown.book.id }
                 scope.launch { bookListState.scrollToItem(selectedIndex.coerceAtLeast(0)) }
             },
@@ -206,89 +210,86 @@ private fun ThreeColumnPicker(
                 .fillMaxWidth()
                 .weight(1f),
         ) {
-            Column(
-                modifier = Modifier
-                    .weight(0.62f)
-                    .fillMaxHeight(),
+            PickerColumn(
+                weight = 0.62f,
+                title = "పుస్తకాలు",
+                state = bookListState,
             ) {
-                ColumnHeader("పుస్తకాలు")
-                LazyColumn(
-                    state = bookListState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentPadding = PaddingValues(vertical = 4.dp),
-                ) {
-                    items(visibleEntries, key = { it.id }) { entry ->
-                        BookRow(
-                            entry = entry,
-                            selected = entry.id == shown.book.id,
-                            onClick = {
-                                val chapterIndex = if (entry.id == reader.book.id) {
-                                    reader.chapterNumbers.indexOf(reader.chapterNumber).coerceAtLeast(0)
-                                } else {
-                                    0
-                                }
-                                onSelectBook(entry.id)
-                                scope.launch {
-                                    chapterListState.scrollToItem(chapterIndex)
-                                    verseListState.scrollToItem(0)
-                                }
-                            },
-                        )
-                    }
+                items(visibleEntries, key = { it.id }) { book ->
+                    BookRow(
+                        book = book,
+                        selected = book.id == shown.book.id,
+                        onClick = {
+                            val chapterIndex = if (book.id == reader.book.id) {
+                                reader.chapterNumbers.indexOf(reader.chapterNumber).coerceAtLeast(0)
+                            } else {
+                                0
+                            }
+                            onSelectBook(book.id)
+                            scope.launch {
+                                chapterListState.scrollToItem(chapterIndex)
+                                verseListState.scrollToItem(0)
+                            }
+                        },
+                    )
                 }
             }
             VerticalDivider()
-            Column(
-                modifier = Modifier
-                    .weight(0.22f)
-                    .fillMaxHeight(),
+            PickerColumn(
+                weight = 0.22f,
+                title = "అధ్యాయాలు",
+                state = chapterListState,
             ) {
-                ColumnHeader("అధ్యాయాలు")
-                LazyColumn(
-                    state = chapterListState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentPadding = PaddingValues(vertical = 4.dp),
-                ) {
-                    items(shown.chapters, key = { it }) { chapter ->
-                        NumberRow(
-                            number = chapter,
-                            selected = chapter == shown.chapter,
-                            onClick = {
-                                onBrowseChapter(shown.book.id, chapter)
-                                scope.launch { verseListState.scrollToItem(0) }
-                            },
-                        )
-                    }
+                items(shown.chapters, key = { it }) { chapter ->
+                    NumberRow(
+                        number = chapter,
+                        selected = chapter == shown.chapter,
+                        onClick = {
+                            onBrowseChapter(shown.book.id, chapter)
+                            scope.launch { verseListState.scrollToItem(0) }
+                        },
+                    )
                 }
             }
             VerticalDivider()
-            Column(
-                modifier = Modifier
-                    .weight(0.16f)
-                    .fillMaxHeight(),
+            PickerColumn(
+                weight = 0.16f,
+                title = "వచనాలు",
+                state = verseListState,
             ) {
-                ColumnHeader("వచనాలు")
-                LazyColumn(
-                    state = verseListState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentPadding = PaddingValues(vertical = 4.dp),
-                ) {
-                    items(shown.verses, key = { it }) { verse ->
-                        NumberRow(
-                            number = verse,
-                            selected = verse == shown.selectedVerse,
-                            onClick = { onSelectVerse(shown.book.id, shown.chapter, verse) },
-                        )
-                    }
+                items(shown.verses, key = { it }) { verse ->
+                    NumberRow(
+                        number = verse,
+                        selected = verse == shown.selectedVerse,
+                        onClick = { onSelectVerse(shown.book.id, shown.chapter, verse) },
+                    )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun RowScope.PickerColumn(
+    weight: Float,
+    title: String,
+    state: LazyListState,
+    content: LazyListScope.() -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .weight(weight)
+            .fillMaxHeight(),
+    ) {
+        ColumnHeader(title)
+        LazyColumn(
+            state = state,
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            contentPadding = PaddingValues(vertical = 4.dp),
+            content = content,
+        )
     }
 }
 
@@ -323,12 +324,12 @@ private fun TestamentFilterRow(
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun BookRow(
-    entry: PickerEntry,
+    book: Book,
     selected: Boolean,
     onClick: () -> Unit,
 ) {
     val haptic = LocalHapticFeedback.current
-    val entryStyle = MaterialTheme.typography.bodyLarge.teluguVerse(PICKER_ROW_FONT_SIZE)
+    val entryStyle = MaterialTheme.typography.bodyLarge
     val contentColor = if (selected) {
         MaterialTheme.colorScheme.onSecondaryContainer
     } else {
@@ -360,7 +361,7 @@ private fun BookRow(
         },
         leadingContent = {
             Text(
-                text = entry.id.toString(),
+                text = book.id.toString(),
                 style = MaterialTheme.typography.labelLarge,
                 color = leadingColor,
                 textAlign = TextAlign.Center,
@@ -369,7 +370,7 @@ private fun BookRow(
         },
         content = {
             Text(
-                text = entry.label,
+                text = book.name,
                 style = entryStyle,
                 color = contentColor,
                 maxLines = 1,
@@ -404,7 +405,7 @@ private fun NumberRow(
     ) {
         Text(
             text = number.toString(),
-            style = MaterialTheme.typography.bodyLarge.teluguVerse(PICKER_ROW_FONT_SIZE),
+            style = MaterialTheme.typography.bodyLarge,
             color = if (selected) {
                 MaterialTheme.colorScheme.onSecondaryContainer
             } else {
@@ -434,26 +435,22 @@ private fun PickerHeader(
     heading: String,
     subtitle: String,
 ) {
-    val headingStyle = MaterialTheme.typography.headlineSmallEmphasized.teluguTitle()
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = heading,
-                style = headingStyle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text(
+            text = heading,
+            style = MaterialTheme.typography.headlineSmallEmphasized,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

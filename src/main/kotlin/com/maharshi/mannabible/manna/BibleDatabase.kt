@@ -40,9 +40,13 @@ data class BibleVerseEntity(
     val text: String,
 )
 
-data class BibleChapterRow(val chapter: Int)
+internal const val SQLITE_MAX_BIND_PARAMETERS = 999
+private const val BIND_PARAMETERS_PER_VERSE_REFERENCE = 3
+internal const val VERSE_REFERENCE_BATCH_SIZE =
+    SQLITE_MAX_BIND_PARAMETERS / BIND_PARAMETERS_PER_VERSE_REFERENCE
 
-data class BibleVerseRow(val verse: Int, val text: String)
+internal fun List<VerseReference>.batchedForSqlite(): List<List<VerseReference>> =
+    chunked(VERSE_REFERENCE_BATCH_SIZE)
 
 data class BibleVerseReferenceRow(
     @ColumnInfo(name = "book_id") val bookId: Int,
@@ -54,22 +58,22 @@ data class BibleVerseReferenceRow(
 @Dao
 interface BibleDao {
     @Query("SELECT id, name FROM books ORDER BY id")
-    suspend fun books(): List<BibleBookEntity>
+    suspend fun books(): List<Book>
 
     @Query("SELECT DISTINCT chapter FROM verses WHERE book_id = :bookId ORDER BY chapter")
-    suspend fun chapters(bookId: Int): List<BibleChapterRow>
+    suspend fun chapters(bookId: Int): List<Int>
 
     @Query(
-        "SELECT verse, text FROM verses " +
+        "SELECT verse AS number, text FROM verses " +
             "WHERE book_id = :bookId AND chapter = :chapter ORDER BY verse",
     )
-    suspend fun verses(bookId: Int, chapter: Int): List<BibleVerseRow>
+    suspend fun verses(bookId: Int, chapter: Int): List<Verse>
 
     @Query(
-        "SELECT verse, text FROM verses " +
+        "SELECT verse AS number, text FROM verses " +
             "WHERE book_id = :bookId AND chapter = :chapter AND verse = :verse",
     )
-    suspend fun verse(bookId: Int, chapter: Int, verse: Int): BibleVerseRow?
+    suspend fun verse(bookId: Int, chapter: Int, verse: Int): Verse?
 
     @RawQuery
     suspend fun versesForReferences(query: SupportSQLiteQuery): List<BibleVerseReferenceRow>
@@ -77,8 +81,9 @@ interface BibleDao {
     suspend fun versesForReferences(references: List<VerseReference>): List<BibleVerseReferenceRow> {
         if (references.isEmpty()) return emptyList()
         val placeholders = references.joinToString(",") { "(?,?,?)" }
-        val args = references.flatMap { listOf<Any>(it.bookId, it.chapter, it.verse) }
-            .toTypedArray()
+        val args = references.flatMap { reference ->
+            listOf<Any>(reference.bookId, reference.chapter, reference.verse)
+        }.toTypedArray()
         return versesForReferences(
             SimpleSQLiteQuery(
                 "SELECT book_id, chapter, verse, text FROM verses " +
